@@ -26,7 +26,7 @@ pub trait Windows {
     /// The monitor that shows a window. None when it is closed, hidden, minimised, under the desktop (Win+D) or on
     /// another virtual desktop.
     fn shown_on(&mut self, window: WindowId) -> Option<ScreenId>;
-    /// All visible windows, front to back.
+    /// All visible windows that the Alt-Tab view would show, front to back.
     fn open(&mut self) -> Vec<Window>;
 }
 

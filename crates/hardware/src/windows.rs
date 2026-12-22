@@ -11,8 +11,8 @@ use windows_sys::Win32::Foundation::{HWND, LPARAM};
 use windows_sys::Win32::Graphics::Dwm::{DWMWA_CLOAKED, DwmGetWindowAttribute};
 use windows_sys::Win32::Graphics::Gdi::{MONITOR_DEFAULTTONULL, MonitorFromWindow};
 use windows_sys::Win32::UI::WindowsAndMessaging::{
-    EnumWindows, FindWindowExW, GetClassNameW, GetForegroundWindow, GetWindowTextW, GetWindowThreadProcessId, IsIconic,
-    IsWindowVisible,
+    EnumWindows, FindWindowExW, GWL_EXSTYLE, GetClassNameW, GetForegroundWindow, GetWindowLongW, GetWindowTextW,
+    GetWindowThreadProcessId, IsIconic, IsWindowVisible, WS_EX_TOOLWINDOW,
 };
 use windows_sys::core::{BOOL, w};
 
@@ -54,7 +54,7 @@ impl Windows for OpenWindows {
             let (screen, id) = (screen(window)?, WindowId(window as isize));
             Some(Window { id, screen, class: class(window), title: title(window), program })
         };
-        front_to_back().into_iter().filter_map(describe).collect()
+        front_to_back().into_iter().filter(|&window| !is_helper(window)).filter_map(describe).collect()
     }
 }
 
@@ -96,6 +96,12 @@ fn is_under_desktop(window: HWND) -> bool {
         matches!(class(above).as_str(), "Progman" | "WorkerW") && unsafe { IsWindowVisible(above) } != 0
     };
     front_to_back().iter().take_while(|&&above| above != window).any(is_desktop)
+}
+
+/// Overlays and hidden helpers have such a window. The Alt-Tab view leaves them out too.
+fn is_helper(window: HWND) -> bool {
+    // SAFETY: a number that is no window makes this call fail.
+    unsafe { GetWindowLongW(window, GWL_EXSTYLE) as u32 & WS_EX_TOOLWINDOW != 0 }
 }
 
 /// The process that a window belongs to. A Store app's window belongs to Windows, and the app's own one is inside it.

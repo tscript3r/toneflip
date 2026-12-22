@@ -49,6 +49,7 @@ pub struct Known {
     /// because the user may have turned the monitor's knobs since.
     pub used: bool,
     /// The graphics card's ramp from before Toneflip, if a calibration had bent it.
+    // shortcut: two monitors of the same model share one, until someone has two that are calibrated differently.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub calibration: Option<Ramp>,
     #[serde(skip_serializing_if = "Before::is_empty")]

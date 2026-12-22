@@ -12,7 +12,7 @@ use toneflip_core::front::Windows;
 use toneflip_core::graphics::{Gamma, Graphics, Hue, Vibrance};
 use toneflip_core::hardware::{Connected, Hardware};
 use toneflip_core::library;
-use toneflip_core::line::{Line, Written};
+use toneflip_core::line::{Line, TRIES, Written, retry};
 use toneflip_core::look::{Levels, Look};
 use toneflip_core::names::{ScreenId, SettingId};
 use toneflip_core::ramp::Ramp;
@@ -36,7 +36,9 @@ fn everything_can_be_read() {
     for found in hardware.displays.connected() {
         let id = &found.screen;
         println!("{found:?}");
-        let answer = hardware.monitors.capabilities(id).expect("no capabilities");
+        // As in Toneflip: after a change of the picture mode, the ASUS refuses this for another 0.4 s.
+        let (clock, monitors) = (&mut *hardware.clock, &mut hardware.monitors);
+        let answer = retry(clock, TRIES, || monitors.capabilities(id)).expect("no capabilities");
         assert!(answer.contains("vcp("), "{answer}");
         let time = Line::new(&mut hardware, id).time(Code::BRIGHTNESS).expect("no answer");
         let (colours, ramp) = (&mut hardware.colours, hardware.ramps.ramp(id).expect("no gamma ramp"));
@@ -55,7 +57,12 @@ fn everything_can_be_read() {
     let front = windows.front().expect("no front window");
     println!("In front: {front:?}");
     assert_eq!(windows.shown_on(front.id), Some(front.screen.clone()));
-    assert!(windows.open().iter().any(|window| window.id == front.id && window.program == front.program));
+    let open = windows.open();
+    assert!(open.iter().any(|window| window.id == front.id && window.program == front.program));
+    assert!(
+        open.iter().all(|window| window.class != "Progman"),
+        "the desktop is not a program that the user has opened"
+    );
 }
 
 /// Puts the monitor back, also when a check fails halfway.
