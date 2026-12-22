@@ -1,0 +1,21 @@
+[package]
+name = "toneflip-window"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Toneflip's window"
+
+[features]
+# Takes the pages from inside the program. Without it, Tauri looks for a development server.
+release = ["tauri/custom-protocol"]
+
+[dependencies]
+serde_json.workspace = true
+tauri = { version = "2.13", default-features = false, features = ["common-controls-v6", "compression", "wry"] }
+
+[build-dependencies]
+tauri-build = "2.8"
+
+[lints]
+workspace = true

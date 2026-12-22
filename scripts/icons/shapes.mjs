@@ -46,7 +46,8 @@ export function trayIcon(size, state, taskbar) {
   const mid = pad + line / 2;
   const radius = size * 0.2;
   const frame = `<rect x="${mid}" y="${mid}" width="${size - 2 * mid}" height="${size - 2 * mid}" rx="${radius}" fill="none" stroke="${ink}" stroke-width="${line}"/>`;
-  const box = (x, y, width, height, fill) => `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="${fill}"/>`;
+  const box = (x, y, width, height, fill) =>
+    `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="${fill}"/>`;
 
   if (state === 'paused') {
     const bar = Math.round(size / 8);
@@ -67,5 +68,9 @@ export function trayIcon(size, state, taskbar) {
   // The fill runs under the frame, so no gap shows between them.
   const clip = `<clipPath id="in"><rect x="${mid}" y="${mid}" width="${size - 2 * mid}" height="${size - 2 * mid}" rx="${radius}"/></clipPath>`;
   const [kind, fill] = state === 'game' ? ['lifted', 'url(#light)'] : ['contrast', ink];
-  return svg(size, lampToSky + clip, `<path d="${tonePath(kind, mid, size - mid)}" fill="${fill}" clip-path="url(#in)"/>${frame}`);
+  return svg(
+    size,
+    lampToSky + clip,
+    `<path d="${tonePath(kind, mid, size - mid)}" fill="${fill}" clip-path="url(#in)"/>${frame}`,
+  );
 }

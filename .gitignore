@@ -1,0 +1,5 @@
+/target/
+node_modules/
+/window/dist/
+/window/coverage/
+/window/src-tauri/gen/

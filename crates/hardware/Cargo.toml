@@ -1,0 +1,12 @@
+[package]
+name = "toneflip-hardware"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+toneflip-core.workspace = true
+
+[lints]
+workspace = true

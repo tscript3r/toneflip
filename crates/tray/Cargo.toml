@@ -1,0 +1,17 @@
+[package]
+name = "toneflip"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Gives each game its own monitor picture"
+
+[dependencies]
+toneflip-core.workspace = true
+toneflip-hardware.workspace = true
+
+[build-dependencies]
+tauri-winres = "0.3"
+
+[lints]
+workspace = true

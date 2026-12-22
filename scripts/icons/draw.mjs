@@ -33,11 +33,21 @@ const icons = ${JSON.stringify(icons)};
     );
     const dom = execFileSync(
       edge,
-      ['--headless=new', '--disable-gpu', '--no-first-run', `--user-data-dir=${join(work, 'profile')}`, '--virtual-time-budget=20000', '--dump-dom', pathToFileURL(page).href],
+      [
+        '--headless=new',
+        '--disable-gpu',
+        '--no-first-run',
+        `--user-data-dir=${join(work, 'profile')}`,
+        '--virtual-time-budget=20000',
+        '--dump-dom',
+        pathToFileURL(page).href,
+      ],
       { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] },
     );
     const lines = /<pre id="out">([^<]*)<\/pre>/.exec(dom)?.[1].trim().split('\n') ?? [];
-    const pngs = Object.fromEntries(lines.map((line) => line.split(' ')).map(([name, data]) => [name, Buffer.from(data ?? '', 'base64')]));
+    const pngs = Object.fromEntries(
+      lines.map((line) => line.split(' ')).map(([name, data]) => [name, Buffer.from(data ?? '', 'base64')]),
+    );
     const missing = Object.keys(icons).filter((name) => !pngs[name]?.length);
     if (missing.length) throw new Error(`Not drawn: ${missing.join(', ')}`);
     return pngs;

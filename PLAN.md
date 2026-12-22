@@ -110,8 +110,9 @@ One command runs everything that needs no hardware: formatting, lints, all tests
 | `crates/hardware` | DDC/CI, NVIDIA, gamma ramp, front window. Each in its own file behind a trait, so AMD and Intel can follow |
 | `crates/tray` | `toneflip.exe`: connects the parts, tray icon, start with Windows |
 | `window/` | `toneflip-window.exe`: Tauri and the interface |
+| `e2e/` | Clicks through the real window, with both real programs and fake hardware |
 | `monitors/` | One description per model. `monitors/captured/` holds what the two monitors on this PC really answered, as test data |
-| `assets/`, `scripts/` | Logo, icons and the script that draws them (done) |
+| `assets/`, `scripts/` | Logo, icons and the script that draws them (done). `npm run check` is the one check command |
 
 Config: `%APPDATA%\Toneflip\profiles.toml`, written to a second file first and then swapped, so a crash can't destroy it.
 
@@ -141,13 +142,17 @@ HDR profiles, AMD and Intel colours, hotkeys, an overlay, schedules, resolution 
 3. **Vibrance and hue** use NVIDIA functions without official documentation. If a driver update breaks them, those two settings switch off and the rest keeps working.
 4. **Two ASUS codes to confirm:** Shadow Boost (`0xE5`) and blue light filter (`0xE6`). Step 1 settles it.
 5. **Without a signature, Windows warns people who download the app.** SignPath signs open-source projects for free, but it must accept the project first, and it needs an approved open-source licence. Whether its signature removes the warning at once is not confirmed.
-6. **The tray panel may open slowly**, because the window program starts first. If step 2 measures more than half a second, that program stays loaded while no game is visible.
+6. **The tray panel may open slowly**, because the window program starts first. Step 2 measured 0.28 s, under the limit of half a second, so that program does not stay loaded. Measure again on the final build.
 
 ## Tested facts
 
 Tested on this PC on 2026-12-22 unless marked otherwise.
 
-**PC:** Windows 11 Pro 26200, RTX 5070 Ti (driver 621.47), Rust 1.100.1 (MSVC), VS Build Tools 2022, Node 26.13.1 (use `npm.cmd`), WebView2 159. Still to install: `llvm-tools`, `cargo-llvm-cov` (0.9.4), the Tauri command line (stable is 2.13.1, version 3 is an alpha), `tauri-driver` and the matching Edge driver.
+**PC:** Windows 11 Pro 26200, RTX 5070 Ti (driver 621.47), Rust 1.100.1 (MSVC), VS Build Tools 2022, Node 26.13.1 (use `npm.cmd`), WebView2 159. Installed in step 2: `llvm-tools`, `cargo-llvm-cov` 0.9.4, `cargo-deny` 0.22.3. The Tauri command line (2.13.1) is there but not needed. `tauri-driver` and the Edge driver are not needed either: the tests connect to the real window through WebView2's debugging port (`playwright-core`).
+
+**Window program (empty page, release build, 2026-12-22):** first picture after 0.27 to 0.28 s, 0.36 s with a new WebView2 folder. 69 MB in all 7 processes together, 3.4 MB of it in `toneflip-window.exe`.
+
+**Fake key press in Tauri 2.13 (tao 0.38):** only `set_focus` and creating a window in fullscreen lead to it. The check command searches our source for both.
 
 **Monitors:** `\\.\DISPLAY1` is the ASUS XG27ACMG (hardware code `AUS1B5E`, main monitor, 2560x1440). `\\.\DISPLAY2` is the Lenovo T24h-20 (`LEN61F0`).
 
