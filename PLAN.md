@@ -125,7 +125,7 @@ Config: `%APPDATA%\Toneflip\profiles.toml`, written to a second file first and t
 | 3 | `core` | Tests pass for every rule in this plan | done (8acc31d) |
 | 4 | `hardware` and `window` side by side, without shared files | The hardware test passes on the ASUS. All designed screens work with fake hardware | done (620d0a1) |
 | 5 | `tray`: connect everything | Switching works with a small test program of our own standing in for the game: shown, hidden, minimised, moved to the other monitor and closed | done (620d0a1) |
-| 6 | Installer without admin rights, new-version notice | Install, update and remove work on this PC. Removing leaves no files and no autostart entry, and asks before it deletes profiles | open |
+| 6 | Installer without admin rights, new-version notice | Install, update and remove work on this PC. Removing leaves no files and no autostart entry, and asks before it deletes profiles | done (889d8f2) |
 | 7 | All checks once on the final build. Install it, with a Tarkov profile that uses monitor settings only | Every promise in the table holds, with its measured result | open |
 | 8 | Public, only after the user's yes for each part: repository, signing, first release. CONTRIBUTING with "add your monitor", SECURITY and CHANGELOG are ready before that | The first release is online | open |
 
