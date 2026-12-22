@@ -84,6 +84,7 @@ A profile keeps its settings per monitor model. Every setting can be left alone:
 - **Shutdown and sign-out:** the Desktop profile comes back before Windows ends the app.
 - **Tray icon:** a click opens the panel, a double click the window. It follows the taskbar's theme and the screen's scaling, and returns after Explorer restarts.
 - **"Add"** is for games and all other programs. It lists visible windows by title and program name. It shows no program icons, because reading an icon opens the game's file.
+- **Newer than `design/`:** the logo in the title bar and the pictures of the profiles and starting looks have the gradient of the app icon. The panel's picture is grey while Toneflip is paused. A right click on a profile offers to remove it, after a question. The Desktop has no such menu.
 - **A monitor report** never contains the serial number.
 - **A broken config file** is kept as a copy. The app starts with the Desktop profile and says what happened.
 - **New versions:** if the setting is on, the window asks GitHub when it opens. The repository address is one constant that gets its value in step 8. Tests use a fake server.

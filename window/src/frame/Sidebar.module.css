@@ -114,6 +114,8 @@
   border: 1px solid var(--low);
 }
 
-.sidebar :is(a, button):hover {
+/* A profile also looks like this while its menu is open. */
+.sidebar :is(a, button):hover,
+.profile:has(+ :popover-open) {
   background-image: linear-gradient(var(--hover) 0 0);
 }

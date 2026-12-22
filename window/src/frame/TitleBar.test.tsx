@@ -16,3 +16,8 @@ test('moves, minimises, maximises and closes the window', async () => {
     'plugin:window|close',
   ]);
 });
+
+test('shows the logo in the colours of the app icon', () => {
+  render(<TitleBar />);
+  expect(screen.getByRole('banner').querySelector('path')?.getAttribute('fill')).toMatch(/^url/);
+});

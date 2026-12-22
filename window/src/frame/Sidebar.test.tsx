@@ -1,8 +1,9 @@
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, test, vi } from 'vitest';
 import { DESKTOP, type State } from '../protocol';
 import { monitorsOf, RACING, sample, TARKOV } from '../test/sample';
+import { fakeTauri } from '../test/tauri';
 import type { Page } from './page';
 import { Sidebar } from './Sidebar';
 
@@ -42,12 +43,12 @@ test('names a game’s first program if the monitor has no picture modes', () =>
   expect(entry(/Desktop/).textContent).toBe('DesktopFor everything else');
 });
 
-test('lights up the profile that is on', () => {
+test('marks the profile that is on, and draws all of them in the colours of the app icon', () => {
   show(sample({ active: RACING }));
   expect(within(entry(/Counter-Strike/)).getByRole('img', { name: 'On now' })).toBeDefined();
   expect(screen.getAllByRole('img')).toHaveLength(1);
-  expect(curveOf(/Counter-Strike/)).toBe('#FFFFFF');
-  expect(curveOf(/Tarkov/)).toBe('#A6A6A6');
+  expect(curveOf(/Counter-Strike/)).toMatch(/^url/);
+  expect(curveOf(/Tarkov/)).toMatch(/^url/);
 });
 
 test('marks what is open, and only that', () => {
@@ -72,6 +73,48 @@ test('opens profiles and pages', async () => {
   await userEvent.click(entry('Settings'));
   expect(onOpenProfile.mock.calls).toEqual([[DESKTOP]]);
   expect(onOpenPage.mock.calls).toEqual([['add'], ['monitors'], ['settings']]);
+});
+
+test('removes a profile with a right click, after a question', async () => {
+  const { sent } = fakeTauri();
+  const { onOpenProfile } = show(sample());
+  const rightClick = () =>
+    userEvent.pointer({ keys: '[MouseRight]', target: entry(/Counter-Strike/), coords: { clientX: 90, clientY: 300 } });
+  const item = () => screen.getByRole('menuitem', { name: 'Remove this profile' });
+  await rightClick();
+  const place = screen.getByRole('menu', { name: 'Counter-Strike 2' }).parentElement?.style;
+  expect([place?.left, place?.top]).toEqual(['90px', '300px']);
+  expect(document.activeElement).toBe(item());
+  await userEvent.click(item());
+  expect(screen.getByText('Remove Counter-Strike 2 and its settings?')).toBeDefined();
+  expect(document.activeElement).toBe(entry('Keep'));
+  await userEvent.click(entry('Keep'));
+  expect(screen.queryByRole('button', { name: 'Keep' })).toBeNull();
+  expect(sent).toEqual([]);
+
+  // It starts from the beginning.
+  await rightClick();
+  await userEvent.click(item());
+  await userEvent.click(entry('Remove'));
+  expect(screen.queryByRole('button', { name: 'Remove' })).toBeNull();
+  expect(sent).toEqual([{ type: 'remove', profile: RACING }]);
+  expect(onOpenProfile).not.toHaveBeenCalled();
+});
+
+test('closes a profile’s menu with a right click somewhere else', () => {
+  show(sample());
+  fireEvent.contextMenu(entry(/Counter-Strike/));
+  fireEvent.contextMenu(entry(/Tarkov/));
+  expect(screen.getAllByRole('menu').map((menu) => menu.ariaLabel)).toEqual(['Escape from Tarkov']);
+  fireEvent.contextMenu(document.body);
+  expect(screen.queryByRole('menu')).toBeNull();
+});
+
+test('has no menu for the Desktop, not even the browser’s own', () => {
+  show(sample());
+  const isBrowsersMenuOpen = fireEvent.contextMenu(entry(/^Desktop/));
+  expect(isBrowsersMenuOpen).toBe(false);
+  expect(screen.queryByRole('menu')).toBeNull();
 });
 
 test('scrolls to the profile that is open', () => {

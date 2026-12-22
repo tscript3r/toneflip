@@ -60,6 +60,48 @@ test('a game gets its own picture, from the first start on', async (t) => {
   await ended(page);
 });
 
+test('a right click on a profile offers to remove it', async (t) => {
+  const pc = new FakePc(t, {
+    realWindow: true,
+    profiles: `${HUNT}[[games]]\nname = "Doom"\nprograms = ["doom.exe"]\n`,
+  });
+  await pc.start();
+  const page = await pc.page();
+  const entry = (name) => page.getByRole('button', { name: new RegExp(`^${name}`) });
+  const menu = (name) => page.getByRole('menu', { name });
+  const rightClick = (name, x) => entry(name).click({ button: 'right', position: { x, y: 6 } });
+
+  await rightClick('Hunt', 60);
+  await menu('Hunt').waitFor();
+  await rightClick('Hunt', 30);
+  await menu('Hunt').waitFor();
+  await rightClick('Doom', 30);
+  await menu('Doom').waitFor();
+  assert.equal(await page.getByRole('menu').count(), 1);
+  await rightClick('Desktop', 30);
+  await menu('Doom').waitFor({ state: 'hidden' });
+  assert.equal(await page.getByRole('menu').count(), 0);
+
+  await entry('Hunt').focus();
+  await page.keyboard.press('ContextMenu');
+  await menu('Hunt').waitFor();
+  await page.keyboard.press('Escape');
+  await menu('Hunt').waitFor({ state: 'hidden' });
+  assert.ok(await entry('Hunt').evaluate((button) => button === document.activeElement));
+
+  await rightClick('Hunt', 60);
+  await page.getByRole('menuitem', { name: 'Remove this profile' }).click();
+  await page.getByText('Remove Hunt and its settings?').waitFor();
+  assert.match(pc.read('profiles.toml'), /Hunt/);
+  await page.getByRole('button', { name: 'Remove', exact: true }).click();
+  await entry('Hunt').waitFor({ state: 'detached' });
+  await until('the saved profiles', () => !pc.read('profiles.toml').includes('Hunt'));
+  assert.match(pc.read('profiles.toml'), /Doom/);
+  await pc.sent();
+  await page.getByRole('button', { name: 'Close to tray' }).click();
+  await ended(page);
+});
+
 test('the panel picks a profile, opens the window and quits', async (t) => {
   const pc = new FakePc(t, { realWindow: true, profiles: HUNT });
   await pc.start('--background');

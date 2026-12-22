@@ -23,7 +23,8 @@ export function Sidebar({ state, page, open, onOpenProfile, onOpenPage }: Props)
     onClick: () => onOpenPage(to),
   });
   return (
-    <nav className={css.sidebar} aria-label="Profiles and settings">
+    // The browser's own menu is of no use here.
+    <nav className={css.sidebar} aria-label="Profiles and settings" onContextMenu={(event) => event.preventDefault()}>
       <h2 className={css.heading}>Profiles</h2>
       <div className={css.profiles}>
         {state.profiles.map((profile) => (

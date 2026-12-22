@@ -17,5 +17,5 @@ test('draws the four known looks by hand, and any other from its levels', () => 
     DRAWINGS['Deeper blacks'],
     DRAWINGS['More contrast'],
   ]);
-  expect(curves.map((curve) => curve?.getAttribute('fill'))).toEqual(['#FFFFFF', '#A6A6A6', '#A6A6A6', '#A6A6A6']);
+  for (const curve of curves) expect(curve?.getAttribute('fill')).toMatch(/^url/);
 });

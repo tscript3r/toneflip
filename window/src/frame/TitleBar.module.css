@@ -9,8 +9,8 @@
 
 .logo {
   border-radius: 5px;
-  background: var(--track);
-  fill: var(--lit);
+  /* The app icon is dark in both themes. */
+  background: #3d3d3d;
 }
 
 .name {

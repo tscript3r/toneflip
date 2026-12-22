@@ -16,18 +16,18 @@ const heading = () => screen.getByRole('heading');
 const line = () => heading().nextElementSibling as HTMLElement;
 const curve = () => document.querySelector('path')?.getAttribute('fill');
 
-test.each<[State['reason'], State['active'], string, string, string]>([
-  ['no-game', DESKTOP, 'Desktop', 'On while no added program is visible', '#FFFFFF'],
-  ['game', TARKOV, 'Escape from Tarkov', 'On while the program is visible', '#FFFFFF'],
-  ['picked', TARKOV, 'Escape from Tarkov', 'Picked by you', '#FFFFFF'],
-  ['showing', TARKOV, 'Escape from Tarkov', 'Shown live from the window', '#FFFFFF'],
-  ['paused', DESKTOP, 'Paused', 'The monitor stays as it is', '#A6A6A6'],
+test.each<[State['reason'], State['active'], string, string, RegExp]>([
+  ['no-game', DESKTOP, 'Desktop', 'On while no added program is visible', /^url/],
+  ['game', TARKOV, 'Escape from Tarkov', 'On while the program is visible', /^url/],
+  ['picked', TARKOV, 'Escape from Tarkov', 'Picked by you', /^url/],
+  ['showing', TARKOV, 'Escape from Tarkov', 'Shown live from the window', /^url/],
+  ['paused', DESKTOP, 'Paused', 'The monitor stays as it is', /^#A6A6A6$/],
 ])('says what is on: %s', (reason, active, title, text, colour) => {
   render(<TrayPanel state={sample({ reason, active })} />);
   expect(heading().textContent).toBe(title);
   expect(line().textContent).toBe(text);
   expect(line().dataset.wrong).toBe('false');
-  expect(curve()).toBe(colour);
+  expect(curve()).toMatch(colour);
   expect(screen.getByRole<HTMLInputElement>('radio', { name: active }).checked).toBe(true);
 });
 

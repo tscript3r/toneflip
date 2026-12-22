@@ -21,11 +21,7 @@ export function LookPicker({ monitor, chosen, onChoose }: Props) {
         return (
           <label key={name} className={css.look}>
             <input type="radio" name={group} checked={name === chosen} onChange={() => onChoose(name)} />
-            <Curve
-              area={DRAWINGS[name] ?? area(toneOf(viewOfLook(monitor, look)))}
-              size="large"
-              lit={name === chosen}
-            />
+            <Curve area={DRAWINGS[name] ?? area(toneOf(viewOfLook(monitor, look)))} size="large" />
             <span>
               <span className={css.name}>{name}</span>
               <span className={css.note}>{note}</span>
