@@ -29,14 +29,14 @@ The tray program starts the window program and talks to it through its standard 
 
 ## Promises and how each one is checked
 
-| Promise | Check |
-|---|---|
-| Never opens, reads or hooks a game or an anti-cheat, and never presses keys | A check in every build searches `toneflip.exe` for `OpenProcess`, `ReadProcessMemory`, `WriteProcessMemory`, `CreateRemoteThread`, `SetWindowsHookEx`, `SetWinEventHook` and `SendInput`, and fails if one is there. The prototype had none |
-| No admin rights, driver, overlay or game files | Not in the design. Both programs ask for normal user rights only |
-| The Desktop profile always comes back | Tests for hidden, minimised, closed, app exit, app start, sleep and display change |
-| Nothing is sent to the monitor while you play | The app writes only when the profile changes. A test counts the writes |
-| The background program never goes online | It has no network code. Only the window looks for new versions |
-| At most 10 MB of memory in the tray | Measured after 200 simulated switches. The prototype used 1.3 to 3.4 MB. The window may use 100 to 200 MB while it is open |
+| Promise | Check | Result on the final build of 1.0 (2026-12-22) |
+|---|---|---|
+| Never opens, reads or hooks a game or an anti-cheat, and never presses keys | A check in every build searches `toneflip.exe` for `OpenProcess`, `ReadProcessMemory`, `WriteProcessMemory`, `CreateRemoteThread`, `SetWindowsHookEx`, `SetWinEventHook` and `SendInput`, and fails if one is there. The prototype had none | None of them is there |
+| No admin rights, driver, overlay or game files | Not in the design. Both programs ask for normal user rights only | Both do. The installer asks for no more either |
+| The Desktop profile always comes back | Tests for hidden, minimised, closed, app exit, app start, sleep and display change | All pass. On the real ASUS, the installed program needs 1.8 to 2.4 s to bring it back, and 1.4 s when it quits. A game's profile is on after 1.4 to 1.6 s |
+| Nothing is sent to the monitor while you play | The app writes only when the profile changes. A test counts the writes | Passes |
+| The background program never goes online | It has no network code. Only the window looks for new versions | No connection, and no network library in `toneflip.exe` |
+| At most 10 MB of memory in the tray | Measured after 200 simulated switches. The prototype used 1.3 to 3.4 MB. The window may use 100 to 200 MB while it is open | 5.7 to 6.0 MB on this PC (3.8 to 4.1 MB in the Task Manager), 3.0 to 3.2 MB after 200 simulated switches. An open window: 194 MB in 7 processes |
 
 ## Monitors
 
@@ -121,13 +121,13 @@ Config: `%APPDATA%\Toneflip\profiles.toml`, written to a second file first and t
 
 | # | Work | Done when | Status |
 |---|---|---|---|
-| 1 | Try every setting in all 10 modes of the ASUS. Save each mode's values first and restore them all. The screen changes looks for about a minute, and the user checks the monitor's menu once | `monitors/asus-xg27acmg.toml` lists what each mode locks, and the time of a switch is known | open |
+| 1 | Try every setting in all 10 modes of the ASUS. Save each mode's values first and restore them all. The screen changes looks for about a minute, and the user checks the monitor's menu once | `monitors/asus-xg27acmg.toml` lists what each mode locks, and the time of a switch is known | done (583667c) |
 | 2 | Project base: both programs empty, licence, README, the one check command, workflow files | An empty build passes every check. Window start time and memory are measured | done (aeda55d) |
 | 3 | `core` | Tests pass for every rule in this plan | done (8acc31d) |
 | 4 | `hardware` and `window` side by side, without shared files | The hardware test passes on the ASUS. All designed screens work with fake hardware | done (620d0a1) |
 | 5 | `tray`: connect everything | Switching works with a small test program of our own standing in for the game: shown, hidden, minimised, moved to the other monitor and closed | done (620d0a1) |
 | 6 | Installer without admin rights, new-version notice | Install, update and remove work on this PC. Removing leaves no files and no autostart entry, and asks before it deletes profiles | done (889d8f2) |
-| 7 | All checks once on the final build. Install it, with a Tarkov profile that uses monitor settings only | Every promise in the table holds, with its measured result | open |
+| 7 | All checks once on the final build. Install it, with a Tarkov profile that uses monitor settings only | Every promise in the table holds, with its measured result | done (4d282fa) |
 | 8 | Public, only after the user's yes for each part: repository, signing, first release. CONTRIBUTING with "add your monitor", SECURITY and CHANGELOG are ready before that | The first release is online | open |
 
 Steps 2 and 3 don't need the result of step 1. One commit per step at least, each after its checks pass. Put its short hash into the Status column.
@@ -142,7 +142,7 @@ HDR profiles, AMD and Intel colours, hotkeys, an overlay, schedules, resolution 
 2. **NVIDIA's own gamma slider** comes on top of everything. The app can't reset it, so it warns when the saved value isn't 1.00.
 3. **Vibrance and hue** use NVIDIA functions without official documentation. If a driver update breaks them, those two settings switch off and the rest keeps working.
 4. **Without a signature, Windows warns people who download the app.** SignPath signs open-source projects for free, but it must accept the project first, and it needs an approved open-source licence. Whether its signature removes the warning at once is not confirmed.
-5. **The tray panel may open slowly**, because the window program starts first. Step 2 measured 0.28 s, under the limit of half a second, so that program does not stay loaded. Measure again on the final build.
+5. **The tray panel may open slowly**, because the window program starts first. Step 2 measured 0.28 s, under the limit of half a second, so that program does not stay loaded. The final build needs 0.27 s for the panel (0.31 s the first time) and 0.29 s for the window.
 6. **A monitor's memory for its settings may wear out.** [A f.lux forum post](https://forum.justgetflux.com/post/22143) says that some monitors fail after more than 100,000 changes. No measurement and no figure for the ASUS was found. At 50 switches a day, that number would take more than five years. All tests before version 1.0 made about 1,000 changes at most (an estimate).
 
 ## Tested facts
