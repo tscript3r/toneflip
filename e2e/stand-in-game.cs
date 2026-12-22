@@ -4,7 +4,7 @@
 //   move       moves it to the other monitor
 //   hide, minimise, restore
 //   front      brings it to the front, from behind any other window
-//   keep       keeps other programs from coming to the front, until the user does something
+//   keep       keeps other programs from coming to the front, until the user does something or the window closes
 //   close      closes it. The next `show` opens a new one
 //   cover      puts a window of the desktop's kind above it, as Win+D does with a game that can't be minimised
 //   uncover
@@ -21,6 +21,7 @@ using System.Windows.Forms;
 static class StandInGame
 {
     const string User = "user32.dll";
+    const uint Lock = 1, Unlock = 2;
     [DllImport(User, CharSet = CharSet.Unicode)] static extern IntPtr FindWindow(string kind, string title);
     [DllImport(User, CharSet = CharSet.Unicode)] static extern uint RegisterWindowMessage(string name);
     [DllImport(User)] static extern bool PostMessage(IntPtr window, uint message, IntPtr wParam, IntPtr lParam);
@@ -75,6 +76,7 @@ static class StandInGame
             game.Location = Screen.PrimaryScreen.Bounds.Location + FromCorner;
             game.Show();
         }
+        else if (command == "who") return ProgramInFront();
         else if (game == null) return "there is no window";
         else if (command == "move")
         {
@@ -86,9 +88,8 @@ static class StandInGame
         else if (command == "minimise") game.WindowState = FormWindowState.Minimized;
         else if (command == "restore") game.WindowState = FormWindowState.Normal;
         else if (command == "front") return ComeToFront(game.Handle);
-        else if (command == "keep") return LockSetForegroundWindow(1) ? "ok" : "Windows refused it";
-        else if (command == "who") return ProgramInFront();
-        else if (command == "close") { game.Close(); game = null; }
+        else if (command == "keep") return LockSetForegroundWindow(Lock) ? "ok" : "Windows refused it";
+        else if (command == "close") { LockSetForegroundWindow(Unlock); game.Close(); game = null; }
         else if (command == "cover") Cover(game.Bounds);
         else if (command == "uncover") DestroyWindow(cover);
         else return "unknown command";

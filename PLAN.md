@@ -85,6 +85,7 @@ A profile keeps its settings per monitor model. Every setting can be left alone:
 - **Tray icon:** a click opens the panel, a double click the window. It follows the taskbar's theme and the screen's scaling, and returns after Explorer restarts.
 - **"Add"** is for games and all other programs. It lists visible windows by title and program name. It shows no program icons, because reading an icon opens the game's file.
 - **Newer than `design/`:** the logo in the title bar and the pictures of the profiles and starting looks have the gradient of the app icon. The panel's picture is grey while Toneflip is paused. A right click on a profile offers to remove it, after a question. The Desktop has no such menu.
+- **A crashed page** would leave its window black or white for good. The window closes instead. The main window opens again if it was in front, at most 5 times. Behind another program it stays closed, because a new window could disturb a game.
 - **A monitor report** never contains the serial number.
 - **A broken config file** is kept as a copy. The app starts with the Desktop profile and says what happened.
 - **New versions:** if the setting is on, the window asks GitHub when it opens. The repository address is one constant that gets its value in step 8. Tests use a fake server.
@@ -145,6 +146,7 @@ HDR profiles, AMD and Intel colours, hotkeys, an overlay, schedules, resolution 
 4. **Without a signature, Windows warns people who download the app.** SignPath signs open-source projects for free, but it must accept the project first, and it needs an approved open-source licence. Whether its signature removes the warning at once is not confirmed.
 5. **The tray panel may open slowly**, because the window program starts first. Step 2 measured 0.28 s, under the limit of half a second, so that program does not stay loaded. The final build needs 0.27 s for the panel (0.31 s the first time) and 0.29 s for the window.
 6. **A monitor's memory for its settings may wear out.** [A f.lux forum post](https://forum.justgetflux.com/post/22143) says that some monitors fail after more than 100,000 changes. No measurement and no figure for the ASUS was found. At 50 switches a day, that number would take more than five years. All tests before version 1.0 made about 1,300 changes at most (an estimate).
+7. **RivaTuner Statistics Server can crash the window's page.** It comes with MSI Afterburner, so many players run it. It loads its `RTSSHooks64.dll` into other programs, also into WebView2's browser process. About 2.7 s after its start, that process loads the HEVC video decoder and with it `dxgi.dll`, and unloads both a few milliseconds later. RivaTuner 7.3.5 then still reads `dxgi.dll` and crashes the process, in 3 of 18 openings on this PC. Toneflip can't prevent it: turning off WebView2's HEVC features or its graphics card, or global hooks in the window program, changed nothing. So the window doesn't stay empty: see "A crashed page".
 
 ## Tested facts
 

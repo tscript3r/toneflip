@@ -32,6 +32,7 @@ No game maker has reviewed Toneflip. For games with anti-cheat, use only the mon
 - A monitor saves its settings in a small memory, which can wear out after a very large number of changes. Toneflip sends a setting only if the monitor has another value, so a switch is usually one command.
 - If a profile uses the graphics card part, don't run another program that changes the screen's colours, such as f.lux, at the same time.
 - Windows can't minimise some games. When you press Win+D, Toneflip treats a game under the desktop as hidden.
+- RivaTuner Statistics Server, which comes with MSI Afterburner, can crash the part of Windows that draws Toneflip's window. If you are using the window, it opens again by itself. Otherwise it closes. Your picture stays as it is. To stop these crashes, add a profile for `msedgewebview2.exe` in RivaTuner and set its **Application detection level** to **None**. The file is in the version folder inside `C:\Program Files (x86)\Microsoft\EdgeWebView\Application`.
 
 ## Monitors
 

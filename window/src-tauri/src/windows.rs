@@ -1,5 +1,6 @@
 //! The main window and the tray icon's panel. Both stay hidden until their page is painted.
 
+use crate::crash;
 use crate::open::browse;
 use crate::orders;
 use std::mem;
@@ -13,7 +14,7 @@ use tauri::{
 use toneflip_core::protocol::Command;
 use windows_sys::Win32::UI::WindowsAndMessaging::{GetForegroundWindow, SetForegroundWindow};
 
-const MAIN: &str = "main";
+pub const MAIN: &str = "main";
 const PANEL: &str = "panel";
 /// The card is 348 wide. The rest is room for its shadow.
 const PANEL_WIDTH: f64 = 348.0 + 2.0 * 24.0;
@@ -101,7 +102,7 @@ fn new_window<'a>(app: &'a AppHandle, label: &str) -> WebviewWindowBuilder<'a, W
 }
 
 fn build(window: WebviewWindowBuilder<Wry, AppHandle>) {
-    window.build().expect("the window could not open");
+    crash::watch(&window.build().expect("the window could not open"));
 }
 
 /// A page is painted, so its window can be shown. The panel says it again whenever its height changes.
@@ -161,7 +162,7 @@ pub fn event(window: &Window, event: &WindowEvent) {
     }
 }
 
-fn is_in_front(window: &Window) -> bool {
+pub fn is_in_front(window: &Window) -> bool {
     // SAFETY: no arguments.
     window.hwnd().is_ok_and(|handle| handle.0 == unsafe { GetForegroundWindow() })
 }

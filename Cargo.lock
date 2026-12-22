@@ -3086,6 +3086,7 @@ dependencies = [
  "tauri",
  "tauri-build",
  "toneflip-core",
+ "webview2-com",
  "windows-sys 0.101.0",
 ]
 

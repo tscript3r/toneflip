@@ -1,6 +1,7 @@
 //! Toneflip's window program. It shows the pages and passes messages between them and the tray program.
 #![windows_subsystem = "windows"]
 
+mod crash;
 mod open;
 mod orders;
 mod windows;

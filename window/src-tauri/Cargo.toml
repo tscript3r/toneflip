@@ -15,6 +15,8 @@ serde.workspace = true
 serde_json.workspace = true
 tauri = { version = "2.13", default-features = false, features = ["common-controls-v6", "compression", "wry"] }
 toneflip-core.workspace = true
+# The version that Tauri uses.
+webview2-com = "0.39"
 windows-sys = { workspace = true, features = [
     "Win32_Foundation",
     "Win32_System_Registry",

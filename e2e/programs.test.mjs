@@ -211,6 +211,51 @@ test('a window that is wanted while the last one closes opens and stays', async 
   }
 });
 
+test('a window whose page crashes comes back, but not for ever and not from behind', async (t) => {
+  const pc = new FakePc(t, { realWindow: true, profiles: HUNT });
+  await pc.start();
+  const isInFront = async () => (await tellGame('who')) === 'toneflip-window';
+  const open = async () => {
+    const page = await pc.page();
+    await page.getByRole('heading', { name: 'Desktop', level: 1 }).waitFor();
+    return page;
+  };
+  /** Ends this part of the browser behind the page, as a crash does. */
+  const end = async (page, part) => {
+    const browser = await page.context().browser().newBrowserCDPSession();
+    const { processInfo } = await browser.send('SystemInfo.getProcessInfo');
+    for (const { id, type } of processInfo) if (type === part) process.kill(id);
+  };
+  const crash = async (page, part) => {
+    // `waitForEvent` would already fail when the page crashes.
+    const closed = new Promise((done) => page.once('close', done));
+    await end(page, part);
+    await closed;
+  };
+  let page = await open();
+  await until('the window in front (leave the terminal in front while the tests run)', async () => {
+    if (await isInFront()) return true;
+    await pc.launch().ended; // Windows refuses the front when somebody has just clicked or typed.
+  });
+  await end(page, 'GPU'); // The browser starts this one again by itself.
+  await pc.looks(25);
+  assert.ok(!page.isClosed());
+  for (const part of ['browser', 'renderer', 'browser', 'renderer', 'renderer']) {
+    await crash(page, part);
+    page = await open();
+    await until('the window in front again', isInFront);
+  }
+  await crash(page, 'renderer');
+  await ended(page);
+
+  await pc.launch().ended;
+  page = await open();
+  t.after(() => tellGame('close'));
+  for (const command of ['show', 'front']) await tellGame(command);
+  await crash(page, 'renderer');
+  await ended(page);
+});
+
 test('the window stays on its page and starts nothing else', async (t) => {
   const pc = new FakePc(t, { realWindow: true, profiles: HUNT });
   await pc.start();
