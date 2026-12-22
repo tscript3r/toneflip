@@ -6,6 +6,18 @@ Each game gets its own picture. Toneflip changes your monitor's own settings, an
 
 It is a free Windows 11 app that waits in the tray.
 
+<img src="assets/screenshots/window.png" width="760" alt="Toneflip's window: the profile of a game with its picture mode, gamma, contrast and saturation, a tone curve, and test pictures for shadows and colours">
+
+<img src="assets/screenshots/panel.png" width="260" alt="The panel of the tray icon: a list of profiles, a switch for automatic switching, and buttons to open Toneflip and to quit">
+
+## Install and use it
+
+1. Download the setup from the [latest release](../../releases/latest) and start it. It needs no administrator rights. The setup has no signature yet, so Windows may warn you about an unknown publisher.
+2. Your present picture is saved as the Desktop profile. Toneflip goes back to it whenever no game is visible.
+3. Start a game, open Toneflip from its icon next to the clock, and choose **Add a game**. Every change shows at once while the game is visible.
+
+Toneflip starts with Windows. You can turn that off in its settings. To remove it, use Windows' list of installed apps. It then asks whether to delete your profiles.
+
 ## What it touches
 
 - **It changes** the monitor's own settings over the display cable (DDC/CI). NVIDIA vibrance, hue and gamma change only in profiles where you turn them on.
@@ -13,6 +25,13 @@ It is a free Windows 11 app that waits in the tray.
 - **It never** opens a game, reads its memory, draws over it, presses keys or changes its files.
 
 No game maker has reviewed Toneflip. For games with anti-cheat, use only the monitor settings and leave the graphics card part off.
+
+## Good to know
+
+- A picture mode of the monitor keeps the values that a profile gave it. Toneflip puts them back when another profile uses the same mode, but not when you choose that mode with the monitor's own buttons.
+- A monitor saves its settings in a small memory, which can wear out after a very large number of changes. Toneflip sends a setting only if the monitor has another value, so a switch is usually one command.
+- If a profile uses the graphics card part, don't run another program that changes the screen's colours, such as f.lux, at the same time.
+- Windows can't minimise some games. When you press Win+D, Toneflip treats a game under the desktop as hidden.
 
 ## Monitors
 
