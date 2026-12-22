@@ -28,6 +28,8 @@ VIAddVersionKey "LegalCopyright" "MIT licence"
 
 !define MUI_ICON "..\assets\icons\app\icon.ico"
 !define MUI_UNICON "..\assets\icons\app\icon.ico"
+; The logo from assets/icons/app/icon-256.png, at the size that this page has room for.
+!define MUI_WELCOMEFINISHPAGE_BITMAP "side.bmp"
 !define MUI_WELCOMEPAGE_TITLE "Toneflip ${VERSION}"
 !define MUI_WELCOMEPAGE_TEXT "Each game gets its own monitor picture. When the game is gone, your normal picture comes back.$\r$\n$\r$\nToneflip is installed only for you and needs no administrator rights. It starts with Windows and waits in the tray. You can turn that off in its settings."
 !insertmacro MUI_PAGE_WELCOME
@@ -82,6 +84,13 @@ Section
   File "..\target\installer\licences.html"
   WriteUninstaller "$INSTDIR\uninstall.exe"
   CreateShortcut "$SMPROGRAMS\Toneflip.lnk" "$INSTDIR\toneflip.exe"
+
+  ; A new installation starts with Windows, even if an earlier one has left its profiles. An update changes nothing.
+  ReadRegStr $0 HKCU "${UNINSTALL}" "InstallLocation"
+  ${If} $0 == ""
+    WriteRegStr HKCU "${RUN}" "Toneflip" '"$INSTDIR\toneflip.exe" --background'
+    DeleteRegValue HKCU "${APPROVED}" "Toneflip"
+  ${EndIf}
 
   WriteRegStr HKCU "${UNINSTALL}" "DisplayName" "Toneflip"
   WriteRegStr HKCU "${UNINSTALL}" "DisplayVersion" "${VERSION}"
