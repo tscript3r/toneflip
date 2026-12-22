@@ -37,15 +37,15 @@ test('shows red, green and blue only while the temperature is custom', () => {
 
 test('shows the mode’s level where the mode locks a setting, even if the profile has its own', () => {
   const state = sample();
-  lookOf(state, DESKTOP, monitorsOf(state)[0]).settings[id('gamma')] = level(80);
+  lookOf(state, DESKTOP, monitorsOf(state)[0]).settings[id('contrast')] = level(60);
   expect(rowsOf(state, DESKTOP)).toEqual([
-    'gamma 120 fixed',
+    'gamma 120 own',
     'shadow-boost 0 fixed',
     'temperature 5 fixed',
     'blue-light-filter 0 fixed',
     'brightness 65 own',
     'contrast 80 fixed',
-    'saturation 50 fixed',
+    'saturation 50 own',
     'overdrive 10 own',
   ]);
 });
@@ -86,7 +86,7 @@ test('takes the Desktop’s picture mode if a look has none', () => {
   const state = sample();
   const [asus] = monitorsOf(state);
   delete lookOf(state, TARKOV, asus).mode;
-  expect(viewOf(state, profileOf(state, TARKOV), asus).mode?.name).toBe('sRGB Cal');
+  expect(viewOf(state, profileOf(state, TARKOV), asus).mode?.name).toBe('sRGB');
 });
 
 test('knows no levels of a monitor that has only just been allowed', () => {

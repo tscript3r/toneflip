@@ -52,11 +52,11 @@ A profile keeps its settings per monitor model. Every setting can be left alone:
 
 | Where | Setting | Values on the ASUS XG27ACMG |
 |---|---|---|
-| Monitor | Picture mode | Cinema, Scenery, sRGB, User, Racing, RTS/RPG, FPS, MOBA, Night Vision, sRGB Cal |
+| Monitor | Picture mode | Cinema, Scenery, User, Racing, RTS/RPG, FPS, MOBA, Night Vision, sRGB. The design shows a tenth one that this monitor refuses |
 | Monitor | Brightness, contrast, saturation | 0-100 |
 | Monitor | Gamma | 1.8, 2.0, 2.2, 2.4, 2.6 |
-| Monitor | Colour temperature | 6500K, 7500K, 9300K, or custom red, green and blue 0-100 |
-| Monitor | Shadow Boost | off, 1, 2, 3, dynamic |
+| Monitor | Colour temperature | 6500K, 7500K, 9300K, or custom red, green and blue 0-100. Fixed in sRGB, like the contrast |
+| Monitor | Shadow Boost | off, 1, 2, 3, dynamic. Fixed in MOBA, Night Vision and sRGB |
 | Monitor | Blue light filter | 0-4, only in Racing mode |
 | Monitor | Overdrive | 0-20 |
 | Graphics card | Vibrance | 50-100% (50% neutral), NVIDIA only |
@@ -78,6 +78,7 @@ A profile keeps its settings per monitor model. Every setting can be left alone:
 - **Start:** Windows starts the tray program with a flag, and no window opens. Started by hand, the window opens. A second start opens the window of the program that is already running.
 - **First start** saves each monitor's current values as the Desktop profile, and the graphics card's gamma ramp, vibrance and hue, so a display calibration isn't lost. The app never saves them again by itself: another tool got stuck in wrong colours that way.
 - **Front window per monitor:** the last window that was in front on a monitor counts as long as it is visible there: not minimised, not cloaked and not under the desktop (Win+D only covers a borderless game that can't be minimised). When it is gone, the Desktop profile comes back. When it is visible again, it counts again without a click.
+- **Nothing is written** that the monitor already has. A switch to a profile with its own picture mode is usually one command, because each mode remembers its values.
 - **Every write** is read back. If the monitor has another level then, the write is sent again, up to 5 times. While a monitor changes something it does not answer, and what is sent to it gets lost without an error. So the app waits for its answer after every write, up to 4 seconds.
 - **Live tuning** sends only the newest value, because one write takes 0.2 to 0.8 seconds. Hardware calls run on their own thread, so the tray never freezes.
 - **Shutdown and sign-out:** the Desktop profile comes back before Windows ends the app.
@@ -140,9 +141,9 @@ HDR profiles, AMD and Intel colours, hotkeys, an overlay, schedules, resolution 
 1. **No game maker has approved a tool like this.** Battlestate blocked a colour tool (DWM_lut) in 2023. No ban for monitor settings was found, but the risk is not zero. The Tarkov profile uses monitor settings only, and the app says this openly.
 2. **NVIDIA's own gamma slider** comes on top of everything. The app can't reset it, so it warns when the saved value isn't 1.00.
 3. **Vibrance and hue** use NVIDIA functions without official documentation. If a driver update breaks them, those two settings switch off and the rest keeps working.
-4. **One ASUS code to confirm:** Shadow Boost (`0xE5`). Step 1 settles it. The blue light filter (`0xE6`) is confirmed: it behaves exactly as ASUS describes it (Racing mode, and level 4 with a fixed brightness).
-5. **Without a signature, Windows warns people who download the app.** SignPath signs open-source projects for free, but it must accept the project first, and it needs an approved open-source licence. Whether its signature removes the warning at once is not confirmed.
-6. **The tray panel may open slowly**, because the window program starts first. Step 2 measured 0.28 s, under the limit of half a second, so that program does not stay loaded. Measure again on the final build.
+4. **Without a signature, Windows warns people who download the app.** SignPath signs open-source projects for free, but it must accept the project first, and it needs an approved open-source licence. Whether its signature removes the warning at once is not confirmed.
+5. **The tray panel may open slowly**, because the window program starts first. Step 2 measured 0.28 s, under the limit of half a second, so that program does not stay loaded. Measure again on the final build.
+6. **A monitor's memory for its settings may wear out.** [A f.lux forum post](https://forum.justgetflux.com/post/22143) says that some monitors fail after more than 100,000 changes. No measurement and no figure for the ASUS was found. At 50 switches a day, that number would take more than five years. All tests before version 1.0 made about 1,000 changes at most (an estimate).
 
 ## Tested facts
 
@@ -160,25 +161,26 @@ Tested on this PC on 2026-12-22 unless marked otherwise.
 
 **How the ASUS behaves (measured on 2026-12-22):**
 - After a write it is silent: 0.1 s for brightness, contrast, saturation and overdrive, 0.25 s for Shadow Boost, 0.3 to 0.5 s for the temperature, 0.6 to 0.8 s for gamma, 0.4 to 1.0 s for the picture mode. When it answers with the new picture mode, all its other values are right too.
+- Its list of abilities (the capabilities string) takes 2.5 s. For 0.4 s after a change of the picture mode it refuses that request.
 - A command that is sent while it is silent gets lost, although Windows reports success. Of seven writes in a row only the first one arrived. An answer with the old picture mode always means that the command got lost.
 - The blue light filter belongs to Racing mode. In every other mode, any change of it switches the monitor to Racing. It also sets Racing's temperature to custom, and level 4 holds the brightness at 20.
-- Own levels: Cinema brightness 90 and 7500K. FPS brightness 100, 6500K, gamma 2.0 and Shadow Boost 3. Racing brightness 90 and custom temperature. All three: contrast 80, saturation 50, red, green and blue 100, overdrive 10. Not mentioned: gamma 2.2, Shadow Boost and filter off. Racing's brightness, contrast, saturation and overdrive were written by a test before anyone had read them, so its older values are not known.
+- Own levels: Cinema brightness 90 and 7500K. FPS brightness 100, 6500K, gamma 2.0 and Shadow Boost 3. Racing brightness 90 and custom temperature. Scenery brightness 100, custom temperature and Shadow Boost dynamic. RTS/RPG brightness 90, custom temperature and gamma 2.6. MOBA brightness 90 and custom temperature. Night Vision brightness 30 and custom temperature. All of them: contrast 80, saturation 50, red, green and blue 100, overdrive 10. Not mentioned: gamma 2.2, Shadow Boost and filter off. Racing's brightness, contrast, saturation and overdrive were written by a test before anyone had read them, so its older values are not known.
 
 | Code (ASUS) | Setting | Values |
 |---|---|---|
-| `0xDC` | Picture mode | 1 Cinema, 2 Scenery, 3 sRGB, 4 User, 5 Racing, 6 RTS/RPG, 7 FPS, 8 MOBA, 9 Night Vision, 10 sRGB Cal |
+| `0xDC` | Picture mode | 1 Cinema, 2 Scenery, 4 User, 5 Racing, 6 RTS/RPG, 7 FPS, 8 MOBA, 9 Night Vision, 10 sRGB (the design calls it sRGB Cal). The monitor lists 3 as well, but refused it five times |
 | `0x10`, `0x12`, `0x8A` | Brightness, contrast, saturation | 0-100 |
 | `0x14` | Colour temperature | 5 = 6500K, 6 = 7500K, 8 = 9300K, 11 = custom |
 | `0x16`, `0x18`, `0x1A` | Red, green, blue | 0-100 |
 | `0x72` | Gamma | 80, 100, 120, 140, 160 = 1.8, 2.0, 2.2, 2.4, 2.6 |
-| `0xE5` | Shadow Boost (not confirmed) | 0 off, 1-3, 4 dynamic |
+| `0xE5` | Shadow Boost (confirmed in the monitor's menu) | 0 off, 1-3, 4 dynamic |
 | `0xE6` | Blue light filter | 0-4 |
 | `0xE0` | Overdrive | 0-20 |
 | `0xE3`, `0xE4`, `0xEA` | Crosshair, timer, FPS counter | Leave alone |
 
 - Blocked for every model: `0x04`, `0x05`, `0x06`, `0x08`, `0x0A` (factory resets), `0x60` (input), `0xB0` (save), `0xD6` (power). Never write an unknown code.
-- Each picture mode keeps its own values in the monitor. Tested for User and sRGB Cal only: one write to `0xDC` swapped the whole look and back.
-- The ASUS is in sRGB Cal now: brightness 65, contrast 80, 6500K, gamma 2.2, saturation 50, Shadow Boost off, overdrive 10. Mode User holds brightness 80, contrast 80, custom temperature with 100/100/100, gamma 2.6, saturation 50, Shadow Boost 2. Tests must leave both exactly like this.
+- Each picture mode keeps its own values in the monitor. Tested for all nine: one write to `0xDC` swaps the whole look in 0.3 to 0.8 seconds.
+- The ASUS is in sRGB now: brightness 65, contrast 80, 6500K, gamma 2.2, saturation 50, Shadow Boost off, overdrive 10. Mode User holds brightness 80, contrast 80, custom temperature with 100/100/100, gamma 2.2 (the user changed it from 2.6), saturation 50, Shadow Boost 2. Tests must leave both exactly like this.
 
 **NVIDIA** (`nvapi64.dll`, every function comes from `nvapi_QueryInterface(id)`, status 0 is success):
 

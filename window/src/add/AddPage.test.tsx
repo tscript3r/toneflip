@@ -178,7 +178,7 @@ test('offers the looks of the first monitor that may be changed, or else of the 
   const [asus, lenovo] = monitorsOf(state);
   const notes = () => screen.getByRole('radiogroup', { name: 'Starting look' }).textContent;
   const { rerender } = render(page(state));
-  expect(notes()).toContain('sRGB Cal mode');
+  expect(notes()).toContain('sRGB mode');
 
   lenovo.allowed = true;
   asus.allowed = false;

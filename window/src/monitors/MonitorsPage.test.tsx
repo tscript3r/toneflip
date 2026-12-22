@@ -36,7 +36,7 @@ test('shows a described monitor', async () => {
   show(sample());
   const { getByText, getByRole, getAllByRole } = within(asus());
   expect(getByText('Full support')).toBeDefined();
-  expect(getByText('Ten picture modes. Each one remembers its own settings.')).toBeDefined();
+  expect(getByText('Nine picture modes. Each one remembers its own settings.')).toBeDefined();
   expect(getAllByRole('listitem').at(0)?.textContent).toBe('Picture mode');
   expect(rowsOf(asus())).toEqual(ROWS.slice(0, 3));
   expect(asus().querySelector('svg')?.getAttribute('width')).toBe('150');

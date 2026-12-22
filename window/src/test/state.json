@@ -16,7 +16,9 @@
           "mode": 10,
           "settings": {
             "brightness": 65,
-            "overdrive": 10
+            "gamma": 120,
+            "overdrive": 10,
+            "saturation": 50
           },
           "graphics": {
             "on": false,
@@ -189,7 +191,7 @@
       "number": 1,
       "name": "ASUS ROG Strix XG27ACMG",
       "shortName": "XG27ACMG",
-      "note": "Ten picture modes. Each one remembers its own settings.",
+      "note": "Nine picture modes. Each one remembers its own settings.",
       "full": true,
       "answers": true,
       "time": 60,
@@ -225,37 +227,15 @@
           "levels": {
             "blue": 100,
             "blue-light-filter": 0,
-            "brightness": 80,
+            "brightness": 100,
             "contrast": 80,
             "gamma": 120,
             "green": 100,
             "overdrive": 10,
             "red": 100,
             "saturation": 50,
-            "shadow-boost": 0,
-            "temperature": 5
-          }
-        },
-        {
-          "level": 3,
-          "name": "sRGB",
-          "locks": [
-            "gamma",
-            "shadow-boost",
-            "temperature",
-            "blue-light-filter",
-            "contrast",
-            "saturation"
-          ],
-          "levels": {
-            "blue-light-filter": 0,
-            "brightness": 80,
-            "contrast": 80,
-            "gamma": 120,
-            "overdrive": 10,
-            "saturation": 50,
-            "shadow-boost": 0,
-            "temperature": 5
+            "shadow-boost": 4,
+            "temperature": 11
           }
         },
         {
@@ -274,8 +254,8 @@
             "overdrive": 10,
             "red": 100,
             "saturation": 50,
-            "shadow-boost": 0,
-            "temperature": 5
+            "shadow-boost": 2,
+            "temperature": 11
           }
         },
         {
@@ -305,15 +285,15 @@
           "levels": {
             "blue": 100,
             "blue-light-filter": 0,
-            "brightness": 80,
+            "brightness": 90,
             "contrast": 80,
-            "gamma": 120,
+            "gamma": 160,
             "green": 100,
             "overdrive": 10,
             "red": 100,
             "saturation": 50,
             "shadow-boost": 0,
-            "temperature": 5
+            "temperature": 11
           }
         },
         {
@@ -340,12 +320,13 @@
           "level": 8,
           "name": "MOBA",
           "locks": [
+            "shadow-boost",
             "blue-light-filter"
           ],
           "levels": {
             "blue": 100,
             "blue-light-filter": 0,
-            "brightness": 80,
+            "brightness": 90,
             "contrast": 80,
             "gamma": 120,
             "green": 100,
@@ -353,19 +334,20 @@
             "red": 100,
             "saturation": 50,
             "shadow-boost": 0,
-            "temperature": 5
+            "temperature": 11
           }
         },
         {
           "level": 9,
           "name": "Night Vision",
           "locks": [
+            "shadow-boost",
             "blue-light-filter"
           ],
           "levels": {
             "blue": 100,
             "blue-light-filter": 0,
-            "brightness": 80,
+            "brightness": 30,
             "contrast": 80,
             "gamma": 120,
             "green": 100,
@@ -373,19 +355,17 @@
             "red": 100,
             "saturation": 50,
             "shadow-boost": 0,
-            "temperature": 5
+            "temperature": 11
           }
         },
         {
           "level": 10,
-          "name": "sRGB Cal",
+          "name": "sRGB",
           "locks": [
-            "gamma",
             "shadow-boost",
             "temperature",
             "blue-light-filter",
-            "contrast",
-            "saturation"
+            "contrast"
           ],
           "levels": {
             "blue-light-filter": 0,
@@ -580,7 +560,7 @@
       "looks": [
         {
           "name": "Neutral",
-          "note": "sRGB Cal mode",
+          "note": "sRGB mode",
           "mode": 10,
           "settings": {},
           "graphics": {
