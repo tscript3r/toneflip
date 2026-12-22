@@ -4,6 +4,7 @@
 //   move       moves it to the other monitor
 //   hide, minimise, restore
 //   front      brings it to the front, from behind any other window
+//   keep       keeps other programs from coming to the front, until the user does something
 //   close      closes it. The next `show` opens a new one
 //   cover      puts a window of the desktop's kind above it, as Win+D does with a game that can't be minimised
 //   uncover
@@ -25,6 +26,7 @@ static class StandInGame
     [DllImport(User)] static extern IntPtr SendMessage(IntPtr window, uint message, IntPtr wParam, IntPtr lParam);
     [DllImport(User)] static extern IntPtr GetForegroundWindow();
     [DllImport(User)] static extern bool SetForegroundWindow(IntPtr window);
+    [DllImport(User)] static extern bool LockSetForegroundWindow(uint what);
     [DllImport(User)] static extern uint GetWindowThreadProcessId(IntPtr window, IntPtr process);
     [DllImport(User)] static extern bool AttachThreadInput(uint thread, uint other, bool attach);
     [DllImport("kernel32.dll")] static extern uint GetCurrentThreadId();
@@ -83,6 +85,7 @@ static class StandInGame
         else if (command == "minimise") game.WindowState = FormWindowState.Minimized;
         else if (command == "restore") game.WindowState = FormWindowState.Normal;
         else if (command == "front") return ComeToFront(game.Handle);
+        else if (command == "keep") return LockSetForegroundWindow(1) ? "ok" : "Windows refused it";
         else if (command == "close") { game.Close(); game = null; }
         else if (command == "cover") Cover(game.Bounds);
         else if (command == "uncover") DestroyWindow(cover);

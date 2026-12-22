@@ -2,6 +2,7 @@
 
 use crate::open::browse;
 use crate::orders;
+use std::mem;
 use std::sync::{Mutex, MutexGuard};
 use std::time::{Duration, Instant};
 use tauri::webview::NewWindowResponse;
@@ -10,7 +11,7 @@ use tauri::{
     Window, WindowEvent, Wry,
 };
 use toneflip_core::protocol::Command;
-use windows_sys::Win32::UI::WindowsAndMessaging::SetForegroundWindow;
+use windows_sys::Win32::UI::WindowsAndMessaging::{GetForegroundWindow, SetForegroundWindow};
 
 const MAIN: &str = "main";
 const PANEL: &str = "panel";
@@ -27,6 +28,7 @@ pub struct Panel(Mutex<PanelMemory>);
 struct PanelMemory {
     /// Where the tray icon is.
     icon: (i32, i32),
+    was_in_front: bool,
     closed: Option<Instant>,
 }
 
@@ -67,6 +69,7 @@ pub fn open_panel(app: &AppHandle, x: i32, y: i32) {
     let mut memory = state.memory();
     memory.icon = (x, y);
     if memory.closed.is_none_or(|closed| closed.elapsed() > SAME_CLICK) {
+        memory.was_in_front = false;
         drop(memory);
         build(
             new_window(app, PANEL)
@@ -136,14 +139,27 @@ fn come_to_front(window: &WebviewWindow) {
 
 /// The panel closes as soon as the user does something else.
 pub fn event(window: &Window, event: &WindowEvent) {
-    if window.label() == PANEL {
-        match event {
-            // The focus also moves between the window and its page, but then the window still has it.
-            WindowEvent::Focused(false) if window.is_focused().is_ok_and(|focused| !focused) => drop(window.close()),
-            WindowEvent::Destroyed => window.state::<Panel>().memory().closed = Some(Instant::now()),
-            _ => {}
-        }
+    if window.label() != PANEL {
+        return;
     }
+    let panel = window.state::<Panel>();
+    match event {
+        // The focus also moves between the window and its page, and it moves before the window is shown. Windows may not
+        // let the panel come to the front at all: it then stays open until the next click on the icon.
+        WindowEvent::Focused(_) => {
+            let now = is_in_front(window);
+            if mem::replace(&mut panel.memory().was_in_front, now) && !now {
+                let _ = window.close();
+            }
+        }
+        WindowEvent::Destroyed => panel.memory().closed = Some(Instant::now()),
+        _ => {}
+    }
+}
+
+fn is_in_front(window: &Window) -> bool {
+    // SAFETY: no arguments.
+    window.hwnd().is_ok_and(|handle| handle.0 == unsafe { GetForegroundWindow() })
 }
 
 /// Without a window, this program is not needed any more. The tray program ends it, because only that one knows whether

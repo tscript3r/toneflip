@@ -1,6 +1,7 @@
 // Clicks through the real window, with both real programs on a fake PC. Windows open on the screen for a moment.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { tellGame } from './stand-ins.mjs';
 import { DESK, FakePc, MESSAGE } from './toneflip.mjs';
 import { until } from './until.mjs';
 
@@ -86,6 +87,20 @@ test('the panel picks a profile, opens the window and quits', async (t) => {
   assert.equal(await pc.ended(), 0);
   assert.deepEqual(pc.log(), ['1 DC=7', '1 72=80', '1 DC=10']);
   await ended(panel);
+});
+
+test('the panel stays open when Windows does not let it come to the front', async (t) => {
+  const pc = new FakePc(t, { realWindow: true, profiles: HUNT });
+  await pc.start('--background');
+  for (const command of ['show', 'front', 'keep']) assert.equal(await tellGame(command), 'ok');
+  t.after(() => tellGame('close'));
+  await clickOnIcon(pc);
+  const panel = await pc.page();
+  await panel.getByRole('button', { name: 'Quit' }).waitFor();
+  // The panel gets the height of its page when it is shown.
+  await until('the panel', () => panel.evaluate(() => innerHeight === document.body.offsetHeight));
+  await pc.looks(25);
+  assert.ok(panel.context().browser().isConnected());
 });
 
 test('a window that is wanted while the last one closes opens and stays', async (t) => {
