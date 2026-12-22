@@ -108,6 +108,10 @@ impl Program {
                     self.open(&Order::Panel { x, y });
                 }
             }
+            Incoming::IconDoubleClicked => {
+                self.icon.double_clicked();
+                self.open(&Order::Open);
+            }
             Incoming::StartedAgain => self.open(&Order::Open),
             Incoming::DisplaysChanged => self.app.displays_changed(),
             Incoming::WokeUp => self.app.compare_monitors(),

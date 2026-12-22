@@ -12,7 +12,7 @@ test('asks first', async () => {
   const { sent } = fakeTauri();
   const onRemoved = vi.fn();
   render(<RemoveGame game={TARKOV} onRemoved={onRemoved} />);
-  await userEvent.click(button('Remove this game'));
+  await userEvent.click(button('Remove this profile'));
   expect(screen.getByText(QUESTION)).toBeDefined();
   expect(sent).toEqual([]);
   await userEvent.click(button('Remove'));
@@ -24,10 +24,10 @@ test('keeps the game, and the keyboard’s place on the page', async () => {
   const { sent } = fakeTauri();
   render(<RemoveGame game={TARKOV} onRemoved={vi.fn()} />);
   expect(document.activeElement).toBe(document.body);
-  await userEvent.click(button('Remove this game'));
+  await userEvent.click(button('Remove this profile'));
   expect(document.activeElement).toBe(button('Keep'));
   await userEvent.keyboard('{Enter}');
-  expect(document.activeElement).toBe(button('Remove this game'));
+  expect(document.activeElement).toBe(button('Remove this profile'));
   expect(screen.queryByText(QUESTION)).toBeNull();
   expect(sent).toEqual([]);
 });

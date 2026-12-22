@@ -20,7 +20,7 @@ const asus = () => card('ASUS ROG Strix XG27ACMG');
 const lenovo = () => card('Lenovo ThinkVision T24h-20');
 const ROWS = [
   'Profiles may change this monitor',
-  'When no game is visible',
+  'When no added program is visible',
   'Connection',
   'Add this model for everyone',
 ];

@@ -21,7 +21,7 @@ export function ProgramPicker({ programs, picked, onPick, file, onFile }: Props)
   return (
     <Card className={css.card}>
       <h2>Open programs</h2>
-      <p className={css.hint}>Start the game first, then pick it here.</p>
+      <p className={css.hint}>Start the program first, then pick it here.</p>
       <div className={css.programs} role="radiogroup" aria-label="Open programs">
         {programs.map((one) => (
           <RadioRow
@@ -44,7 +44,7 @@ export function ProgramPicker({ programs, picked, onPick, file, onFile }: Props)
           <TextField
             id={field}
             className={css.narrow}
-            placeholder="game.exe"
+            placeholder="program.exe"
             value={file}
             onChange={(event) => onFile(event.target.value)}
           />

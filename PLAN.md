@@ -7,7 +7,7 @@ Status: ready to build. Progress is in the Steps table. Delete this file and `de
 
 ## What it does
 
-Each game gets its own picture: monitor settings and, if wanted, graphics card colours. Toneflip starts with Windows and waits in the tray. While a game is visible, its profile is on. When the game is hidden, minimised or closed, the Desktop profile comes back.
+Each game or other program gets its own picture: monitor settings and, if wanted, graphics card colours. Toneflip starts with Windows and waits in the tray. While a game is visible, its profile is on. When the game is hidden, minimised or closed, the Desktop profile comes back.
 
 It is a public, open-source Windows app. It works with every monitor that accepts commands from the PC (DDC/CI). Models with a description file get all their settings; other models get the standard ones.
 
@@ -82,8 +82,8 @@ A profile keeps its settings per monitor model. Every setting can be left alone:
 - **Every write** is read back. If the monitor has another level then, the write is sent again, up to 5 times. While a monitor changes something it does not answer, and what is sent to it gets lost without an error. So the app waits for its answer after every write, up to 4 seconds.
 - **Live tuning** sends only the newest value, because one write takes 0.2 to 0.8 seconds. Hardware calls run on their own thread, so the tray never freezes.
 - **Shutdown and sign-out:** the Desktop profile comes back before Windows ends the app.
-- **Tray icon:** follows the taskbar's theme and the screen's scaling, and returns after Explorer restarts.
-- **"Add a game"** lists visible windows by title and program name. It shows no program icons, because reading an icon opens the game's file.
+- **Tray icon:** a click opens the panel, a double click the window. It follows the taskbar's theme and the screen's scaling, and returns after Explorer restarts.
+- **"Add"** is for games and all other programs. It lists visible windows by title and program name. It shows no program icons, because reading an icon opens the game's file.
 - **A monitor report** never contains the serial number.
 - **A broken config file** is kept as a copy. The app starts with the Desktop profile and says what happened.
 - **New versions:** if the setting is on, the window asks GitHub when it opens. The repository address is one constant that gets its value in step 8. Tests use a fake server.

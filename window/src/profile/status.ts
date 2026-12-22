@@ -6,9 +6,9 @@ export function statusOf({ active, reason, monitors }: State): { title: string; 
   const allowed = monitors.filter(({ allowed }) => allowed);
   const why = {
     showing: 'You see every change live until you stop.',
-    'no-game': `No game is visible on ${oneOf(names(allowed))}.`,
-    game: `The game is visible on ${allOf(names(allowed.filter(({ profile }) => profile === active)))}.`,
-    picked: 'You picked it. It stays until a game appears or disappears.',
+    'no-game': `No added program is visible on ${oneOf(names(allowed))}.`,
+    game: `The program is visible on ${allOf(names(allowed.filter(({ profile }) => profile === active)))}.`,
+    picked: 'You picked it. It stays until an added program appears or disappears.',
     paused: 'The monitor stays as it is until you turn this back on.',
   };
   const titles = { showing: `Showing ${active}`, paused: 'Paused' };

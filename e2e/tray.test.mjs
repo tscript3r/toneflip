@@ -24,7 +24,7 @@ const SLOW = [{ ...asus, mode: 7, loses: 1 }, lenovo];
 const SLOWLY_BACK = [...TO_HUNT, ...TO_DESKTOP, ...TO_DESKTOP];
 
 const ENTRY = `"${TRAY}" --background`;
-const [LEFT_CLICK, ENTER_KEY, RIGHT_CLICK] = [0x400, 0x401, 0x7b];
+const [LEFT_CLICK, ENTER_KEY, RIGHT_CLICK, DOUBLE_CLICK] = [0x400, 0x401, 0x7b, 0x203];
 
 /** A click on the tray icon, as the taskbar reports it. */
 const click = (pc, kind, x, y) => pc.post(MESSAGE.icon, ((y & 0xffff) << 16) | (x & 0xffff), (1 << 16) | kind);
@@ -360,7 +360,7 @@ describe('the tray program', { concurrency: true, timeout: 60_000 }, () => {
     const MOUSE_MOVE = 0x200;
     await click(pc, MOUSE_MOVE, 1, 1);
     await click(pc, LEFT_CLICK, 2400, 1420);
-    await click(pc, LEFT_CLICK, 2400, 1420); // A double click opens it too, and must not close it again.
+    await click(pc, LEFT_CLICK, 2400, 1420); // Reported twice, it must not close it again.
     const window = await pc.window();
     await pc.looks(5);
     const orders = [{ type: 'panel', x: 2400, y: 1420 }];
@@ -378,6 +378,20 @@ describe('the tray program', { concurrency: true, timeout: 60_000 }, () => {
       orders.push({ type: 'panel', x, y });
       assert.deepEqual(window.orders, orders);
     }
+  });
+
+  test('a double click on the tray icon opens the window', async (t) => {
+    const pc = new FakePc(t);
+    await pc.start('--background');
+    await click(pc, LEFT_CLICK, 2400, 1420);
+    await pc.looks(15);
+    await click(pc, DOUBLE_CLICK, 2400, 1420);
+    // The second click ends when the time since the first one is over. It must not open the panel again.
+    await pc.looks(15);
+    await click(pc, LEFT_CLICK, 2400, 1420);
+    const window = await pc.window();
+    await pc.looks(5);
+    assert.deepEqual(window.orders, [{ type: 'panel', x: 2400, y: 1420 }, { type: 'open' }]);
   });
 
   test('a new taskbar or theme disturbs nothing', async (t) => {

@@ -4,7 +4,7 @@ const WORDS = ['three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
 
 /** What the first start says about the monitors. */
 export function headline(monitors: Monitor[]): { title: string; text: string } {
-  const back = 'Toneflip goes back to it whenever no game is visible.';
+  const back = 'Toneflip goes back to it whenever no added program is visible.';
   const count = monitors.length;
   const answering = monitors.filter(({ answers }) => answers).length;
   if (answering === 0)

@@ -26,7 +26,7 @@ export function RemoveGame({ game, onRemoved }: { game: ProfileId; onRemoved: ()
         </>
       ) : (
         <Button kind="text" ref={asking === false ? takeFocus : undefined} onClick={() => setAsking(true)}>
-          Remove this game
+          Remove this profile
         </Button>
       )}
     </div>

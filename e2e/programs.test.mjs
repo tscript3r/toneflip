@@ -21,7 +21,7 @@ monitors.AUS1B5E = { mode = 7, settings = { gamma = 80 } }
 `;
 
 /** A click on the tray icon, in the upper left corner of the screen. */
-const clickOnIcon = (pc) => pc.post(MESSAGE.icon, (5 << 16) | 5, (1 << 16) | 0x400);
+const clickOnIcon = (pc, kind = 0x400) => pc.post(MESSAGE.icon, (5 << 16) | 5, (1 << 16) | kind);
 // Clicks count only until the panel is there, and again when the time for a double click is over.
 const panelAfterClick = (pc, window, isThere) =>
   until(isThere ? 'the panel' : 'a click that closes the panel', async () => {
@@ -39,7 +39,7 @@ test('a game gets its own picture, from the first start on', async (t) => {
   await pc.start();
   const page = await pc.page();
   await page.getByRole('heading', { name: 'Both monitors are ready' }).waitFor();
-  await page.getByRole('button', { name: 'Add your first game' }).click();
+  await page.getByRole('button', { name: 'Add your first program' }).click();
   await page.getByText('HuntGame.exe').click();
   await page.getByRole('button', { name: 'Add Hunt: Showdown' }).click();
   await page.getByText('Hunt: Showdown is on').waitFor();
@@ -90,6 +90,24 @@ test('the panel picks a profile, opens the window and quits', async (t) => {
   assert.equal(await pc.ended(), 0);
   assert.deepEqual(pc.log(), ['1 DC=7', '1 72=80', '1 DC=10']);
   await ended(panel);
+});
+
+test('a double click on the icon opens the window and leaves no panel behind', async (t) => {
+  const pc = new FakePc(t, { realWindow: true, profiles: HUNT });
+  await pc.start('--background');
+  for (const kind of [0x400, 0x203, 0x400]) await clickOnIcon(pc, kind);
+  const context = (await pc.page()).context();
+  const window = await until('the window alone', async () => {
+    const [page, ...others] = context.pages();
+    if (!page || others.length > 0) return;
+    // The panel can close while it is asked.
+    const buttons = page.getByRole('button', { name: 'Close to tray' });
+    return (await buttons.count().catch(() => 0)) && page;
+  });
+  await pc.looks(25);
+  assert.deepEqual(context.pages(), [window]);
+  await window.getByRole('button', { name: 'Close to tray' }).click();
+  await ended(window);
 });
 
 test('the panel closes when another window comes to the front', async (t) => {

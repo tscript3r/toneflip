@@ -14,7 +14,7 @@ use windows_sys::Win32::UI::WindowsAndMessaging::{
     AllowSetForegroundWindow, CreateWindowExW, DefWindowProcW, DispatchMessageW, FindWindowW, GetMessageW,
     GetWindowThreadProcessId, MSG, PBT_APMRESUMEAUTOMATIC, PostMessageW, PostQuitMessage, RegisterClassW,
     RegisterWindowMessageW, WM_APP, WM_CLOSE, WM_CONTEXTMENU, WM_DISPLAYCHANGE, WM_DPICHANGED, WM_ENDSESSION,
-    WM_POWERBROADCAST, WM_SETTINGCHANGE, WNDCLASSW,
+    WM_LBUTTONDBLCLK, WM_POWERBROADCAST, WM_SETTINGCHANGE, WNDCLASSW,
 };
 use windows_sys::core::w;
 
@@ -93,6 +93,7 @@ unsafe extern "system" fn procedure(window: HWND, message: u32, wparam: WPARAM, 
         ICON if matches!(low(lparam) as u32, NIN_SELECT | NIN_KEYSELECT | WM_CONTEXTMENU) => {
             Incoming::Icon { x: low(wparam as isize).into(), y: low(wparam as isize >> 16).into() }
         }
+        ICON if low(lparam) as u32 == WM_LBUTTONDBLCLK => Incoming::IconDoubleClicked,
         STARTED_AGAIN => Incoming::StartedAgain,
         WM_DISPLAYCHANGE => Incoming::DisplaysChanged,
         WM_POWERBROADCAST if wparam == PBT_APMRESUMEAUTOMATIC as WPARAM => Incoming::WokeUp,

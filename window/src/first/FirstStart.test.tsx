@@ -44,7 +44,7 @@ test('ends with the first game or without', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'Later' }));
   expect(tauri.sent).toEqual([{ type: 'welcomed' }]);
   expect(onAddGame).not.toHaveBeenCalled();
-  await userEvent.click(screen.getByRole('button', { name: 'Add your first game' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Add your first program' }));
   expect(tauri.sent).toEqual([{ type: 'welcomed' }, { type: 'welcomed' }]);
   expect(onAddGame).toHaveBeenCalledOnce();
 });

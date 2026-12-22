@@ -46,7 +46,7 @@ export function MonitorCard({ monitor, onOpenDesktop }: { monitor: Monitor; onOp
               />
             </MonitorRow>
             {allowed && (
-              <MonitorRow title="When no game is visible">
+              <MonitorRow title="When no added program is visible">
                 <Button kind="text" onClick={onOpenDesktop}>
                   Desktop profile
                 </Button>

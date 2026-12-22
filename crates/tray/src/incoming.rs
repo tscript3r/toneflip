@@ -9,6 +9,8 @@ pub enum Incoming {
         x: i32,
         y: i32,
     },
+    /// It comes after the `Icon` of the first click.
+    IconDoubleClicked,
     /// The user started Toneflip again.
     StartedAgain,
     DisplaysChanged,

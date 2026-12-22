@@ -35,8 +35,8 @@ test('goes from page to page', async () => {
   expect(title()).toBe('Settings');
   await click('Monitors');
   expect(title()).toBe('Monitors');
-  await click('Add a game');
-  expect(title()).toBe('Add a game');
+  await click('Add');
+  expect(title()).toBe('Add a program');
   await click('Cancel');
   expect(title()).toBe('Counter-Strike 2');
 });
@@ -91,7 +91,7 @@ test('leaves a value that still waits for the state with its own profile', async
 
 test('opens a game that was added', async () => {
   const tell = open();
-  await click('Add a game');
+  await click('Add');
   await userEvent.click(screen.getByRole('radio', { name: /^Elden Ring/ }));
   await click('Add Elden Ring');
   const state = sample();
@@ -103,7 +103,7 @@ test('opens a game that was added', async () => {
 test('opens the Desktop profile after a game was removed', async () => {
   open();
   await click(/^Counter-Strike 2/);
-  await click('Remove this game');
+  await click('Remove this profile');
   await click('Remove');
   expect(tauri.sent).toEqual([{ type: 'remove', profile: RACING }]);
   expect(title()).toBe('Desktop');
@@ -122,8 +122,8 @@ test('starts with the monitors, then with the first game', async () => {
   expect(title()).toBe('Both monitors are ready');
   expect(screen.queryByRole('navigation')).toBeNull();
   expect(screen.getByRole('button', { name: 'Close to tray' })).toBeDefined();
-  await click('Add your first game');
+  await click('Add your first program');
   expect(tauri.sent).toEqual([{ type: 'welcomed' }]);
   tell(sample());
-  expect(title()).toBe('Add a game');
+  expect(title()).toBe('Add a program');
 });

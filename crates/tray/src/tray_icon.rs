@@ -60,7 +60,8 @@ impl TrayIcon {
         self.shown = None;
     }
 
-    /// Whether a click is the first one. A double click is only one click, and Explorer reports the Enter key twice.
+    /// Whether a click is the first one. The second half of a double click doesn't count, and Explorer reports the Enter
+    /// key twice.
     pub fn is_first_click(&mut self) -> bool {
         // SAFETY: no arguments.
         let double = Duration::from_millis(unsafe { GetDoubleClickTime() }.into());
@@ -69,6 +70,11 @@ impl TrayIcon {
             self.clicked = Some(Instant::now());
         }
         first
+    }
+
+    /// Windows still reports the second click when its button goes up, so the time starts again.
+    pub fn double_clicked(&mut self) {
+        self.clicked = Some(Instant::now());
     }
 
     /// What says which icon is meant.

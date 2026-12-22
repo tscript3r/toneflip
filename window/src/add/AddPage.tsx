@@ -61,8 +61,8 @@ export function AddPage({ state, onAdded, onCancel }: Props) {
   return (
     <form onSubmit={add}>
       <header className={css.header}>
-        <h1>Add a game</h1>
-        <p>Toneflip only compares the program’s name. It never opens the game.</p>
+        <h1>Add a program</h1>
+        <p>Toneflip only compares the program’s name. It never opens the program.</p>
       </header>
       <div className={css.columns}>
         <ProgramPicker

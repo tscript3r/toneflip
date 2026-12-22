@@ -5,7 +5,7 @@ import { headline } from './headline';
 const [asus] = monitorsOf(sample());
 const monitors = (count: number, answering = count) =>
   Array.from({ length: count }, (_, i) => ({ ...asus, answers: i < answering }));
-const BACK = 'Toneflip goes back to it whenever no game is visible.';
+const BACK = 'Toneflip goes back to it whenever no added program is visible.';
 
 test.each([
   [1, 'Your monitor is ready'],

@@ -37,7 +37,7 @@ export function FirstStart({ state, onAddGame }: { state: State; onAddGame: () =
         </div>
         <div className={css.buttons}>
           <Button kind="main" onClick={addGame}>
-            Add your first game
+            Add your first program
           </Button>
           <Button onClick={later}>Later</Button>
         </div>

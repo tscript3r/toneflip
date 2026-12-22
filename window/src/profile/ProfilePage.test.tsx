@@ -46,7 +46,7 @@ function bothAllowed() {
 test('shows a game with everything that its profile changes', () => {
   render(page(sample()));
   expect(screen.getByText('Desktop is on')).toBeDefined();
-  expect(screen.getByText('No game is visible on the XG27ACMG.')).toBeDefined();
+  expect(screen.getByText('No added program is visible on the XG27ACMG.')).toBeDefined();
   expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Escape from Tarkov');
   expect(screen.getAllByRole('listitem').map(({ textContent }) => textContent)).toEqual(
     expect.arrayContaining(['EscapeFromTarkov.exe', 'EscapeFromTarkovArena.exe']),
@@ -71,8 +71,8 @@ test('shows a game with everything that its profile changes', () => {
 
 test('explains the Desktop profile, which can’t be removed', () => {
   render(page(sample(), DESKTOP));
-  expect(screen.getByText('Used whenever none of your games is visible.')).toBeDefined();
-  expect(screen.queryByRole('button', { name: 'Remove this game' })).toBeNull();
+  expect(screen.getByText('Used whenever no added program is visible.')).toBeDefined();
+  expect(screen.queryByRole('button', { name: 'Remove this profile' })).toBeNull();
 });
 
 test('changes the picture mode and the settings', async () => {
@@ -185,7 +185,7 @@ test('asks for a monitor if none may be changed', async () => {
 
 test('removes a game', async () => {
   render(page(sample()));
-  await userEvent.click(button('Remove this game'));
+  await userEvent.click(button('Remove this profile'));
   await userEvent.click(button('Remove'));
   expect(tauri.sent).toEqual([{ type: 'remove', profile: TARKOV }]);
   expect(onRemoved).toHaveBeenCalledOnce();

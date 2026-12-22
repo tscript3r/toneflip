@@ -41,7 +41,7 @@ export function Sidebar({ state, page, open, onOpenProfile, onOpenPage }: Props)
         <span className={css.plus} aria-hidden="true">
           +
         </span>
-        Add a game
+        Add
       </button>
       {state.news && <NewVersion repository={REPOSITORY} version={state.version} />}
       <button className={css.link} {...link('monitors')}>

@@ -13,7 +13,7 @@ export function Promises() {
       <h3>It reads</h3>
       <ul>
         <li>Which program is in front and on which monitor, twice a second</li>
-        <li>The names of running programs, to find your games</li>
+        <li>The names of running programs, to find the ones you added</li>
       </ul>
       <h3>It never</h3>
       <ul>

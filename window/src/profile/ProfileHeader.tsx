@@ -10,7 +10,7 @@ export function ProfileHeader({ profile, showing }: { profile: Profile; showing:
       <div className={css.words}>
         <h1>{profile.name}</h1>
         {profile.name === DESKTOP ? (
-          <p className={css.note}>Used whenever none of your games is visible.</p>
+          <p className={css.note}>Used whenever no added program is visible.</p>
         ) : (
           <ul className={css.programs}>
             {profile.programs.map((program) => (

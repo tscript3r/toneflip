@@ -2,8 +2,8 @@ import { explain } from '../problems/explain';
 import type { State } from '../protocol';
 
 const LINES = {
-  'no-game': 'On while no game is visible',
-  game: 'On while the game is visible',
+  'no-game': 'On while no added program is visible',
+  game: 'On while the program is visible',
   picked: 'Picked by you',
   showing: 'Shown live from the window',
   paused: 'The monitor stays as it is',

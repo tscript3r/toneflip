@@ -12,7 +12,7 @@ export function MonitorsPage({ state, onOpenDesktop }: { state: State; onOpenDes
       <header className={css.header}>
         <div className={css.words}>
           <h1>Monitors</h1>
-          <p>A profile changes the monitor that its game is on.</p>
+          <p>A profile changes the monitor that its program is on.</p>
         </div>
         <Button onClick={() => send({ type: 'look-again' })}>Look again</Button>
       </header>

@@ -2,7 +2,7 @@
 
 # Toneflip
 
-Each game gets its own picture. Toneflip changes your monitor's own settings, and the graphics card's colours if you want, while a game is visible. When the game is hidden, minimised or closed, your normal picture comes back.
+Each game or other program gets its own picture. Toneflip changes your monitor's own settings, and the graphics card's colours if you want, while the program is visible. When it is hidden, minimised or closed, your normal picture comes back.
 
 It is a free Windows 11 app that waits in the tray.
 
@@ -13,8 +13,8 @@ It is a free Windows 11 app that waits in the tray.
 ## Install and use it
 
 1. Download the setup from the [latest release](../../releases/latest) and start it. It needs no administrator rights. The setup has no signature yet, so Windows may warn you about an unknown publisher.
-2. Your present picture is saved as the Desktop profile. Toneflip goes back to it whenever no game is visible.
-3. Start a game, open Toneflip from its icon next to the clock, and choose **Add a game**. Every change shows at once while the game is visible.
+2. Your present picture is saved as the Desktop profile. Toneflip goes back to it whenever no added program is visible.
+3. Start a game or another program, double-click Toneflip's icon next to the clock, and choose **Add**. Every change shows at once while the program is visible.
 
 Toneflip starts with Windows. You can turn that off in its settings. To remove it, use Windows' list of installed apps. It then asks whether to delete your profiles.
 

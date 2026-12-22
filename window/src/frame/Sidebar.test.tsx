@@ -21,12 +21,12 @@ test('names each profile’s picture mode', () => {
   show(sample());
   const notes = screen.getAllByRole('button').map(({ textContent }) => textContent);
   expect(notes).toEqual([
-    'DesktopWhen no game is visible',
+    'DesktopFor everything else',
     'Escape from TarkovFPS mode',
     'Hunt: ShowdownRTS/RPG mode',
     'Counter-Strike 2Racing mode',
     'Cyberpunk 2077Cinema mode',
-    '+Add a game',
+    '+Add',
     'Monitors',
     'Settings',
   ]);
@@ -39,7 +39,7 @@ test('names a game’s first program if the monitor has no picture modes', () =>
   Object.assign(lenovo, { allowed: true });
   show(state);
   expect(entry(/Tarkov/).textContent).toBe('Escape from TarkovEscapeFromTarkov.exe');
-  expect(entry(/Desktop/).textContent).toBe('DesktopWhen no game is visible');
+  expect(entry(/Desktop/).textContent).toBe('DesktopFor everything else');
 });
 
 test('lights up the profile that is on', () => {
@@ -56,7 +56,7 @@ test('marks what is open, and only that', () => {
 });
 
 test.each<[Page, string]>([
-  ['add', '+Add a game'],
+  ['add', '+Add'],
   ['monitors', 'Monitors'],
   ['settings', 'Settings'],
 ])('marks the page %s', (page, name) => {
@@ -67,7 +67,7 @@ test.each<[Page, string]>([
 test('opens profiles and pages', async () => {
   const { onOpenProfile, onOpenPage } = show(sample());
   await userEvent.click(entry(/Desktop/));
-  await userEvent.click(entry('Add a game'));
+  await userEvent.click(entry('Add'));
   await userEvent.click(entry('Monitors'));
   await userEvent.click(entry('Settings'));
   expect(onOpenProfile.mock.calls).toEqual([[DESKTOP]]);

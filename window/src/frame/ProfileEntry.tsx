@@ -27,7 +27,7 @@ export function ProfileEntry({ profile, view, on, current, onOpen }: Props) {
       <Curve area={area(toneOf(view))} size="small" lit={on} />
       <span className={css.words}>
         <span className={css.name}>{profile.name}</span>
-        <span className={css.note}>{profile.name === DESKTOP ? 'When no game is visible' : game}</span>
+        <span className={css.note}>{profile.name === DESKTOP ? 'For everything else' : game}</span>
       </span>
       {on && <span className={css.dot} role="img" aria-label="On now" />}
     </button>

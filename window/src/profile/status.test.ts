@@ -15,25 +15,25 @@ function two(changes: Partial<State>, asusProfile = TARKOV, lenovoProfile = TARK
 }
 
 test.each<[string, State, string, string]>([
-  ['no game', sample(), 'Desktop is on', 'No game is visible on the XG27ACMG.'],
-  ['no game on two monitors', two({}), 'Desktop is on', 'No game is visible on the XG27ACMG or the T24h-20.'],
+  ['no game', sample(), 'Desktop is on', 'No added program is visible on the XG27ACMG.'],
+  ['no game on two monitors', two({}), 'Desktop is on', 'No added program is visible on the XG27ACMG or the T24h-20.'],
   [
     'a game',
     two({ active: TARKOV, reason: 'game' }, TARKOV, RACING),
     'Escape from Tarkov is on',
-    'The game is visible on the XG27ACMG.',
+    'The program is visible on the XG27ACMG.',
   ],
   [
     'a game on two monitors',
     two({ active: TARKOV, reason: 'game' }),
     'Escape from Tarkov is on',
-    'The game is visible on the XG27ACMG and the T24h-20.',
+    'The program is visible on the XG27ACMG and the T24h-20.',
   ],
   [
     'a pick',
     sample({ active: TARKOV, reason: 'picked' }),
     'Escape from Tarkov is on',
-    'You picked it. It stays until a game appears or disappears.',
+    'You picked it. It stays until an added program appears or disappears.',
   ],
   [
     'a live preview',
@@ -55,5 +55,5 @@ test.each(['no-game', 'picked', 'showing', 'paused'] as const)('says so if no mo
 test('names two equal monitors once', () => {
   const state = two({});
   Object.assign(monitorsOf(state)[1], { model: model('AUS1B5E'), shortName: 'XG27ACMG' });
-  expect(statusOf(state).text).toBe('No game is visible on the XG27ACMG.');
+  expect(statusOf(state).text).toBe('No added program is visible on the XG27ACMG.');
 });

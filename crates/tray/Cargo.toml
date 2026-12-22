@@ -4,7 +4,7 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 publish.workspace = true
-description = "Gives each game its own monitor picture"
+description = "Gives each program or game its own monitor picture"
 
 [features]
 # A fake PC instead of the real monitors, windows and registry keys. Release builds never have it.

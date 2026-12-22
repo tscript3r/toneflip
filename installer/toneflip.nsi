@@ -31,7 +31,7 @@ VIAddVersionKey "LegalCopyright" "MIT licence"
 ; The logo from assets/icons/app/icon-256.png, at the size that this page has room for.
 !define MUI_WELCOMEFINISHPAGE_BITMAP "side.bmp"
 !define MUI_WELCOMEPAGE_TITLE "Toneflip ${VERSION}"
-!define MUI_WELCOMEPAGE_TEXT "Each game gets its own monitor picture. When the game is gone, your normal picture comes back.$\r$\n$\r$\nToneflip is installed only for you and needs no administrator rights. It starts with Windows and waits in the tray. You can turn that off in its settings."
+!define MUI_WELCOMEPAGE_TEXT "Each program or game gets its own monitor picture. When it is gone, your normal picture comes back.$\r$\n$\r$\nToneflip is installed only for you and needs no administrator rights. It starts with Windows and waits in the tray. You can turn that off in its settings."
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_INSTFILES
 !define MUI_FINISHPAGE_TITLE "Toneflip is installed"

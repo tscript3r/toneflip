@@ -111,7 +111,7 @@ impl ProfileName {
             return Err(BadName("Enter a name."));
         }
         if text.eq_ignore_ascii_case(ProfileId::DESKTOP) {
-            return Err(BadName("Desktop is the profile for when no game is visible. Choose another name."));
+            return Err(BadName("Desktop is the profile for when no added program is visible. Choose another name."));
         }
         if text.chars().count() > Self::LONGEST || text.chars().any(char::is_control) {
             return Err(BadName("Use at most 60 characters."));
