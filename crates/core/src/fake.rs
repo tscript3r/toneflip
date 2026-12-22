@@ -359,7 +359,16 @@ mod for_unit_tests {
 
         /// Hides or minimises a window. Windows then gives the front to the next one.
         pub fn hide(&self, id: WindowId) {
-            self.world().windows.iter_mut().filter(|(window, _)| window.id == id).for_each(|(_, shown)| *shown = false);
+            self.set_shown(id, false);
+        }
+
+        /// Shows a window again, but does not bring it to the front.
+        pub fn show_again(&self, id: WindowId) {
+            self.set_shown(id, true);
+        }
+
+        fn set_shown(&self, id: WindowId, now: bool) {
+            self.world().windows.iter_mut().filter(|(window, _)| window.id == id).for_each(|(_, shown)| *shown = now);
         }
     }
 }

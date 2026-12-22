@@ -23,7 +23,8 @@ pub struct Window {
 pub trait Windows {
     /// The window that the user works in.
     fn front(&mut self) -> Option<Window>;
-    /// The monitor that shows a window. None when it is closed, hidden, minimised or on another virtual desktop.
+    /// The monitor that shows a window. None when it is closed, hidden, minimised, under the desktop (Win+D) or on
+    /// another virtual desktop.
     fn shown_on(&mut self, window: WindowId) -> Option<ScreenId>;
     /// All visible windows, front to back.
     fn open(&mut self) -> Vec<Window>;
@@ -68,14 +69,16 @@ impl Window {
 pub struct Front(BTreeMap<ScreenId, (WindowId, ProgramName)>);
 
 impl Front {
-    /// The program in front on each monitor. A window counts for as long as its monitor shows it, so a click on another
-    /// monitor changes nothing.
+    /// The program in front on each monitor. A window counts whenever its monitor shows it, until another one comes to
+    /// the front there. So a click on another monitor changes nothing.
     pub fn look(&mut self, windows: &mut dyn Windows) -> BTreeMap<ScreenId, ProgramName> {
         if let Some(window) = windows.front().filter(Window::counts) {
             self.0.insert(window.screen, (window.id, window.program));
         }
-        self.0.retain(|screen, (window, _)| windows.shown_on(*window).as_ref() == Some(screen));
-        self.0.iter().map(|(screen, (_, program))| (screen.clone(), program.clone())).collect()
+        let shown = |(screen, (window, program)): (&ScreenId, &(WindowId, ProgramName))| {
+            (windows.shown_on(*window).as_ref() == Some(screen)).then(|| (screen.clone(), program.clone()))
+        };
+        self.0.iter().filter_map(shown).collect()
     }
 }
 
@@ -115,6 +118,23 @@ mod tests {
         assert_eq!(seen(&mut front, &mut windows), [r#"("b") game.exe"#], "shown again");
         windows.close(WindowId(1));
         assert_eq!(seen(&mut front, &mut windows), [""; 0], "closed");
+    }
+
+    #[test]
+    fn a_window_that_becomes_visible_again_counts_without_a_click() {
+        let (mut front, mut windows) = (Front::default(), Fake::default());
+        windows.to_front(window(1, "a", "game.exe"));
+        front.look(&mut windows);
+        windows.to_front(window(2, "b", "chrome.exe"));
+        windows.hide(WindowId(1));
+        assert_eq!(seen(&mut front, &mut windows), [r#"("b") chrome.exe"#], "Win+D, or another virtual desktop");
+        windows.show_again(WindowId(1));
+        assert_eq!(seen(&mut front, &mut windows), [r#"("a") game.exe"#, r#"("b") chrome.exe"#]);
+        windows.hide(WindowId(1));
+        windows.to_front(window(3, "a", "notepad.exe"));
+        front.look(&mut windows);
+        windows.show_again(WindowId(1));
+        assert_eq!(seen(&mut front, &mut windows), [r#"("a") notepad.exe"#, r#"("b") chrome.exe"#], "another came");
     }
 
     #[test]

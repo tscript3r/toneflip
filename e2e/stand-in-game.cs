@@ -5,6 +5,8 @@
 //   hide, minimise, restore
 //   front      brings it to the front, from behind any other window
 //   close      closes it. The next `show` opens a new one
+//   cover      puts a window of the desktop's kind above it, as Win+D does with a game that can't be minimised
+//   uncover
 //   post <window class> <message> <wParam> <lParam>    <message> is a number or the name of a registered message
 //   send <window class> <message> <wParam> <lParam>    waits for the answer, and says it
 using System;
@@ -27,8 +29,22 @@ static class StandInGame
     [DllImport(User)] static extern bool AttachThreadInput(uint thread, uint other, bool attach);
     [DllImport("kernel32.dll")] static extern uint GetCurrentThreadId();
 
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    struct Kind
+    {
+        public uint Style; public IntPtr Procedure; public int Extra, WindowExtra;
+        public IntPtr Instance, Icon, Cursor, Background; public string Menu, Name;
+    }
+    [DllImport(User, CharSet = CharSet.Unicode)] static extern ushort RegisterClass(ref Kind kind);
+    [DllImport(User, CharSet = CharSet.Unicode)] static extern IntPtr CreateWindowEx(uint extra, string kind, string title,
+        uint style, int x, int y, int width, int height, IntPtr parent, IntPtr menu, IntPtr instance, IntPtr param);
+    [DllImport(User)] static extern bool DestroyWindow(IntPtr window);
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] static extern IntPtr GetModuleHandle(string file);
+    [DllImport("kernel32.dll", CharSet = CharSet.Ansi)] static extern IntPtr GetProcAddress(IntPtr file, string name);
+
     static readonly Size FromCorner = new Size(100, 100);
     static Form game;
+    static IntPtr cover;
 
     static void Main()
     {
@@ -68,6 +84,8 @@ static class StandInGame
         else if (command == "restore") game.WindowState = FormWindowState.Normal;
         else if (command == "front") return ComeToFront(game.Handle);
         else if (command == "close") { game.Close(); game = null; }
+        else if (command == "cover") Cover(game.Bounds);
+        else if (command == "uncover") DestroyWindow(cover);
         else return "unknown command";
         return "ok";
     }
@@ -80,6 +98,15 @@ static class StandInGame
         bool done = SetForegroundWindow(window);
         AttachThreadInput(own, front, false);
         return done ? "ok" : "Windows refused it";
+    }
+
+    static void Cover(Rectangle place)
+    {
+        const uint TopMost = 0x8, ToolWindow = 0x80, NoActivate = 0x8000000, Popup = 0x80000000, Visible = 0x10000000;
+        var kind = new Kind { Name = "WorkerW", Procedure = GetProcAddress(GetModuleHandle(User), "DefWindowProcW") };
+        RegisterClass(ref kind); // The second time it fails, because Windows knows this kind already.
+        cover = CreateWindowEx(TopMost | ToolWindow | NoActivate, kind.Name, "", Popup | Visible, place.X, place.Y,
+            place.Width, place.Height, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero);
     }
 
     static string Tell(string[] words)

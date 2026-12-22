@@ -156,6 +156,8 @@ fn a_game_gets_its_picture_and_the_desktop_profile_comes_back() {
         (&["restore", "front"], &game),
         (&["move"], &desktop),
         (&["move"], &game),
+        (&["cover"], &desktop),
+        (&["uncover"], &game),
         (&["close"], &desktop),
         (&["show", "front"], &game),
     ] {

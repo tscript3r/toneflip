@@ -43,24 +43,31 @@ impl Windows for OpenWindows {
     }
 
     fn shown_on(&mut self, window: WindowId) -> Option<ScreenId> {
-        screen(window.0 as HWND)
+        let window = window.0 as HWND;
+        screen(window).filter(|_| !is_under_desktop(window))
     }
 
     fn open(&mut self) -> Vec<Window> {
-        let (mut windows, programs): (Vec<HWND>, _) = (Vec::new(), running());
-        // SAFETY: Windows calls `collect` only during this call, with the address of `windows`.
-        unsafe { EnumWindows(Some(collect), &raw mut windows as LPARAM) };
+        let programs = running();
         let describe = |window: HWND| {
             let program = ProgramName::new(programs.get(&process(window))?).ok()?;
             let (screen, id) = (screen(window)?, WindowId(window as isize));
             Some(Window { id, screen, class: class(window), title: title(window), program })
         };
-        windows.into_iter().filter_map(describe).collect()
+        front_to_back().into_iter().filter_map(describe).collect()
     }
 }
 
+/// All windows, also those that nobody can see.
+fn front_to_back() -> Vec<HWND> {
+    let mut windows: Vec<HWND> = Vec::new();
+    // SAFETY: Windows calls `collect` only during this call, with the address of `windows`.
+    unsafe { EnumWindows(Some(collect), &raw mut windows as LPARAM) };
+    windows
+}
+
 unsafe extern "system" fn collect(window: HWND, windows: LPARAM) -> BOOL {
-    // SAFETY: `open` passes the address of its own list, which nobody else uses during the call.
+    // SAFETY: `front_to_back` passes the address of its own list, which nobody else uses during the call.
     unsafe { (*(windows as *mut Vec<HWND>)).push(window) };
     1
 }
@@ -80,6 +87,15 @@ fn screen(window: HWND) -> Option<ScreenId> {
     };
     // shortcut: with a duplicated picture only the first monitor counts, until someone needs profiles for both.
     displays::at(monitor).into_iter().next().map(|place| place.screen)
+}
+
+/// Win+D can't minimise most borderless games, so the desktop only covers them.
+fn is_under_desktop(window: HWND) -> bool {
+    let is_desktop = |&above: &HWND| {
+        // SAFETY: a number that is no window makes this call fail.
+        matches!(class(above).as_str(), "Progman" | "WorkerW") && unsafe { IsWindowVisible(above) } != 0
+    };
+    front_to_back().iter().take_while(|&&above| above != window).any(is_desktop)
 }
 
 /// The process that a window belongs to. A Store app's window belongs to Windows, and the app's own one is inside it.

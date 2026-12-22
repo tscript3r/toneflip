@@ -77,7 +77,7 @@ A profile keeps its settings per monitor model. Every setting can be left alone:
 
 - **Start:** Windows starts the tray program with a flag, and no window opens. Started by hand, the window opens. A second start opens the window of the program that is already running.
 - **First start** saves each monitor's current values as the Desktop profile, and the graphics card's gamma ramp, vibrance and hue, so a display calibration isn't lost. The app never saves them again by itself: another tool got stuck in wrong colours that way.
-- **Front window per monitor:** the last window that was in front on a monitor counts as long as it is visible there, not minimised and not cloaked. When it is gone, the Desktop profile comes back.
+- **Front window per monitor:** the last window that was in front on a monitor counts as long as it is visible there: not minimised, not cloaked and not under the desktop (Win+D only covers a borderless game that can't be minimised). When it is gone, the Desktop profile comes back. When it is visible again, it counts again without a click.
 - **Every write** is read back. If the monitor has another level then, the write is sent again, up to 5 times. While a monitor changes something it does not answer, and what is sent to it gets lost without an error. So the app waits for its answer after every write, up to 4 seconds.
 - **Live tuning** sends only the newest value, because one write takes 0.2 to 0.8 seconds. Hardware calls run on their own thread, so the tray never freezes.
 - **Shutdown and sign-out:** the Desktop profile comes back before Windows ends the app.
