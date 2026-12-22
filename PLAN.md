@@ -1,7 +1,9 @@
 # Toneflip: build plan
 
-Status: waiting for approval. "Toneflip" is a working name. Delete this file when version 1.0 is out.
-Design: https://claude.ai/artifact/AN8x59fEJLUf1Jk2AGFZo1 (private to the owner)
+Status: ready to build. Progress is in the Steps table. Delete this file and `design/` when version 1.0 is out.
+
+- **Name:** Toneflip. **Licence:** MIT.
+- **Design:** https://claude.ai/artifact/AN8x59fEJLUf1Jk2AGFZo1 (private to the owner). `design/` holds a copy from 2026-12-22: a picture and the source of every screen. If the canvas is newer, the canvas wins.
 
 ## What it does
 
@@ -23,7 +25,7 @@ The tray program starts the window program and talks to it through its standard 
 **Technology**
 - Tray program: Rust with `windows-sys`, `serde` and `toml`.
 - Window program: Tauri 2, TypeScript, React and Vite. It uses WebView2, which is part of Windows 11.
-- The window program never calls the function with the fake key press (`set_focus`).
+- The window program never calls the function with the fake key press (`set_focus`, `force_window_active` in tao's source). To come to the front, the tray program calls `AllowSetForegroundWindow` for it and the window program calls `SetForegroundWindow` itself.
 
 ## Promises and how each one is checked
 
@@ -71,6 +73,22 @@ A profile keeps its settings per monitor model. Every setting can be left alone:
 - "Show it now" shows the edited profile live until the user stops it or closes the window.
 - A newer switch replaces an older one that is still waiting.
 
+## Details that are easy to miss
+
+- **Start:** Windows starts the tray program with a flag, and no window opens. Started by hand, the window opens. A second start opens the window of the program that is already running.
+- **First start** saves each monitor's current values as the Desktop profile, and the graphics card's gamma ramp, vibrance and hue, so a display calibration isn't lost. The app never saves them again by itself: another tool got stuck in wrong colours that way.
+- **Front window per monitor:** the last window that was in front on a monitor counts as long as it is visible there, not minimised and not cloaked. When it is gone, the Desktop profile comes back.
+- **Every write** is read back and tried up to 5 times, 100 to 120 ms apart. After a change of picture mode, wait until the monitor answers before the next write.
+- **Live tuning** sends only the newest value, because one write takes about 60 ms. Hardware calls run on their own thread, so the tray never freezes.
+- **Shutdown and sign-out:** the Desktop profile comes back before Windows ends the app.
+- **Tray icon:** follows the taskbar's theme and the screen's scaling, and returns after Explorer restarts.
+- **"Add a game"** lists visible windows by title and program name. It shows no program icons, because reading an icon opens the game's file.
+- **A monitor report** never contains the serial number.
+- **A broken config file** is kept as a copy. The app starts with the Desktop profile and says what happened.
+- **New versions:** if the setting is on, the window asks GitHub when it opens. The repository address is one constant that gets its value in step 8. Tests use a fake server.
+- **Fonts** (Sofia Sans, open licence) ship with the app.
+- **Fake hardware** for tests is a build option that release builds don't have.
+
 ## Tests
 
 | What | How | Where |
@@ -82,6 +100,8 @@ A profile keeps its settings per monitor model. Every setting can be left alone:
 
 Lines that only run on real hardware are listed by file name and counted in the hardware test, not hidden.
 
+One command runs everything that needs no hardware: formatting, lints, all tests, the coverage limits, the search for forbidden functions, and known security problems and licences of the libraries. The workflow files for GitHub run the same command. Until the repository is public, it runs only on this PC.
+
 ## Parts
 
 | Folder | Job |
@@ -90,29 +110,29 @@ Lines that only run on real hardware are listed by file name and counted in the 
 | `crates/hardware` | DDC/CI, NVIDIA, gamma ramp, front window. Each in its own file behind a trait, so AMD and Intel can follow |
 | `crates/tray` | `toneflip.exe`: connects the parts, tray icon, start with Windows |
 | `window/` | `toneflip-window.exe`: Tauri and the interface |
-| `monitors/` | One description per model |
+| `monitors/` | One description per model. `monitors/captured/` holds what the two monitors on this PC really answered, as test data |
 | `assets/`, `scripts/` | Logo, icons and the script that draws them (done) |
 
 Config: `%APPDATA%\Toneflip\profiles.toml`, written to a second file first and then swapped, so a crash can't destroy it.
 
 ## Steps
 
-| # | Work | Done when |
-|---|---|---|
-| 1 | Try every setting in all 10 modes of the ASUS and restore it. The screen changes looks for about a minute, and the user checks the monitor's menu once | There is a table of what each mode locks and how long a switch takes |
-| 2 | Project base: both programs empty, licence, README, build on GitHub's machines, coverage limit, search for forbidden functions | An empty build passes every check. Window start time and memory are measured |
-| 3 | `core` | Tests pass for every rule above |
-| 4 | `hardware` and `window` side by side, without shared files | The hardware test passes on the ASUS. All designed screens work with fake hardware |
-| 5 | `tray`: connect everything | Switching works with Notepad standing in for the game |
-| 6 | Installer without admin rights, new-version notice, signing | Install, update and remove work on a clean Windows user |
-| 7 | All checks once, then the user tunes the Tarkov profile in the game | Every promise in the table holds, and it looks right to the user |
-| 8 | Public: CONTRIBUTING with "add your monitor", SECURITY, CHANGELOG, first release | Only after the user's yes for the repository and for the release |
+| # | Work | Done when | Status |
+|---|---|---|---|
+| 1 | Try every setting in all 10 modes of the ASUS. Save each mode's values first and restore them all. The screen changes looks for about a minute, and the user checks the monitor's menu once | `monitors/asus-xg27acmg.toml` lists what each mode locks, and the time of a switch is known | open |
+| 2 | Project base: both programs empty, licence, README, the one check command, workflow files | An empty build passes every check. Window start time and memory are measured | open |
+| 3 | `core` | Tests pass for every rule in this plan | open |
+| 4 | `hardware` and `window` side by side, without shared files | The hardware test passes on the ASUS. All designed screens work with fake hardware | open |
+| 5 | `tray`: connect everything | Switching works with a small test program of our own standing in for the game: shown, hidden, minimised, moved to the other monitor and closed | open |
+| 6 | Installer without admin rights, new-version notice | Install, update and remove work on this PC. Removing leaves no files and no autostart entry, and asks before it deletes profiles | open |
+| 7 | All checks once on the final build. Install it, with a Tarkov profile that uses monitor settings only | Every promise in the table holds, with its measured result | open |
+| 8 | Public, only after the user's yes for each part: repository, signing, first release. CONTRIBUTING with "add your monitor", SECURITY and CHANGELOG are ready before that | The first release is online | open |
 
-One commit per step at least, each after its checks pass.
+Steps 2 and 3 don't need the result of step 1. One commit per step at least, each after its checks pass. Put its short hash into the Status column.
 
 ## Not in version 1.0
 
-HDR profiles, AMD and Intel colours, hotkeys, an overlay, schedules, resolution switching, and the monitor's crosshair, timer and FPS counter.
+HDR profiles, AMD and Intel colours, hotkeys, an overlay, schedules, resolution switching, other languages than English, and the monitor's crosshair, timer and FPS counter.
 
 ## Risks
 
@@ -122,3 +142,58 @@ HDR profiles, AMD and Intel colours, hotkeys, an overlay, schedules, resolution 
 4. **Two ASUS codes to confirm:** Shadow Boost (`0xE5`) and blue light filter (`0xE6`). Step 1 settles it.
 5. **Without a signature, Windows warns people who download the app.** SignPath signs open-source projects for free, but it must accept the project first, and it needs an approved open-source licence. Whether its signature removes the warning at once is not confirmed.
 6. **The tray panel may open slowly**, because the window program starts first. If step 2 measures more than half a second, that program stays loaded while no game is visible.
+
+## Tested facts
+
+Tested on this PC on 2026-12-22 unless marked otherwise.
+
+**PC:** Windows 11 Pro 26200, RTX 5070 Ti (driver 621.47), Rust 1.100.1 (MSVC), VS Build Tools 2022, Node 26.13.1 (use `npm.cmd`), WebView2 159. Still to install: `llvm-tools`, `cargo-llvm-cov` (0.9.4), the Tauri command line (stable is 2.13.1, version 3 is an alpha), `tauri-driver` and the matching Edge driver.
+
+**Monitors:** `\\.\DISPLAY1` is the ASUS XG27ACMG (hardware code `AUS1B5E`, main monitor, 2560x1440). `\\.\DISPLAY2` is the Lenovo T24h-20 (`LEN61F0`).
+
+**Monitor commands:** `dxva2.dll`: `GetPhysicalMonitorsFromHMONITOR`, `GetVCPFeatureAndVCPFeatureReply`, `SetVCPFeature`, `DestroyPhysicalMonitor`, `CapabilitiesRequestAndCapabilitiesReply`. No admin rights needed. A read or write takes about 62 ms.
+
+| Code (ASUS) | Setting | Values |
+|---|---|---|
+| `0xDC` | Picture mode | 1 Cinema, 2 Scenery, 3 sRGB, 4 User, 5 Racing, 6 RTS/RPG, 7 FPS, 8 MOBA, 9 Night Vision, 10 sRGB Cal |
+| `0x10`, `0x12`, `0x8A` | Brightness, contrast, saturation | 0-100 |
+| `0x14` | Colour temperature | 5 = 6500K, 6 = 7500K, 8 = 9300K, 11 = custom |
+| `0x16`, `0x18`, `0x1A` | Red, green, blue | 0-100 |
+| `0x72` | Gamma | 80, 100, 120, 140, 160 = 1.8, 2.0, 2.2, 2.4, 2.6 |
+| `0xE5` | Shadow Boost (not confirmed) | 0 off, 1-3, 4 dynamic |
+| `0xE6` | Blue light filter (not confirmed) | 0-4 |
+| `0xE0` | Overdrive | 0-20 |
+| `0xE3`, `0xE4`, `0xEA` | Crosshair, timer, FPS counter | Leave alone |
+
+- Blocked for every model: `0x04`, `0x05`, `0x06`, `0x08`, `0x0A` (factory resets), `0x60` (input), `0xB0` (save), `0xD6` (power). Never write an unknown code.
+- Each picture mode keeps its own values in the monitor. Tested for User and sRGB Cal only: one write to `0xDC` swapped the whole look and back.
+- The ASUS is in sRGB Cal now: brightness 65, contrast 80, 6500K, gamma 2.2, saturation 50, Shadow Boost off, overdrive 10. Mode User holds brightness 80, contrast 80, custom temperature with 100/100/100, gamma 2.6, saturation 50, Shadow Boost 2. Tests must leave both exactly like this.
+
+**NVIDIA** (`nvapi64.dll`, every function comes from `nvapi_QueryInterface(id)`, status 0 is success):
+
+| Id | Function | Tested |
+|---|---|---|
+| `0x0150E828`, `0xD22BDD7E` | Start, unload | yes |
+| `0x35C29134` | Display handle by name: `(char* "\\.\DISPLAY1", void** handle)` | yes |
+| `0x4085DE45` | Read vibrance: `(handle, 0, int[4])`, first value `16 \| 1 << 16`, level in the second | yes |
+| `0x172409B4` | Set vibrance: `(handle, 0, level)`. Level 0-63, percent = 50 + level / 63 * 50, about 33 ms | yes |
+| `0x95B64341` | Read hue: `(handle, 0, int[3])`, first value `12 \| 1 << 16`, angle in the second | yes |
+| `0xF5A0F22C` | Set hue: `(handle, 0, angle)` | no |
+
+**Graphics card brightness, contrast, gamma:** `SetDeviceGammaRamp`. 100 is neutral for all three; 0-100% in the interface is 80-120 for brightness and contrast. For each step `i` of 256:
+
+```text
+k = (contrast - 100) / 100
+x = i / 255 - 0.5
+s = k <= 0 ? (k + 1) * x : x / (1 - k)
+y = clamp((brightness - 100) / 100 + s + 0.5, 0, 1)
+ramp[i] = round(65535 * y ^ (100 / gamma))
+```
+
+**NVIDIA's own gamma slider** can't be seen in that ramp. Its saved value is in `HKCU\Software\NVIDIA Corporation\Global\NVTweak\Devices\<number>\Color`: value names 3538946-48 brightness, 3538949-51 contrast, 3538952-54 gamma, 100 is neutral. The ASUS is `4031734911-0` and had gamma 156 on 2026-12-22. How the number belongs to a monitor is not known. Only read these values.
+
+**Tarkov:** `EscapeFromTarkov.exe` and `EscapeFromTarkovArena.exe`, borderless. Its anti-cheat service is `BEService.exe`.
+
+## Open questions
+
+None yet.

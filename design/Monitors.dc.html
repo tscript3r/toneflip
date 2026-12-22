@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Monitors</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&amp;family=Sofia+Sans+Semi+Condensed:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+.hl-dark{--bg:#161616;--side:#1C1C1C;--card:#202020;--ctl:#2B2B2B;--line:#3A3A3A;--fg:#F1F1F1;--mid:#B8B8B8;--low:#9A9A9A;--lit:#FFFFFF;--onlit:#111111;--track:#474747;--warn:#FFB547;--sel:#2B2B2B}
+.hl-light{--bg:#EDEDED;--side:#E3E3E3;--card:#F8F8F8;--ctl:#E6E6E6;--line:#CBCBCB;--fg:#161616;--mid:#454545;--low:#5C5C5C;--lit:#161616;--onlit:#FFFFFF;--track:#BBBBBB;--warn:#8F4700;--sel:#FBFBFB}
+a{color:inherit}a:hover{color:inherit}
+</style>
+</helmet>
+<div class="{{themeClass}}" style="display: flex; flex-direction: column; min-height: 880px; background: var(--bg); color: var(--fg); font-family: 'Sofia Sans', 'Segoe UI Variable Text', 'Segoe UI', sans-serif; font-size: 15px; line-height: 1.4">
+<div style="display: flex; align-items: center; height: 44px; padding-left: 18px; background: var(--side); border-bottom: 1px solid var(--line)">
+<svg width="20" height="20" viewBox="0 0 64 64" aria-hidden="true" style="border-radius: 5px; background: var(--track)"><path d="M0 53 C18 53 24 45 32 32 C40 19 46 11 64 11 V64 H0 Z" fill="var(--lit)"></path></svg>
+<span style="margin-left: 10px; font-size: 14px; font-weight: 600">Toneflip</span>
+<div style="flex: 1"></div>
+<button aria-label="Minimise" style="width: 48px; height: 44px; border: 0; background: transparent; color: var(--mid); cursor: pointer"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M1 6 H11"></path></svg></button>
+<button aria-label="Maximise" style="width: 48px; height: 44px; border: 0; background: transparent; color: var(--mid); cursor: pointer"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><rect x="1.5" y="1.5" width="9" height="9" rx="1.5"></rect></svg></button>
+<button aria-label="Close to tray" style="width: 48px; height: 44px; border: 0; background: transparent; color: var(--mid); cursor: pointer"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M1.5 1.5 L10.5 10.5 M10.5 1.5 L1.5 10.5"></path></svg></button>
+</div>
+<div style="display: flex; flex-wrap: wrap; flex: 1">
+<nav aria-label="Profiles and settings" style="flex: 1 0 272px; display: flex; flex-direction: column; gap: 4px; box-sizing: border-box; padding: 20px 12px 16px; background: var(--side); border-right: 1px solid var(--line)">
+<h2 style="margin: 0 10px 8px; font-size: 14px; font-weight: 600; color: var(--low)">Profiles</h2>
+<a href="Main.dc.html" style="display: flex; align-items: center; gap: 12px; box-sizing: border-box; min-height: 58px; padding: 8px 10px; border-radius: 12px; text-decoration: none"><svg width="38" height="38" viewBox="0 0 36 36" aria-hidden="true" style="flex: none; border-radius: 9px; background: #050505"><path d="M0 36 L0 36.0 L3 33.0 L6 30.0 L9 27.0 L12 24.0 L15 21.0 L18 18.0 L21 15.0 L24 12.0 L27 9.0 L30 6.0 L33 3.0 L36 0.0 L36 36 Z" fill="#FFFFFF"></path></svg><span style="flex: 1; min-width: 0"><span style="display: block; font-weight: 600">Desktop</span><span style="display: block; font-size: 13px; color: var(--low)">When no game is visible</span></span><span role="img" aria-label="On now" style="flex: none; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--lit); box-shadow: 0 0 0 4px var(--track)"></span></a>
+<a href="Main.dc.html" style="display: flex; align-items: center; gap: 12px; box-sizing: border-box; min-height: 58px; padding: 8px 10px; border-radius: 12px; text-decoration: none"><svg width="38" height="38" viewBox="0 0 36 36" aria-hidden="true" style="flex: none; border-radius: 9px; background: #050505"><path d="M0 36 L0 36.0 L3 28.7 L6 23.8 L9 20.2 L12 17.4 L15 15.1 L18 13.1 L21 11.2 L24 9.2 L27 7.1 L30 4.8 L33 2.5 L36 0.0 L36 36 Z" fill="#A6A6A6"></path></svg><span style="flex: 1; min-width: 0"><span style="display: block; font-weight: 600">Escape from Tarkov</span><span style="display: block; font-size: 13px; color: var(--low)">FPS mode</span></span></a>
+<a href="Main.dc.html" style="display: flex; align-items: center; gap: 12px; box-sizing: border-box; min-height: 58px; padding: 8px 10px; border-radius: 12px; text-decoration: none"><svg width="38" height="38" viewBox="0 0 36 36" aria-hidden="true" style="flex: none; border-radius: 9px; background: #050505"><path d="M0 36 L0 36.0 L3 30.5 L6 26.4 L9 23.0 L12 20.1 L15 17.6 L18 15.2 L21 12.8 L24 10.4 L27 8.0 L30 5.4 L33 2.7 L36 0.0 L36 36 Z" fill="#A6A6A6"></path></svg><span style="flex: 1; min-width: 0"><span style="display: block; font-weight: 600">Hunt: Showdown</span><span style="display: block; font-size: 13px; color: var(--low)">RTS/RPG mode</span></span></a>
+<a href="Main.dc.html" style="display: flex; align-items: center; gap: 12px; box-sizing: border-box; min-height: 58px; padding: 8px 10px; border-radius: 12px; text-decoration: none"><svg width="38" height="38" viewBox="0 0 36 36" aria-hidden="true" style="flex: none; border-radius: 9px; background: #050505"><path d="M0 36 L0 36.0 L3 32.1 L6 28.7 L9 25.6 L12 22.7 L15 19.9 L18 17.2 L21 14.4 L24 11.7 L27 8.8 L30 5.9 L33 3.0 L36 0.0 L36 36 Z" fill="#A6A6A6"></path></svg><span style="flex: 1; min-width: 0"><span style="display: block; font-weight: 600">Counter-Strike 2</span><span style="display: block; font-size: 13px; color: var(--low)">Racing mode</span></span></a>
+<a href="Main.dc.html" style="display: flex; align-items: center; gap: 12px; box-sizing: border-box; min-height: 58px; padding: 8px 10px; border-radius: 12px; text-decoration: none"><svg width="38" height="38" viewBox="0 0 36 36" aria-hidden="true" style="flex: none; border-radius: 9px; background: #050505"><path d="M0 36 L0 36.0 L3 34.1 L6 31.7 L9 29.0 L12 26.2 L15 23.2 L18 20.1 L21 17.0 L24 13.7 L27 10.4 L30 7.0 L33 3.5 L36 0.0 L36 36 Z" fill="#A6A6A6"></path></svg><span style="flex: 1; min-width: 0"><span style="display: block; font-weight: 600">Cyberpunk 2077</span><span style="display: block; font-size: 13px; color: var(--low)">Cinema mode</span></span></a>
+<a href="AddGame.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 48px; margin-top: 6px; padding: 0 10px; border: 1px dashed var(--track); border-radius: 12px; font-weight: 500; text-decoration: none"><span aria-hidden="true" style="width: 38px; text-align: center; font-size: 22px; line-height: 1">+</span>Add a game</a>
+<div style="flex: 1; min-height: 24px"></div>
+<a href="Monitors.dc.html" aria-current="page" style="display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 12px; border-radius: 10px; font-weight: 500; text-decoration: none; background: var(--sel)"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="3" width="16" height="11" rx="2"></rect><path d="M7 17.5 H13"></path></svg>Monitors</a>
+<a href="Settings.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 12px; border-radius: 10px; font-weight: 500; text-decoration: none"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 6 H11 M15 6 H17 M3 14 H5 M9 14 H17"></path><circle cx="13" cy="6" r="2"></circle><circle cx="7" cy="14" r="2"></circle></svg>Settings</a>
+</nav>
+<main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px 24px; padding: 32px 32px 24px">
+<div style="flex: 1 1 320px"><h1 style="margin: 0; font-size: 34px; line-height: 1.15; font-weight: 600; letter-spacing: -0.01em; text-wrap: balance">Monitors</h1><p style="margin: 8px 0 0; color: var(--mid)">A profile changes the monitor that its game is on.</p></div>
+<button style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 12px; background: var(--ctl); color: var(--fg); font: inherit; font-weight: 500; cursor: pointer">Look again</button>
+</div>
+<div style="display: flex; flex-direction: column; gap: 20px; padding: 0 32px 32px">
+<section style="display: flex; flex-wrap: wrap; gap: 20px 32px; padding: 26px 26px 10px; border-radius: 16px; background: var(--card)">
+<div style="flex: 0 0 150px; display: flex; justify-content: center"><svg width="150" height="117" viewBox="0 0 132 103" fill="none" stroke="var(--low)" stroke-width="2" aria-hidden="true" style="flex: none"><rect x="1" y="1" width="130" height="76" rx="7"></rect><path d="M66 77 V96 M42 101 C42 97 50 96 66 96 C82 96 90 97 90 101"></path><text x="66" y="50" text-anchor="middle" fill="var(--fg)" stroke="none" font-size="32" font-weight="600">1</text></svg></div>
+<div style="flex: 1 1 420px; min-width: 0">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px"><h2 style="margin: 0; font-size: 22px; font-weight: 600">ASUS ROG Strix XG27ACMG</h2><span style="padding: 3px 10px; border-radius: 7px; background: var(--lit); color: var(--onlit); font-size: 14px; font-weight: 600">Full support</span></div>
+<p style="margin: 2px 0 0; font-size: 14px; color: var(--low); max-width: 62ch; text-wrap: pretty">Ten picture modes. Each one remembers its own settings.</p>
+<ul style="display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 18px; padding: 0; list-style: none"><li style="padding: 5px 11px; border-radius: 8px; background: var(--ctl); font-size: 14px">Picture mode</li><li style="padding: 5px 11px; border-radius: 8px; background: var(--ctl); font-size: 14px">Brightness</li><li style="padding: 5px 11px; border-radius: 8px; background: var(--ctl); font-size: 14px">Contrast</li><li style="padding: 5px 11px; border-radius: 8px; background: var(--ctl); font-size: 14px">Saturation</li><li style="padding: 5px 11px; border-radius: 8px; background: var(--ctl); font-size: 14px">Gamma</li><li style="padding: 5px 11px; border-radius: 8px; background: var(--ctl); font-size: 14px">Temperature</li><li style="padding: 5px 11px; border-radius: 8px; background: var(--ctl); font-size: 14px">Red, green, blue</li><li style="padding: 5px 11px; border-radius: 8px; background: var(--ctl); font-size: 14px">Shadow Boost</li><li style="padding: 5px 11px; border-radius: 8px; background: var(--ctl); font-size: 14px">Blue light filter</li><li style="padding: 5px 11px; border-radius: 8px; background: var(--ctl); font-size: 14px">Overdrive</li></ul>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; min-height: 56px; border-top: 1px solid var(--line)"><span style="flex: 1 1 200px; font-weight: 500">Profiles may change this monitor</span><button role="switch" aria-checked="{{asus.on}}" aria-label="Profiles may change the XG27ACMG" onClick="{{asus.flip}}" style="flex: none; min-height: 44px; padding: 0; border: 0; background: transparent; cursor: pointer"><span aria-hidden="true" style="display: block; position: relative; width: 42px; height: 24px; border-radius: 12px; background: {{asus.bg}}"><span style="position: absolute; top: 3px; left: {{asus.x}}; width: 18px; height: 18px; border-radius: 50%; background: {{asus.knob}}"></span></span></button></div><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; min-height: 56px; border-top: 1px solid var(--line)"><span style="flex: 1 1 200px; font-weight: 500">When no game is visible</span><a href="Main.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; text-underline-offset: 3px">Desktop profile</a></div><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; min-height: 56px; border-top: 1px solid var(--line)"><span style="flex: 1 1 200px; font-weight: 500">Connection</span><span style="color: var(--mid)">Answers in about 60 ms</span><button style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 12px; background: var(--ctl); color: var(--fg); font: inherit; font-weight: 500; cursor: pointer">Test</button></div>
+</div>
+</section>
+<section style="display: flex; flex-wrap: wrap; gap: 20px 32px; padding: 26px 26px 10px; border-radius: 16px; background: var(--card)">
+<div style="flex: 0 0 150px; display: flex; justify-content: center"><svg width="132" height="103" viewBox="0 0 132 103" fill="none" stroke="var(--low)" stroke-width="2" aria-hidden="true" style="flex: none"><rect x="1" y="1" width="130" height="76" rx="7"></rect><path d="M66 77 V96 M42 101 C42 97 50 96 66 96 C82 96 90 97 90 101"></path><text x="66" y="50" text-anchor="middle" fill="var(--fg)" stroke="none" font-size="32" font-weight="600">2</text></svg></div>
+<div style="flex: 1 1 420px; min-width: 0">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px"><h2 style="margin: 0; font-size: 22px; font-weight: 600">Lenovo ThinkVision T24h-20</h2><span style="padding: 2px 9px; border: 1px solid var(--low); border-radius: 7px; font-size: 14px; font-weight: 600">Standard settings</span></div>
+<p style="margin: 2px 0 0; font-size: 14px; color: var(--low); max-width: 62ch; text-wrap: pretty">Toneflip has no description of this model yet, so it offers only the settings that most monitors share.</p>
+<ul style="display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 18px; padding: 0; list-style: none"><li style="padding: 5px 11px; border-radius: 8px; background: var(--ctl); font-size: 14px">Brightness</li><li style="padding: 5px 11px; border-radius: 8px; background: var(--ctl); font-size: 14px">Contrast</li><li style="padding: 5px 11px; border-radius: 8px; background: var(--ctl); font-size: 14px">Temperature</li><li style="padding: 5px 11px; border-radius: 8px; background: var(--ctl); font-size: 14px">Red, green, blue</li></ul>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; min-height: 56px; border-top: 1px solid var(--line)"><span style="flex: 1 1 200px; font-weight: 500">Profiles may change this monitor</span><button role="switch" aria-checked="{{lenovo.on}}" aria-label="Profiles may change the T24h-20" onClick="{{lenovo.flip}}" style="flex: none; min-height: 44px; padding: 0; border: 0; background: transparent; cursor: pointer"><span aria-hidden="true" style="display: block; position: relative; width: 42px; height: 24px; border-radius: 12px; background: {{lenovo.bg}}"><span style="position: absolute; top: 3px; left: {{lenovo.x}}; width: 18px; height: 18px; border-radius: 50%; background: {{lenovo.knob}}"></span></span></button></div><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; min-height: 56px; border-top: 1px solid var(--line)"><span style="flex: 1 1 200px; font-weight: 500"><span style="display: block">Add this model for everyone</span><span style="display: block; padding-bottom: 8px; font-size: 14px; font-weight: 400; color: var(--low)">The report lists what the monitor supports. Read it first, then share it yourself.</span></span><button style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 12px; background: var(--ctl); color: var(--fg); font: inherit; font-weight: 500; cursor: pointer">Make a report</button></div>
+</div>
+</section>
+</div>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":1280,"height":880}}'>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { asus: true, lenovo: false }; }
+  sw(key) {
+    const on = this.state[key];
+    return { on, bg: on ? 'var(--lit)' : 'var(--track)', x: on ? '21px' : '3px', knob: on ? 'var(--onlit)' : 'var(--fg)', flip: () => this.setState({ [key]: !on }) };
+  }
+  renderVals() { return { themeClass: (this.props.theme ?? 'dark') === 'light' ? 'hl-light' : 'hl-dark', asus: this.sw('asus'), lenovo: this.sw('lenovo') }; }
+}
+</script>
+</body>
+</html>

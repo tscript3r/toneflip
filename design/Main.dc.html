@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Profiles</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&amp;family=Sofia+Sans+Semi+Condensed:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+.hl-dark{--bg:#161616;--side:#1C1C1C;--card:#202020;--ctl:#2B2B2B;--line:#3A3A3A;--fg:#F1F1F1;--mid:#B8B8B8;--low:#9A9A9A;--lit:#FFFFFF;--onlit:#111111;--track:#474747;--sel:#2B2B2B}
+.hl-light{--bg:#EDEDED;--side:#E3E3E3;--card:#F8F8F8;--ctl:#E6E6E6;--line:#CBCBCB;--fg:#161616;--mid:#454545;--low:#5C5C5C;--lit:#161616;--onlit:#FFFFFF;--track:#BBBBBB;--sel:#FBFBFB}
+a{color:inherit}a:hover{color:inherit}
+.hl-in:focus-visible + .hl-thumb{outline:2px solid var(--lit);outline-offset:3px}
+</style>
+</helmet>
+<div class="{{themeClass}}" style="display: flex; flex-direction: column; min-height: 1000px; background: var(--bg); color: var(--fg); font-family: 'Sofia Sans', 'Segoe UI Variable Text', 'Segoe UI', sans-serif; font-size: 15px; line-height: 1.4">
+
+<div style="display: flex; align-items: center; height: 44px; padding-left: 18px; background: var(--side); border-bottom: 1px solid var(--line)">
+<svg width="20" height="20" viewBox="0 0 64 64" aria-hidden="true" style="border-radius: 5px; background: var(--track)"><path d="M0 53 C18 53 24 45 32 32 C40 19 46 11 64 11 V64 H0 Z" fill="var(--lit)"></path></svg>
+<span style="margin-left: 10px; font-size: 14px; font-weight: 600">Toneflip</span>
+<div style="flex: 1"></div>
+<button aria-label="Minimise" style="width: 48px; height: 44px; border: 0; background: transparent; color: var(--mid); cursor: pointer"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6 H11" stroke="currentColor" stroke-width="1.2"></path></svg></button>
+<button aria-label="Maximise" style="width: 48px; height: 44px; border: 0; background: transparent; color: var(--mid); cursor: pointer"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="1.5" y="1.5" width="9" height="9" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.2"></rect></svg></button>
+<button aria-label="Close to tray" style="width: 48px; height: 44px; border: 0; background: transparent; color: var(--mid); cursor: pointer"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1.5 1.5 L10.5 10.5 M10.5 1.5 L1.5 10.5" stroke="currentColor" stroke-width="1.2"></path></svg></button>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; flex: 1">
+
+<nav aria-label="Profiles and settings" style="flex: 1 0 272px; display: flex; flex-direction: column; gap: 4px; box-sizing: border-box; padding: 20px 12px 16px; background: var(--side); border-right: 1px solid var(--line)">
+<h2 style="margin: 0 10px 8px; font-size: 14px; font-weight: 600; color: var(--low)">Profiles</h2>
+<sc-for list="{{profiles}}" as="p" hint-placeholder-count="5">
+<button onClick="{{p.pick}}" aria-pressed="{{p.on}}" style="display: flex; align-items: center; gap: 12px; width: 100%; min-height: 58px; padding: 8px 10px; border: 0; border-radius: 12px; font: inherit; color: inherit; text-align: left; cursor: pointer; background: {{p.bg}}">
+<svg width="38" height="38" viewBox="0 0 36 36" aria-hidden="true" style="flex: none; border-radius: 9px; background: #050505"><path d="{{p.area}}" fill="{{p.fill}}"></path></svg>
+<span style="flex: 1; min-width: 0"><span style="display: block; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{p.name}}</span><span style="display: block; font-size: 13px; color: var(--low)">{{p.note}}</span></span>
+<sc-if value="{{p.live}}" hint-placeholder-val="{{false}}"><span role="img" aria-label="On now" style="flex: none; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--lit); box-shadow: 0 0 0 4px var(--track)"></span></sc-if>
+</button>
+</sc-for>
+<a href="AddGame.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 48px; margin-top: 6px; padding: 0 10px; border: 1px dashed var(--track); border-radius: 12px; font-weight: 500; text-decoration: none"><span aria-hidden="true" style="width: 38px; text-align: center; font-size: 22px; line-height: 1">+</span>Add a game</a>
+<div style="flex: 1; min-height: 24px"></div>
+<a href="Monitors.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 12px; border-radius: 10px; font-weight: 500; text-decoration: none"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="3" width="16" height="11" rx="2"></rect><path d="M7 17.5 H13"></path></svg>Monitors</a>
+<a href="Settings.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 12px; border-radius: 10px; font-weight: 500; text-decoration: none"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 6 H11 M15 6 H17 M3 14 H5 M9 14 H17"></path><circle cx="13" cy="6" r="2"></circle><circle cx="7" cy="14" r="2"></circle></svg>Settings</a>
+</nav>
+
+<main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-height: 60px; box-sizing: border-box; padding: 8px 32px; border-bottom: 1px solid var(--line)">
+<span style="font-weight: 600">{{statusTitle}}</span>
+<span style="flex: 1 1 240px; color: var(--mid)">{{statusText}}</span>
+<button role="switch" aria-checked="{{auto}}" onClick="{{toggleAuto}}" style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; font-weight: 500; cursor: pointer">Switch automatically<span aria-hidden="true" style="position: relative; width: 42px; height: 24px; border-radius: 12px; background: {{autoBg}}"><span style="position: absolute; top: 3px; left: {{autoX}}; width: 18px; height: 18px; border-radius: 50%; background: {{autoKnob}}"></span></span></button>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px 24px; padding: 28px 32px 20px">
+<div style="flex: 1 1 320px; min-width: 0">
+<h1 style="margin: 0; font-size: 34px; line-height: 1.15; font-weight: 600; letter-spacing: -0.01em; text-wrap: balance">{{title}}</h1>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; color: var(--mid)">
+<sc-for list="{{files}}" as="f" hint-placeholder-count="2"><span style="padding: 5px 10px; border-radius: 8px; background: var(--ctl); font-family: 'Sofia Sans Semi Condensed', sans-serif; font-size: 15px">{{f}}</span></sc-for>
+<span style="font-size: 14px">{{filesNote}}</span>
+</div>
+</div>
+<button onClick="{{toggleShow}}" aria-pressed="{{show}}" style="min-height: 46px; padding: 0 22px; border: 0; border-radius: 12px; background: var(--lit); color: var(--onlit); font: inherit; font-weight: 600; cursor: pointer">{{showLabel}}</button>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 20px; padding: 0 32px 24px">
+
+<div style="flex: 1 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<section style="padding: 20px 22px 14px; border-radius: 16px; background: var(--card)">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px"><h2 style="margin: 0; font-size: 18px; font-weight: 600">Monitor</h2><span style="font-size: 14px; color: var(--low)">ASUS ROG Strix XG27ACMG</span></div>
+<h3 style="margin: 16px 0 8px; font-size: 15px; font-weight: 500">Picture mode</h3>
+<div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-bottom: 12px">
+<sc-for list="{{modes}}" as="m" hint-placeholder-count="10"><button onClick="{{m.pick}}" aria-pressed="{{m.on}}" style="min-height: 44px; padding: 0 4px; border: 0; border-radius: 10px; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; background: {{m.bg}}; color: {{m.fg}}">{{m.label}}</button></sc-for>
+</div>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="8">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; min-height: 54px; opacity: {{r.dim}}">
+<span style="flex: 0 0 128px; font-weight: 500">{{r.label}}</span>
+<sc-if value="{{r.isChoice}}" hint-placeholder-val="{{true}}"><div role="group" aria-label="{{r.label}}" style="flex: 1 1 220px; display: flex; gap: 2px; border-radius: 10px; background: var(--ctl)"><sc-for list="{{r.options}}" as="o" hint-placeholder-count="5"><button onClick="{{o.pick}}" aria-pressed="{{o.on}}" disabled="{{r.locked}}" style="flex: 1 1 auto; min-height: 44px; padding: 0 5px; border: 0; border-radius: 10px; font: inherit; font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; cursor: pointer; background: {{o.bg}}; color: {{o.fg}}">{{o.label}}</button></sc-for></div></sc-if>
+<sc-if value="{{r.isSlider}}" hint-placeholder-val="{{false}}"><div style="flex: 1 1 220px; display: flex; align-items: center; gap: 14px"><div style="position: relative; flex: 1; height: 44px"><div style="position: absolute; left: 0; right: 0; top: 20px; height: 4px; border-radius: 2px; background: var(--track)"></div><div style="position: absolute; left: 0; top: 20px; width: {{r.pct}}; height: 4px; border-radius: 2px; background: {{r.fill}}"></div><input class="hl-in" type="range" min="0" max="{{r.max}}" value="{{r.raw}}" onChange="{{r.set}}" disabled="{{r.locked}}" aria-label="{{r.label}}" style="position: absolute; inset: 0; width: 100%; height: 44px; margin: 0; opacity: 0; cursor: pointer"><div class="hl-thumb" style="position: absolute; left: {{r.pct}}; top: 13px; width: 18px; height: 18px; margin-left: -9px; box-sizing: border-box; border: 2px solid {{r.fill}}; border-radius: 50%; background: {{r.thumb}}; pointer-events: none"></div></div><span style="flex: 0 0 36px; text-align: right; font-family: 'Sofia Sans Semi Condensed', sans-serif; font-size: 19px; font-weight: 500; font-variant-numeric: tabular-nums; color: {{r.ink}}">{{r.raw}}</span></div></sc-if>
+<div style="flex: 0 0 78px; font-size: 14px; color: var(--low)"><sc-if value="{{r.own}}" hint-placeholder-val="{{true}}"><button onClick="{{r.reset}}" aria-label="{{r.resetLabel}}" style="min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--fg); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer">Reset</button></sc-if><sc-if value="{{r.plain}}" hint-placeholder-val="{{false}}"><span>{{r.note}}</span></sc-if></div>
+</div>
+</sc-for>
+</section>
+
+<section style="padding: 16px 22px; border-radius: 16px; background: var(--card)">
+<div style="display: flex; align-items: center; gap: 16px"><div style="flex: 1; min-width: 0"><h2 style="margin: 0; font-size: 18px; font-weight: 600">Graphics card</h2><p style="margin: 2px 0 0; font-size: 14px; color: var(--low)">{{gpuText}}</p></div><button role="switch" aria-checked="{{gpu}}" aria-label="Also adjust the graphics card" onClick="{{toggleGpu}}" style="min-height: 44px; padding: 0; border: 0; background: transparent; cursor: pointer"><span aria-hidden="true" style="display: block; position: relative; width: 42px; height: 24px; border-radius: 12px; background: {{gpuBg}}"><span style="position: absolute; top: 3px; left: {{gpuX}}; width: 18px; height: 18px; border-radius: 50%; background: {{gpuKnob}}"></span></span></button></div>
+<sc-for list="{{gpuRows}}" as="r" hint-placeholder-count="0">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; min-height: 50px"><span style="flex: 0 0 128px; font-weight: 500">{{r.label}}</span><div style="position: relative; flex: 1 1 200px; height: 44px"><div style="position: absolute; left: 0; right: 0; top: 20px; height: 4px; border-radius: 2px; background: var(--track)"></div><div style="position: absolute; left: 0; top: 20px; width: {{r.pct}}; height: 4px; border-radius: 2px; background: {{r.fill}}"></div><input class="hl-in" type="range" min="{{r.min}}" max="{{r.max}}" step="{{r.step}}" value="{{r.raw}}" onChange="{{r.set}}" aria-label="{{r.label}}" style="position: absolute; inset: 0; width: 100%; height: 44px; margin: 0; opacity: 0; cursor: pointer"><div class="hl-thumb" style="position: absolute; left: {{r.pct}}; top: 13px; width: 18px; height: 18px; margin-left: -9px; box-sizing: border-box; border: 2px solid {{r.fill}}; border-radius: 50%; background: {{r.thumb}}; pointer-events: none"></div></div><span style="flex: 0 0 52px; text-align: right; font-family: 'Sofia Sans Semi Condensed', sans-serif; font-size: 19px; font-weight: 500; font-variant-numeric: tabular-nums">{{r.show}}</span></div>
+</sc-for>
+</section>
+</div>
+
+<div style="flex: 1 1 288px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<section style="padding: 18px; border-radius: 16px; background: var(--card)">
+<h2 style="margin: 0 0 12px; font-size: 18px; font-weight: 600">Tone curve</h2>
+<div role="img" aria-label="Tone curve of this profile, from shadows on the left to highlights on the right" style="position: relative; display: flex; align-items: flex-end; gap: 2px; height: 210px; padding: 0 2px; border-radius: 10px; background: #0A0A0A; overflow: hidden">
+<sc-for list="{{bars}}" as="b" hint-placeholder-count="28"><div style="flex: 1; height: {{b.h}}; background: {{b.c}}"></div></sc-for>
+<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%"><path d="M0 100 L100 0" fill="none" stroke="#8C8C8C" stroke-width="1.5" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"></path></svg>
+</div>
+<div style="display: flex; justify-content: space-between; margin-top: 8px; font-size: 14px; color: var(--low)"><span>Shadows</span><span>Dashed: neutral</span><span>Highlights</span></div>
+</section>
+<section style="padding: 18px; border-radius: 16px; background: var(--card)">
+<h2 style="margin: 0; font-size: 18px; font-weight: 600">Shadow test</h2>
+<p style="margin: 2px 0 12px; font-size: 14px; color: var(--mid)">Adjust until you can tell 3 from 2.</p>
+<div style="display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); padding: 8px 8px 4px; border-radius: 10px; background: #000000">
+<sc-for list="{{shadows}}" as="s" hint-placeholder-count="8"><div style="text-align: center; font-size: 13px; color: #8F8F8F"><div style="height: 46px; background: {{s.c}}"></div>{{s.n}}</div></sc-for>
+</div>
+</section>
+<section style="padding: 18px; border-radius: 16px; background: var(--card)">
+<h2 style="margin: 0; font-size: 18px; font-weight: 600">Colour test</h2>
+<p style="margin: 2px 0 12px; font-size: 14px; color: var(--mid)">Skin, sky and leaves should look natural.</p>
+<div role="img" aria-label="Eight reference colours" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px">
+<sc-for list="{{patches}}" as="c" hint-placeholder-count="8"><div style="height: 44px; border-radius: 6px; background: {{c.c}}"></div></sc-for>
+</div>
+</section>
+</div>
+
+</div>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":1280,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const d = { gamma: 2.2, boost: 'Off', temp: '6500K', blue: 'Off', brightness: 80, contrast: 80, saturation: 50, overdrive: 10, vibrance: 50, hue: 0, gBright: 50, gContrast: 50, gGamma: 1, gpu: false };
+    this.d = d;
+    this.state = { id: 'tarkov', auto: true, show: false, all: {
+      desktop: { ...d, name: 'Desktop', note: 'When no game is visible', files: [], mode: 'sRGB Cal', brightness: 65, own: ['brightness'] },
+      tarkov: { ...d, name: 'Escape from Tarkov', files: ['EscapeFromTarkov.exe', 'EscapeFromTarkovArena.exe'], mode: 'FPS', gamma: 1.8, boost: '3', brightness: 90, own: ['gamma', 'boost', 'brightness'] },
+      hunt: { ...d, name: 'Hunt: Showdown', files: ['HuntGame.exe'], mode: 'RTS/RPG', gamma: 2, boost: '2', own: ['gamma', 'boost'] },
+      cs2: { ...d, name: 'Counter-Strike 2', files: ['cs2.exe'], mode: 'Racing', boost: '1', saturation: 65, vibrance: 75, gpu: true, own: ['boost', 'saturation', 'vibrance'] },
+      cyber: { ...d, name: 'Cyberpunk 2077', files: ['Cyberpunk2077.exe'], mode: 'Cinema', gamma: 2.6, own: ['gamma'] }
+    } };
+  }
+  change(patch) { const { id, all } = this.state; this.setState({ all: { ...all, [id]: { ...all[id], ...patch } } }); }
+  put(key, val) { const own = this.state.all[this.state.id].own; this.change({ [key]: val, own: own.includes(key) ? own : [...own, key] }); }
+  tone(v, p) {
+    const boost = { Off: 0, '1': 1, '2': 2, '3': 3, Dynamic: 2 }[p.boost];
+    const y = Math.pow(v, p.gamma / 2.2 / (p.gpu ? p.gGamma : 1)) + 0.37 * boost * v * Math.pow(1 - v, 3);
+    return Math.max(0, Math.min(1, (y - 0.5) * (1 + (p.contrast - 80) / 200) + 0.5));
+  }
+  renderVals() {
+    const s = this.state, p = s.all[s.id], own = (k) => p.own.includes(k);
+    const locked = p.mode.startsWith('sRGB') ? ['gamma', 'boost', 'temp', 'blue', 'contrast', 'saturation'] : [];
+    const onId = s.show ? s.id : 'desktop';
+    const row = (key, label, extra) => { const lock = locked.includes(key), mine = own(key) && !lock; return { label, locked: lock, own: mine, plain: !mine, note: lock ? 'Fixed' : 'From mode', dim: lock ? 0.5 : 1, resetLabel: 'Reset ' + label, reset: () => this.change({ [key]: this.d[key], own: p.own.filter((k) => k !== key) }), ...extra(mine) }; };
+    const choice = (key, label, vals) => row(key, label, (mine) => ({ isChoice: true, isSlider: false, options: vals.map((v) => { const on = p[key] === v; return { label: typeof v === 'number' ? v.toFixed(1) : v, on, bg: on ? (mine ? 'var(--lit)' : 'var(--track)') : 'transparent', fg: on ? (mine ? 'var(--onlit)' : 'var(--fg)') : 'var(--mid)', pick: () => this.put(key, v) }; }) }));
+    const slider = (key, label, max) => row(key, label, (mine) => ({ isChoice: false, isSlider: true, max, raw: p[key], pct: (100 * p[key] / max) + '%', fill: mine ? 'var(--lit)' : 'var(--low)', thumb: mine ? 'var(--lit)' : 'var(--card)', ink: mine ? 'var(--fg)' : 'var(--low)', set: (e) => this.put(key, Number(e.target.value)) }));
+    const gpu = (key, label, min, max, step, show) => ({ label, min, max, step, raw: p[key], pct: (100 * (p[key] - min) / (max - min)) + '%', show: show(p[key]), fill: own(key) ? 'var(--lit)' : 'var(--low)', thumb: own(key) ? 'var(--lit)' : 'var(--card)', set: (e) => this.put(key, Number(e.target.value)) });
+    const knob = (on) => ({ bg: on ? 'var(--lit)' : 'var(--track)', x: on ? '21px' : '3px', knob: on ? 'var(--onlit)' : 'var(--fg)' });
+    const a = knob(s.auto), g = knob(p.gpu);
+    const area = (q) => 'M0 36 ' + Array.from({ length: 13 }, (_, i) => 'L' + i * 3 + ' ' + (36 - 36 * this.tone(i / 12, q)).toFixed(1)).join(' ') + ' L36 36 Z';
+    return {
+      themeClass: (this.props.theme ?? 'dark') === 'light' ? 'hl-light' : 'hl-dark',
+      profiles: Object.entries(s.all).map(([id, q]) => ({ name: q.name, note: q.note ?? q.mode + ' mode', on: id === s.id, live: id === onId, area: area(q), fill: id === onId ? '#FFFFFF' : '#A6A6A6', bg: id === s.id ? 'var(--sel)' : 'transparent', pick: () => this.setState({ id, show: false }) })),
+      title: p.name, files: p.files, filesNote: p.files.length ? '' : 'Used whenever none of your games is visible.',
+      statusTitle: s.show ? 'Showing ' + p.name : (s.auto ? 'Desktop is on' : 'Paused'),
+      statusText: s.show ? 'You see every change live until you stop.' : (s.auto ? 'No game is visible on the XG27ACMG.' : 'The monitor stays as it is until you turn this back on.'),
+      auto: s.auto, autoBg: a.bg, autoX: a.x, autoKnob: a.knob, toggleAuto: () => this.setState({ auto: !s.auto }),
+      show: s.show, showLabel: s.show ? 'Stop showing' : 'Show it now', toggleShow: () => this.setState({ show: !s.show }),
+      modes: ['Cinema', 'Scenery', 'sRGB', 'User', 'Racing', 'RTS/RPG', 'FPS', 'MOBA', 'Night Vision', 'sRGB Cal'].map((label) => ({ label, on: p.mode === label, bg: p.mode === label ? 'var(--lit)' : 'var(--ctl)', fg: p.mode === label ? 'var(--onlit)' : 'var(--mid)', pick: () => this.change({ mode: label }) })),
+      rows: [choice('gamma', 'Gamma', [1.8, 2, 2.2, 2.4, 2.6]), choice('boost', 'Shadow Boost', ['Off', '1', '2', '3', 'Dynamic']), choice('temp', 'Temperature', ['6500K', '7500K', '9300K', 'Custom']), choice('blue', 'Blue light filter', ['Off', '1', '2', '3', '4']), slider('brightness', 'Brightness', 100), slider('contrast', 'Contrast', 100), slider('saturation', 'Saturation', 100), slider('overdrive', 'Overdrive', 20)],
+      gpu: p.gpu, gpuBg: g.bg, gpuX: g.x, gpuKnob: g.knob, toggleGpu: () => this.change({ gpu: !p.gpu }),
+      gpuText: p.gpu ? 'These come on top of the monitor settings.' : 'Neutral. Turn on for vibrance, hue and extra gamma.',
+      gpuRows: p.gpu ? [gpu('vibrance', 'Vibrance', 50, 100, 1, (v) => v + '%'), gpu('hue', 'Hue', 0, 359, 1, (v) => v + '°'), gpu('gBright', 'Brightness', 0, 100, 1, (v) => v + '%'), gpu('gContrast', 'Contrast', 0, 100, 1, (v) => v + '%'), gpu('gGamma', 'Gamma', 0.3, 2.8, 0.01, (v) => v.toFixed(2))] : [],
+      bars: Array.from({ length: 28 }, (_, i) => { const y = this.tone((i + 0.5) / 28, p), c = Math.round(255 * y); return { h: (100 * y).toFixed(1) + '%', c: 'rgb(' + c + ',' + c + ',' + c + ')' }; }),
+      shadows: [0, 5, 10, 15, 20, 26, 32, 40].map((v, i) => ({ n: i + 1, c: 'rgb(' + v + ',' + v + ',' + v + ')' })),
+      patches: ['#735244', '#C29682', '#627A9D', '#576C43', '#383D96', '#469449', '#AF363C', '#E7C71F'].map((c) => ({ c }))
+    };
+  }
+}
+</script>
+</body>
+</html>
