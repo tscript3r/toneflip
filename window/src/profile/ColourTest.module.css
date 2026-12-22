@@ -1,0 +1,53 @@
+.card {
+  padding: 18px;
+
+  p {
+    margin-top: 2px;
+    color: var(--mid);
+    font-size: 14px;
+  }
+}
+
+.colours {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 12px;
+
+  div {
+    height: 44px;
+    border-radius: 6px;
+  }
+
+  :nth-child(1) {
+    background: #735244;
+  }
+
+  :nth-child(2) {
+    background: #c29682;
+  }
+
+  :nth-child(3) {
+    background: #627a9d;
+  }
+
+  :nth-child(4) {
+    background: #576c43;
+  }
+
+  :nth-child(5) {
+    background: #383d96;
+  }
+
+  :nth-child(6) {
+    background: #469449;
+  }
+
+  :nth-child(7) {
+    background: #af363c;
+  }
+
+  :nth-child(8) {
+    background: #e7c71f;
+  }
+}

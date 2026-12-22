@@ -1,0 +1,47 @@
+.row {
+  display: flex;
+  flex: none;
+  align-items: center;
+  cursor: pointer;
+
+  &:hover {
+    background-image: linear-gradient(var(--hover) 0 0);
+  }
+
+  &:has(:checked) {
+    background-color: var(--ctl);
+  }
+
+  input {
+    flex: none;
+    appearance: none;
+    width: var(--ring);
+    height: var(--ring);
+    margin: 0;
+    border: 2px solid var(--low);
+    border-radius: 50%;
+    cursor: inherit;
+
+    &:checked {
+      border: var(--filled) solid var(--lit);
+    }
+  }
+}
+
+.small {
+  --ring: 18px;
+  --filled: 5px;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: 10px;
+}
+
+.large {
+  --ring: 20px;
+  --filled: 6px;
+  gap: 14px;
+  min-height: 60px;
+  padding: 8px 14px;
+  border-radius: 12px;
+}

@@ -12,9 +12,13 @@ use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
 /// The window asks the tray program for something.
-#[derive(Clone, Debug, PartialEq, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
 #[serde(tag = "type", rename_all = "kebab-case")]
 pub enum Command {
+    /// The only one that no page sends: the window program has no window any more, after so many orders for one.
+    Closed {
+        orders: u32,
+    },
     /// A page has loaded.
     Ready,
     /// The user picked a profile by hand.
@@ -78,6 +82,18 @@ pub enum Command {
     Welcomed,
     OpenWindow,
     Quit,
+}
+
+/// The tray program tells the window program what to do. `S` is [`State`], or unread JSON for the window program.
+#[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
+#[serde(tag = "type", rename_all = "kebab-case")]
+pub enum Order<S> {
+    /// Open the main window, or bring it to the front.
+    Open,
+    /// Open the panel of the tray icon, which is at this point of the screen.
+    Panel { x: i32, y: i32 },
+    /// Pass this on to the pages.
+    State { state: S },
 }
 
 /// Everything the window shows.

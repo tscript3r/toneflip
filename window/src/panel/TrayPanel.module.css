@@ -1,0 +1,57 @@
+/* Around the card, the taskbar and the desktop stay visible. */
+:root:has(.page) {
+  overflow: hidden;
+  background: transparent;
+}
+
+.page {
+  padding: 24px 24px 14px;
+}
+
+.card {
+  --shade: light-dark(rgb(0 0 0 / 11%), rgb(0 0 0 / 25%));
+  width: 348px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  /* Ends where the page ends. */
+  box-shadow:
+    0 4px 10px var(--shade),
+    0 0 14px var(--shade);
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.words {
+  min-width: 0;
+  overflow-wrap: anywhere;
+
+  p {
+    margin-top: 2px;
+    color: var(--low);
+    font-size: 14px;
+  }
+
+  [data-wrong="true"] {
+    color: var(--warn);
+  }
+}
+
+.automatic {
+  margin-top: 10px;
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
+}
+
+.buttons {
+  display: flex;
+  gap: 8px;
+
+  :first-child {
+    flex: 1;
+  }
+}

@@ -1,0 +1,40 @@
+.bar {
+  display: flex;
+  align-items: center;
+  padding-left: 18px;
+  border-bottom: 1px solid var(--line);
+  background: var(--side);
+  user-select: none;
+}
+
+.logo {
+  border-radius: 5px;
+  background: var(--track);
+  fill: var(--lit);
+}
+
+.name {
+  flex: 1;
+  margin-left: 10px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.button {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 44px;
+  color: var(--mid);
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.2;
+
+  &:hover {
+    background: var(--hover);
+  }
+
+  &:focus-visible {
+    outline-offset: -5px;
+  }
+}

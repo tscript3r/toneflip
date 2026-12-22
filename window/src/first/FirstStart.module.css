@@ -1,0 +1,70 @@
+.page {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  align-items: center;
+  justify-content: center;
+  gap: 48px 88px;
+  padding: 48px 32px;
+  overflow: auto;
+}
+
+.column {
+  flex: 1 1 400px;
+  max-width: 540px;
+
+  h1 {
+    font-size: 40px;
+  }
+}
+
+.text {
+  margin: 12px 0 24px;
+  color: var(--mid);
+  font-size: 17px;
+  text-wrap: pretty;
+}
+
+.monitors {
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-height: 77px;
+  border-top: 1px solid var(--line);
+}
+
+.words {
+  flex: 1;
+  min-width: 0;
+
+  p {
+    color: var(--low);
+    font-size: 14px;
+  }
+}
+
+.title {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.ready {
+  fill: none;
+  stroke: var(--lit);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.2;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+}

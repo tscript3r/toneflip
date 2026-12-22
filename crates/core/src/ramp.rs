@@ -32,7 +32,7 @@ impl Ramp {
             (brightness + steep + 0.5).clamp(0.0, 1.0).powf(1.0 / f64::from(graphics.gamma))
         };
         let below = calibration.cloned().unwrap_or_else(Ramp::linear);
-        Ramp(below.0.map(|colour| std::array::from_fn(|i| between(&colour, curve(i)))))
+        Ramp(below.0.map(|colour| std::array::from_fn(|i| allowed(i, between(&colour, curve(i))))))
     }
 
     /// Whether two ramps look the same: at most one step of an 8-bit screen apart.
@@ -48,6 +48,12 @@ fn between(colour: &[u16; 256], position: f64) -> u16 {
     let (low, part) = (at.floor(), at.fract());
     let next = (low as usize + 1).min(255);
     (f64::from(colour[low as usize]) * (1.0 - part) + f64::from(colour[next]) * part).round() as u16
+}
+
+/// Windows refuses a whole ramp if one step is too far from the straight line, so extreme settings get the nearest one.
+fn allowed(i: usize, step: u16) -> u16 {
+    let (lowest, highest) = (i.saturating_sub(128), (i + 128).min(255));
+    step.clamp((lowest << 8) as u16, (highest << 8 | 0xFF) as u16)
 }
 
 impl From<Ramp> for String {
@@ -102,6 +108,19 @@ mod tests {
         assert_eq!(step(Ramp::of(&graphics(50, 100, 1.0), None), 0), 0);
         assert_eq!(step(Ramp::of(&graphics(50, 100, 1.0), None), 255), 65535);
         assert!(!Ramp::of(&graphics(50, 50, 1.2), None).is_like(&Ramp::linear()));
+    }
+
+    #[test]
+    fn windows_takes_even_the_most_extreme_ramp() {
+        // Measured on 2026-12-22: Windows refuses a ramp if one step's upper byte is more than 128 away from the step.
+        for (brightness, contrast, gamma) in [(0, 0, 0.3), (100, 0, 2.8), (0, 100, 0.3), (100, 100, 2.8)] {
+            let ramp = Ramp::of(&graphics(brightness, contrast, gamma), None);
+            let mut steps = ramp.steps()[0].iter().enumerate();
+            assert!(
+                steps.all(|(i, step)| i.abs_diff(usize::from(step >> 8)) <= 128),
+                "{brightness} {contrast} {gamma}"
+            );
+        }
     }
 
     #[test]

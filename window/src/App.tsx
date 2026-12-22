@@ -1,10 +1,18 @@
-import { invoke } from '@tauri-apps/api/core';
 import { useEffect } from 'react';
+import { isPanel } from './bridge';
+import { MainWindow } from './frame/MainWindow';
+import { TrayPanel } from './panel/TrayPanel';
+import { useAppear } from './useAppear';
+import { useTray } from './useTray';
 
 export function App() {
+  const state = useTray();
+  const panel = isPanel();
+  const theme = state?.theme;
   useEffect(() => {
-    // Two frames later the first picture is on the screen.
-    requestAnimationFrame(() => requestAnimationFrame(() => invoke('send', { message: '{"type":"ready"}' })));
-  }, []);
-  return <h1>Toneflip</h1>;
+    if (theme) document.documentElement.dataset.theme = theme;
+  }, [theme]);
+  useAppear(state !== undefined, panel);
+  if (!state) return null;
+  return panel ? <TrayPanel state={state} /> : <MainWindow state={state} />;
 }

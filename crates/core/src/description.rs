@@ -50,6 +50,9 @@ pub struct Setting {
     /// Another setting that must have a certain level first, such as the custom temperature for red, green and blue.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub needs: Option<Need>,
+    /// Other settings that the monitor changes by itself when this one changes.
+    #[serde(default, skip_serializing)]
+    pub disturbs: Vec<SettingId>,
 }
 
 #[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
@@ -74,6 +77,9 @@ pub struct Choice {
     /// For the tone curve: how far this choice lifts the shadows, 0 to 3.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub lift: Option<u8>,
+    /// Other settings that can't be changed while this choice is on, with the level that they then have.
+    #[serde(default, skip_serializing_if = "Levels::is_empty")]
+    pub holds: Levels,
 }
 
 #[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
@@ -99,6 +105,18 @@ impl Setting {
             Scale::Slider { highest, .. } => level <= *highest,
         }
     }
+
+    fn choices(&self) -> &[Choice] {
+        match &self.scale {
+            Scale::Choices(choices) => choices,
+            Scale::Slider { .. } => &[],
+        }
+    }
+
+    /// The settings that may have another level after this one was written.
+    pub fn affects(&self) -> impl Iterator<Item = &SettingId> {
+        self.disturbs.iter().chain(self.choices().iter().flat_map(|choice| choice.holds.keys()))
+    }
 }
 
 impl Description {
@@ -114,18 +132,27 @@ impl Description {
             if self.settings[..at].iter().any(|other| other.id == setting.id || other.code == setting.code) {
                 return Err(format!("{} is there twice", setting.id.as_str()));
             }
+            let is_earlier = |id: &SettingId| self.settings[..at].iter().any(|other| other.id == *id);
+            let order = |later: &SettingId, first: &SettingId| {
+                Err(format!("{} must come after {}", later.as_str(), first.as_str()))
+            };
             if let Some(need) = &setting.needs {
                 self.check_level(&need.setting, need.level)?;
-                if !self.settings[..at].iter().any(|other| other.id == need.setting) {
-                    return Err(format!("{} must come after {}", setting.id.as_str(), need.setting.as_str()));
+                if !is_earlier(&need.setting) {
+                    return order(&setting.id, &need.setting);
+                }
+            }
+            setting.disturbs.iter().try_for_each(|id| self.check_setting(id))?;
+            for (held, &level) in setting.choices().iter().flat_map(|choice| &choice.holds) {
+                self.check_level(held, level)?;
+                if is_earlier(held) {
+                    return order(held, &setting.id);
                 }
             }
         }
         let modes = self.picture_mode.iter().flat_map(|picture| &picture.modes);
         for mode in modes {
-            mode.locks
-                .iter()
-                .try_for_each(|id| self.setting(id).map(drop).ok_or(format!("no setting {}", id.as_str())))?;
+            mode.locks.iter().try_for_each(|id| self.check_setting(id))?;
             mode.levels.iter().try_for_each(|(id, &level)| self.check_level(id, level))?;
         }
         for StartingLook { name, look, .. } in &self.looks {
@@ -142,9 +169,14 @@ impl Description {
         Ok(())
     }
 
+    fn check_setting(&self, id: &SettingId) -> Result<(), String> {
+        self.setting(id).map(drop).ok_or_else(|| format!("no setting {}", id.as_str()))
+    }
+
     fn check_level(&self, id: &SettingId, level: Level) -> Result<(), String> {
-        let setting = self.setting(id).ok_or_else(|| format!("no setting {}", id.as_str()))?;
-        if setting.accepts(level) { Ok(()) } else { Err(format!("{} has no level {}", id.as_str(), level.0)) }
+        self.check_setting(id)?;
+        let accepts = self.setting(id).is_some_and(|setting| setting.accepts(level));
+        if accepts { Ok(()) } else { Err(format!("{} has no level {}", id.as_str(), level.0)) }
     }
 
     pub fn setting(&self, id: &SettingId) -> Option<&Setting> {
@@ -155,12 +187,18 @@ impl Description {
         self.picture_mode.as_ref()?.modes.iter().find(|mode| mode.level == level)
     }
 
-    /// Whether a setting can be changed while a monitor is in `mode` and has these levels: the mode must not lock it, and
-    /// what it needs must be on.
+    /// Whether a setting can be changed while a monitor is in `mode` and has these levels: neither the mode nor another
+    /// setting may fix it, and what it needs must be on.
     pub fn usable(&self, id: &SettingId, mode: Option<Level>, levels: &Levels) -> bool {
         let locked = mode.and_then(|mode| self.mode(mode)).is_some_and(|mode| mode.locks.contains(id));
-        let ready = |need: &Need| levels.get(&need.setting) == Some(&need.level);
-        !locked && self.setting(id).is_some_and(|setting| setting.needs.as_ref().is_none_or(ready))
+        let on = |setting: &SettingId, level| levels.get(setting) == Some(&level);
+        let holds = |setting: &Setting| {
+            setting.choices().iter().any(|choice| choice.holds.contains_key(id) && on(&setting.id, choice.level))
+        };
+        let ready = |need: &Need| on(&need.setting, need.level);
+        !locked
+            && !self.settings.iter().any(holds)
+            && self.setting(id).is_some_and(|setting| setting.needs.as_ref().is_none_or(ready))
     }
 
     /// The settings that most monitors share, as far as this one says it supports them. `highest` asks the monitor for
@@ -182,6 +220,7 @@ impl Description {
                 name: name.to_owned(),
                 gamma: None,
                 lift: None,
+                holds: Levels::new(),
             };
             supported.values.iter().filter_map(known).map(choice).collect::<Vec<_>>()
         });
@@ -195,6 +234,7 @@ impl Description {
                 code: Code::TEMPERATURE,
                 scale,
                 needs: None,
+                disturbs: Vec::new(),
             });
         }
         for (key, name, code, coloured) in [
@@ -212,6 +252,7 @@ impl Description {
                 code,
                 scale: Scale::Slider { highest, neutral: None },
                 needs,
+                disturbs: Vec::new(),
             });
         }
         Description {
@@ -301,6 +342,13 @@ mod tests {
         needs = { setting = "temperature", level = 11 }
 
         [[settings]]
+        id = "filter"
+        name = "Filter"
+        code = 0xE6
+        disturbs = ["temperature"]
+        choices = [{ level = 0, name = "Off" }, { level = 4, name = "4", holds = { brightness = 20 } }]
+
+        [[settings]]
         id = "brightness"
         name = "Brightness"
         code = 0x10
@@ -344,6 +392,12 @@ mod tests {
             r#"needs = { setting = "brightness", level = 1 }"#,
         );
         assert_eq!(first, "AUS0001: red must come after brightness");
+        assert_eq!(problem(r#"disturbs = ["temperature"]"#, r#"disturbs = ["tint"]"#), "AUS0001: no setting tint");
+        assert_eq!(problem("brightness = 20", "brightness = 101"), "AUS0001: brightness has no level 101");
+        assert_eq!(
+            problem("holds = { brightness = 20", "holds = { gamma = 80"),
+            "AUS0001: gamma must come after filter"
+        );
         assert_eq!(problem("{ gamma = 80 }", "{ gamma = 90 }"), "AUS0001: gamma has no level 90");
         let locked = problem("mode = 1\n", "mode = 2\n");
         assert_eq!(locked, "AUS0001: the look Bright can't change gamma in its picture mode");
@@ -363,6 +417,16 @@ mod tests {
         assert!(!usable("tint", 1, 5));
         assert!(description.usable(&id("gamma"), None, &Levels::new()));
         assert_eq!(description.mode(Level(2)).unwrap().name, "Fixed");
+    }
+
+    #[test]
+    fn a_choice_can_hold_another_setting() {
+        let description = Description::parse(EXAMPLE).unwrap();
+        let affected: Vec<&str> = description.settings[3].affects().map(SettingId::as_str).collect();
+        assert_eq!(affected, ["temperature", "brightness"]);
+        let usable = |filter| description.usable(&id("brightness"), Some(Level(1)), &[(id("filter"), filter)].into());
+        assert!(usable(Level(0)));
+        assert!(!usable(Level(4)));
     }
 
     #[test]
@@ -396,7 +460,8 @@ mod tests {
         assert_eq!(json["pictureMode"]["modes"][1]["locks"][0], "gamma");
         assert_eq!(json["settings"][0]["choices"][0], serde_json::json!({ "level": 80, "name": "1.8", "gamma": 1.8 }));
         assert_eq!(json["settings"][2]["slider"]["highest"], 100);
-        assert_eq!(json["settings"][0].get("code"), None);
+        assert_eq!((json["settings"][0].get("code"), json["settings"][3].get("disturbs")), (None, None));
+        assert_eq!(json["settings"][3]["choices"][1]["holds"]["brightness"], 20);
         assert_eq!(json["looks"][0]["settings"]["gamma"], 80);
     }
 }

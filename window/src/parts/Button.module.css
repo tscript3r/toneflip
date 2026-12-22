@@ -1,0 +1,42 @@
+.main,
+.plain {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+}
+
+.main {
+  --hover: var(--hover-lit);
+  min-height: 46px;
+  padding: 0 22px;
+  background: var(--lit);
+  color: var(--onlit);
+  font-weight: 600;
+}
+
+.plain {
+  min-height: 44px;
+  padding: 0 18px;
+  background: var(--ctl);
+  color: var(--fg);
+  font-weight: 500;
+}
+
+.text {
+  min-height: 44px;
+  border-radius: 4px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.main:disabled,
+.plain:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.main:hover:enabled,
+.plain:hover:enabled {
+  background-image: linear-gradient(var(--hover) 0 0);
+}

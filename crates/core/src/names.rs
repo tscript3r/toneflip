@@ -60,6 +60,10 @@ impl ScreenId {
         ScreenId(path.to_owned())
     }
 
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
+
     /// The model is the second part of a path such as `\\?\DISPLAY#AUS1B5E#5&1a2b&0&UID4355#{...}`.
     pub fn model(&self) -> Option<ModelId> {
         ModelId::new(self.0.split('#').nth(1)?).ok()
@@ -183,6 +187,7 @@ mod tests {
     fn a_screen_knows_its_model() {
         let screen = ScreenId::new(r"\\?\DISPLAY#AUS1B5E#5&ecbb4c3&0&UID4355#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}");
         assert_eq!(screen.model(), ModelId::new("AUS1B5E").ok());
+        assert!(screen.as_str().starts_with(r"\\?\DISPLAY#"));
         assert_eq!(ScreenId::new("nothing").model(), None);
         assert_eq!(ScreenId::new("a#b").model(), None);
     }

@@ -1,0 +1,18 @@
+.window {
+  display: grid;
+  grid-template: 45px minmax(0, 1fr) / 272px minmax(0, 1fr);
+  height: 100vh;
+
+  > :first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+.main {
+  overflow: hidden auto;
+}
+
+/* As wide as without a scrollbar, which lies in the empty space at the right. So nothing moves when it comes. */
+.page {
+  width: calc(100vw - 272px);
+}

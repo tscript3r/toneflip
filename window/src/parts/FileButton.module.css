@@ -1,0 +1,24 @@
+.button {
+  position: relative;
+  overflow: hidden;
+
+  &:hover {
+    background-image: linear-gradient(var(--hover) 0 0);
+  }
+
+  &:has(:focus-visible) {
+    outline: 2px solid var(--lit);
+    outline-offset: 3px;
+  }
+
+  input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+
+    &::file-selector-button {
+      cursor: pointer;
+    }
+  }
+}

@@ -46,21 +46,36 @@ function look(name, check) {
   report(name, start, check().join('\n'));
 }
 
-/** Unit tests and the real programs, counted together: every line of our own Rust code must have run. */
+/** Unit tests and the programs on a fake PC, counted together: every line of our own Rust code must have run. */
 async function rust() {
+  const notCounted = [
+    'hardware/src/ddc.rs', // talks to the real monitors
+    'hardware/src/displays.rs', // finds the real monitors
+    'hardware/src/lib.rs', // puts the real hardware together
+    'hardware/src/nvidia.rs', // talks to the real NVIDIA driver
+    'hardware/src/ramps.rs', // changes the real graphics card's colours
+    'hardware/src/sliders.rs', // looks up the NVIDIA sliders of the real monitors
+    'hardware/src/windows.rs', // looks at the windows of the real desktop
+    'hardware/tests/real.rs', // needs the real monitors
+    'tray/src/real.rs', // starts the real program, which no test may do
+    'tray/tests/real.rs', // needs the real monitors
+  ];
+  const ignored = `crates.(${notCounted.join('|').replaceAll(/[/.]/g, '.')})$`;
   const settings = { ...env, CARGO_TARGET_DIR: join(ROOT, 'target', 'coverage') };
   const lines = execFileSync('cargo', ['llvm-cov', 'show-env'], { env: settings, encoding: 'utf8', stdio: 'pipe' });
   for (const [, name, value] of lines.matchAll(/^(\w+)='?(.*?)'?$/gm)) settings[name] = value;
-  const features = '--workspace --locked --features toneflip-window/release';
+  const features = '--workspace --locked --features toneflip-window/release,toneflip/fake';
   return (
-    (await run('Rust coverage: clean', 'cargo llvm-cov clean --workspace --profraw-only', { settings })) &&
+    // Our own programs from before a change would count too, with lines that are no longer there.
+    (await run('Rust coverage: clean', 'cargo llvm-cov clean --workspace', { settings })) &&
     (await run('Rust tests', `cargo test ${features}`, { settings, show: /^test result: .* [1-9]\d* passed/ })) &&
     (await run('Test build', `cargo build ${features}`, { settings })) &&
     (await run('Both programs together', 'node --test "e2e/*.test.mjs"', { settings, show: /^. (tests|pass) / })) &&
-    (await run('Rust coverage', 'cargo llvm-cov report --fail-under-lines 100 --show-missing-lines', {
-      settings,
-      show: /^TOTAL/,
-    }))
+    (await run(
+      'Rust coverage',
+      `cargo llvm-cov report --fail-under-lines 100 --show-missing-lines --ignore-filename-regex "${ignored}"`,
+      { settings, show: /^TOTAL/ },
+    ))
   );
 }
 
@@ -87,7 +102,7 @@ const [built] = await Promise.all([
   run('Interface types', 'tsc -p window'),
   run('Interface tests', 'vitest run --coverage', { cwd: join(ROOT, 'window'), show: /Tests |Lines / }),
   run('Interface libraries: known problems', 'npm audit'),
-  run('Script tests', 'node --test "scripts/**/*.test.mjs"'),
+  run('Script tests', 'node --test "scripts/**/*.test.mjs" "installer/*.test.mjs"'),
   run('Rust format', 'cargo fmt --all --check'),
   run('Rust libraries: known problems, licences', 'cargo deny --all-features --log-level error check'),
 ]);
@@ -95,6 +110,7 @@ if (built) {
   const [released] = await Promise.all([
     run('Release build', 'cargo build --release --locked --workspace --features toneflip-window/release'),
     run('Rust lints', 'cargo clippy --workspace --all-targets --all-features --locked -- -D warnings'),
+    run('Rust lints without the fake PC', 'cargo clippy -p toneflip --all-targets --locked -- -D warnings'),
     rust(),
   ]);
   if (released) look('Promises: hands off, offline, user rights, no fake keys', promises);

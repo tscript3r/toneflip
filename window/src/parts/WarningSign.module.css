@@ -1,0 +1,6 @@
+.sign {
+  flex: none;
+  fill: none;
+  stroke: var(--warn);
+  stroke-linecap: round;
+}

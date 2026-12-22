@@ -219,7 +219,7 @@ impl App {
 
     pub fn command(&mut self, command: Command, windows: &mut dyn Windows) {
         match command {
-            Command::Ready => {}
+            Command::Closed { .. } | Command::Ready => {}
             Command::Pick { profile } => {
                 self.showing = None;
                 self.switcher.pick(profile);
@@ -256,7 +256,10 @@ impl App {
             Command::Allow { model, on } => self.allow(model, on),
             Command::LookAgain => self.compare_monitors(),
             Command::Time { screen } => self.asks.push(Ask::Hardware(Job::Time(screen))),
-            Command::Report { screen } => self.asks.push(Ask::Hardware(Job::Report(screen))),
+            Command::Report { screen } => {
+                self.reports.remove(&screen);
+                self.asks.push(Ask::Hardware(Job::Report(screen)));
+            }
             Command::Autostart { on } => self.asks.push(Ask::Autostart(on)),
             Command::News { on } => {
                 self.config.news = on;

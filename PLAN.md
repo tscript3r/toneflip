@@ -57,7 +57,7 @@ A profile keeps its settings per monitor model. Every setting can be left alone:
 | Monitor | Gamma | 1.8, 2.0, 2.2, 2.4, 2.6 |
 | Monitor | Colour temperature | 6500K, 7500K, 9300K, or custom red, green and blue 0-100 |
 | Monitor | Shadow Boost | off, 1, 2, 3, dynamic |
-| Monitor | Blue light filter | 0-4 |
+| Monitor | Blue light filter | 0-4, only in Racing mode |
 | Monitor | Overdrive | 0-20 |
 | Graphics card | Vibrance | 50-100% (50% neutral), NVIDIA only |
 | Graphics card | Hue | 0-359 degrees (0 neutral), NVIDIA only |
@@ -78,8 +78,8 @@ A profile keeps its settings per monitor model. Every setting can be left alone:
 - **Start:** Windows starts the tray program with a flag, and no window opens. Started by hand, the window opens. A second start opens the window of the program that is already running.
 - **First start** saves each monitor's current values as the Desktop profile, and the graphics card's gamma ramp, vibrance and hue, so a display calibration isn't lost. The app never saves them again by itself: another tool got stuck in wrong colours that way.
 - **Front window per monitor:** the last window that was in front on a monitor counts as long as it is visible there, not minimised and not cloaked. When it is gone, the Desktop profile comes back.
-- **Every write** is read back and tried up to 5 times, 100 to 120 ms apart. After a change of picture mode, wait until the monitor answers before the next write.
-- **Live tuning** sends only the newest value, because one write takes about 60 ms. Hardware calls run on their own thread, so the tray never freezes.
+- **Every write** is read back. If the monitor has another level then, the write is sent again, up to 5 times. While a monitor changes something it does not answer, and what is sent to it gets lost without an error. So the app waits for its answer after every write, up to 4 seconds.
+- **Live tuning** sends only the newest value, because one write takes 0.2 to 0.8 seconds. Hardware calls run on their own thread, so the tray never freezes.
 - **Shutdown and sign-out:** the Desktop profile comes back before Windows ends the app.
 - **Tray icon:** follows the taskbar's theme and the screen's scaling, and returns after Explorer restarts.
 - **"Add a game"** lists visible windows by title and program name. It shows no program icons, because reading an icon opens the game's file.
@@ -140,7 +140,7 @@ HDR profiles, AMD and Intel colours, hotkeys, an overlay, schedules, resolution 
 1. **No game maker has approved a tool like this.** Battlestate blocked a colour tool (DWM_lut) in 2023. No ban for monitor settings was found, but the risk is not zero. The Tarkov profile uses monitor settings only, and the app says this openly.
 2. **NVIDIA's own gamma slider** comes on top of everything. The app can't reset it, so it warns when the saved value isn't 1.00.
 3. **Vibrance and hue** use NVIDIA functions without official documentation. If a driver update breaks them, those two settings switch off and the rest keeps working.
-4. **Two ASUS codes to confirm:** Shadow Boost (`0xE5`) and blue light filter (`0xE6`). Step 1 settles it.
+4. **One ASUS code to confirm:** Shadow Boost (`0xE5`). Step 1 settles it. The blue light filter (`0xE6`) is confirmed: it behaves exactly as ASUS describes it (Racing mode, and level 4 with a fixed brightness).
 5. **Without a signature, Windows warns people who download the app.** SignPath signs open-source projects for free, but it must accept the project first, and it needs an approved open-source licence. Whether its signature removes the warning at once is not confirmed.
 6. **The tray panel may open slowly**, because the window program starts first. Step 2 measured 0.28 s, under the limit of half a second, so that program does not stay loaded. Measure again on the final build.
 
@@ -158,6 +158,12 @@ Tested on this PC on 2026-12-22 unless marked otherwise.
 
 **Monitor commands:** `dxva2.dll`: `GetPhysicalMonitorsFromHMONITOR`, `GetVCPFeatureAndVCPFeatureReply`, `SetVCPFeature`, `DestroyPhysicalMonitor`, `CapabilitiesRequestAndCapabilitiesReply`. No admin rights needed. A read or write takes about 62 ms.
 
+**How the ASUS behaves (measured on 2026-12-22):**
+- After a write it is silent: 0.1 s for brightness, contrast, saturation and overdrive, 0.25 s for Shadow Boost, 0.3 to 0.5 s for the temperature, 0.6 to 0.8 s for gamma, 0.4 to 1.0 s for the picture mode. When it answers with the new picture mode, all its other values are right too.
+- A command that is sent while it is silent gets lost, although Windows reports success. Of seven writes in a row only the first one arrived. An answer with the old picture mode always means that the command got lost.
+- The blue light filter belongs to Racing mode. In every other mode, any change of it switches the monitor to Racing. It also sets Racing's temperature to custom, and level 4 holds the brightness at 20.
+- Own levels: Cinema brightness 90 and 7500K. FPS brightness 100, 6500K, gamma 2.0 and Shadow Boost 3. Racing brightness 90 and custom temperature. All three: contrast 80, saturation 50, red, green and blue 100, overdrive 10. Not mentioned: gamma 2.2, Shadow Boost and filter off. Racing's brightness, contrast, saturation and overdrive were written by a test before anyone had read them, so its older values are not known.
+
 | Code (ASUS) | Setting | Values |
 |---|---|---|
 | `0xDC` | Picture mode | 1 Cinema, 2 Scenery, 3 sRGB, 4 User, 5 Racing, 6 RTS/RPG, 7 FPS, 8 MOBA, 9 Night Vision, 10 sRGB Cal |
@@ -166,7 +172,7 @@ Tested on this PC on 2026-12-22 unless marked otherwise.
 | `0x16`, `0x18`, `0x1A` | Red, green, blue | 0-100 |
 | `0x72` | Gamma | 80, 100, 120, 140, 160 = 1.8, 2.0, 2.2, 2.4, 2.6 |
 | `0xE5` | Shadow Boost (not confirmed) | 0 off, 1-3, 4 dynamic |
-| `0xE6` | Blue light filter (not confirmed) | 0-4 |
+| `0xE6` | Blue light filter | 0-4 |
 | `0xE0` | Overdrive | 0-20 |
 | `0xE3`, `0xE4`, `0xEA` | Crosshair, timer, FPS counter | Leave alone |
 
@@ -183,7 +189,7 @@ Tested on this PC on 2026-12-22 unless marked otherwise.
 | `0x4085DE45` | Read vibrance: `(handle, 0, int[4])`, first value `16 \| 1 << 16`, level in the second | yes |
 | `0x172409B4` | Set vibrance: `(handle, 0, level)`. Level 0-63, percent = 50 + level / 63 * 50, about 33 ms | yes |
 | `0x95B64341` | Read hue: `(handle, 0, int[3])`, first value `12 \| 1 << 16`, angle in the second | yes |
-| `0xF5A0F22C` | Set hue: `(handle, 0, angle)` | no |
+| `0xF5A0F22C` | Set hue: `(handle, 0, angle)` | yes |
 
 **Graphics card brightness, contrast, gamma:** `SetDeviceGammaRamp`. 100 is neutral for all three; 0-100% in the interface is 80-120 for brightness and contrast. For each step `i` of 256:
 
@@ -195,7 +201,9 @@ y = clamp((brightness - 100) / 100 + s + 0.5, 0, 1)
 ramp[i] = round(65535 * y ^ (100 / gamma))
 ```
 
-**NVIDIA's own gamma slider** can't be seen in that ramp. Its saved value is in `HKCU\Software\NVIDIA Corporation\Global\NVTweak\Devices\<number>\Color`: value names 3538946-48 brightness, 3538949-51 contrast, 3538952-54 gamma, 100 is neutral. The ASUS is `4031734911-0` and had gamma 156 on 2026-12-22. How the number belongs to a monitor is not known. Only read these values.
+Windows refuses the whole ramp if the upper byte of one step is more than 128 away from `i`. Only extreme settings get there. They get the nearest allowed step.
+
+**NVIDIA's own gamma slider** can't be seen in that ramp. Its saved value is in `HKCU\Software\NVIDIA Corporation\Global\NVTweak\Devices\<number>\Color`: value names 3538946-48 brightness, 3538949-51 contrast, 3538952-54 gamma, 100 is neutral. The number is the CRC-32 of everything the monitor says about itself (its EDID, in the registry under `Enum\DISPLAY`). The ASUS is `4031734911-0` and had gamma 156 on 2026-12-22. Only read these values.
 
 **Tarkov:** `EscapeFromTarkov.exe` and `EscapeFromTarkovArena.exe`, borderless. Its anti-cheat service is `BEService.exe`.
 

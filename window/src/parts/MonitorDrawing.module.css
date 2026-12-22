@@ -1,0 +1,14 @@
+.drawing {
+  flex: none;
+  fill: none;
+  stroke: var(--low);
+  stroke-width: 2;
+
+  text {
+    fill: var(--fg);
+    stroke: none;
+    font-size: 32px;
+    font-weight: 600;
+    text-anchor: middle;
+  }
+}

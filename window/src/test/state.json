@@ -199,11 +199,13 @@
         {
           "level": 1,
           "name": "Cinema",
-          "locks": [],
+          "locks": [
+            "blue-light-filter"
+          ],
           "levels": {
             "blue": 100,
             "blue-light-filter": 0,
-            "brightness": 80,
+            "brightness": 90,
             "contrast": 80,
             "gamma": 120,
             "green": 100,
@@ -211,13 +213,15 @@
             "red": 100,
             "saturation": 50,
             "shadow-boost": 0,
-            "temperature": 5
+            "temperature": 6
           }
         },
         {
           "level": 2,
           "name": "Scenery",
-          "locks": [],
+          "locks": [
+            "blue-light-filter"
+          ],
           "levels": {
             "blue": 100,
             "blue-light-filter": 0,
@@ -257,7 +261,9 @@
         {
           "level": 4,
           "name": "User",
-          "locks": [],
+          "locks": [
+            "blue-light-filter"
+          ],
           "levels": {
             "blue": 100,
             "blue-light-filter": 0,
@@ -279,7 +285,7 @@
           "levels": {
             "blue": 100,
             "blue-light-filter": 0,
-            "brightness": 80,
+            "brightness": 90,
             "contrast": 80,
             "gamma": 120,
             "green": 100,
@@ -287,13 +293,15 @@
             "red": 100,
             "saturation": 50,
             "shadow-boost": 0,
-            "temperature": 5
+            "temperature": 11
           }
         },
         {
           "level": 6,
           "name": "RTS/RPG",
-          "locks": [],
+          "locks": [
+            "blue-light-filter"
+          ],
           "levels": {
             "blue": 100,
             "blue-light-filter": 0,
@@ -311,25 +319,29 @@
         {
           "level": 7,
           "name": "FPS",
-          "locks": [],
+          "locks": [
+            "blue-light-filter"
+          ],
           "levels": {
             "blue": 100,
             "blue-light-filter": 0,
-            "brightness": 80,
+            "brightness": 100,
             "contrast": 80,
-            "gamma": 120,
+            "gamma": 100,
             "green": 100,
             "overdrive": 10,
             "red": 100,
             "saturation": 50,
-            "shadow-boost": 0,
+            "shadow-boost": 3,
             "temperature": 5
           }
         },
         {
           "level": 8,
           "name": "MOBA",
-          "locks": [],
+          "locks": [
+            "blue-light-filter"
+          ],
           "levels": {
             "blue": 100,
             "blue-light-filter": 0,
@@ -347,7 +359,9 @@
         {
           "level": 9,
           "name": "Night Vision",
-          "locks": [],
+          "locks": [
+            "blue-light-filter"
+          ],
           "levels": {
             "blue": 100,
             "blue-light-filter": 0,
@@ -526,7 +540,10 @@
             },
             {
               "level": 4,
-              "name": "4"
+              "name": "4",
+              "holds": {
+                "brightness": 20
+              }
             }
           ]
         },

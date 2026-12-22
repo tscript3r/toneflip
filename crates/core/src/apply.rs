@@ -5,6 +5,7 @@ use crate::code::Level;
 use crate::description::{Description, Setting};
 use crate::line::{Line, Written};
 use crate::look::{Levels, Look};
+use crate::names::SettingId;
 
 /// How sending a look ended.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -69,7 +70,7 @@ impl Sending<'_> {
             applied.known.mode = Some(now);
             if let Some(wanted) = look.mode.filter(|mode| *mode != now) {
                 self.before_write(applied)?;
-                if line.write_mode(picture.code, wanted).ok_or(Ended::Silent)? == Written::Refused {
+                if line.write(picture.code, wanted).ok_or(Ended::Silent)? == Written::Refused {
                     // The other settings are meant for a mode that is not on, so they must not be sent.
                     applied.refused.push("Picture mode".into());
                     return Ok(());
@@ -78,7 +79,10 @@ impl Sending<'_> {
             }
         }
         applied.known.levels = known.map(|known| known.levels).unwrap_or_default();
-        self.description.settings.iter().try_for_each(|setting| self.send_setting(line, look, setting, applied))
+        let settings = &self.description.settings;
+        // A setting that a later one may have changed gets a second turn. If nothing changed it, that costs nothing.
+        let again = settings.iter().flat_map(Setting::affects).filter_map(|id| self.description.setting(id));
+        settings.iter().chain(again).try_for_each(|setting| self.send_setting(line, look, setting, applied))
     }
 
     fn send_setting(
@@ -92,24 +96,16 @@ impl Sending<'_> {
         let own = look.settings.get(id).copied();
         // A setting that this look leaves alone goes back to what it was before an earlier look changed it.
         let earlier = self.before.get(mode, id);
-        if own.or(earlier).is_none() && !self.read_all {
+        if own.or(earlier).is_none() && !self.read_all || applied.refused.contains(&setting.name) {
             return Ok(());
         }
-        let mut read = |setting: &Setting, levels: &mut Levels| match levels.get(&setting.id) {
-            Some(level) => Ok(*level),
-            None => {
-                let level = line.read(setting.code).ok_or(Ended::Silent)?.level;
-                levels.insert(setting.id.clone(), level);
-                Ok(level)
-            }
-        };
-        if let Some(needed) = setting.needs.as_ref().and_then(|need| self.description.setting(&need.setting)) {
-            read(needed, &mut applied.known.levels)?;
+        if let Some(need) = &setting.needs {
+            self.level(line, &need.setting, applied)?;
         }
         if !self.description.usable(id, mode, &applied.known.levels) {
             return Ok(());
         }
-        let now = read(setting, &mut applied.known.levels)?;
+        let now = self.level(line, id, applied)?;
         // A level from the config file is sent only if the monitor is known to have it.
         let known = |level: &Level| setting.accepts(*level) || earlier == Some(*level);
         let Some(wanted) = own.or(earlier).filter(known) else { return Ok(()) };
@@ -118,7 +114,16 @@ impl Sending<'_> {
             if own.is_some() {
                 self.before.keep(mode, id, now);
             }
-            if line.write(setting.code, wanted).ok_or(Ended::Silent)? == Written::Refused {
+            // What the monitor changes by itself counts as changed by this look, so its second turn puts it back.
+            for other in setting.affects() {
+                let level = self.level(line, other, applied)?;
+                if self.description.usable(other, mode, &applied.known.levels) {
+                    self.before.keep(mode, other, level);
+                }
+            }
+            let written = line.write(setting.code, wanted).ok_or(Ended::Silent)?;
+            applied.known.levels.retain(|other, _| !setting.affects().any(|affected| affected == other));
+            if written == Written::Refused {
                 applied.refused.push(setting.name.clone());
                 return Ok(());
             }
@@ -128,6 +133,17 @@ impl Sending<'_> {
             self.before.forget(mode, id);
         }
         Ok(())
+    }
+
+    /// The present level. The monitor is asked only once.
+    fn level(&self, line: &mut Line, id: &SettingId, applied: &mut Applied) -> Result<Level, Ended> {
+        if let Some(level) = applied.known.levels.get(id) {
+            return Ok(*level);
+        }
+        let setting = self.description.setting(id).expect("a description names only its own settings");
+        let level = line.read(setting.code).ok_or(Ended::Silent)?.level;
+        applied.known.levels.insert(id.clone(), level);
+        Ok(level)
     }
 
     fn before_write(&self, applied: &mut Applied) -> Result<(), Ended> {
@@ -248,6 +264,35 @@ mod tests {
         assert_eq!(desk.fake.take_writes(), ["1 14=11", "1 16=90"]);
         desk.apply(&look(4, &[("red", 90)]));
         assert_eq!(desk.fake.take_writes(), ["1 DC=4", "1 16=90"], "this mode has the custom temperature itself");
+    }
+
+    #[test]
+    fn a_filter_that_switches_the_temperature_does_not_change_it_for_good() {
+        let mut desk = Desk::new(ASUS, asus());
+        desk.apply(&look(7, &[("blue-light-filter", 4)]));
+        assert_eq!(desk.fake.take_writes(), ["1 DC=7", "1 E6=4", "1 14=5"], "this mode has 6500K");
+        desk.apply(&look(7, &[("blue-light-filter", 0), ("temperature", 11)]));
+        assert_eq!(desk.fake.take_writes(), ["1 14=11", "1 E6=0"]);
+        desk.apply(&look(7, &[("blue-light-filter", 4), ("temperature", 5)]));
+        assert_eq!(desk.fake.take_writes(), ["1 14=5", "1 E6=4", "1 14=5"]);
+        desk.apply(&look(7, &[]));
+        assert_eq!(desk.fake.take_writes(), ["1 E6=0", "1 14=5"]);
+        assert!(desk.before.is_empty());
+    }
+
+    #[test]
+    fn a_setting_that_another_one_holds_waits_until_it_is_free() {
+        let mut desk = Desk::new(ASUS, asus());
+        let applied = desk.apply(&look(7, &[("blue-light-filter", 4), ("brightness", 50)]));
+        assert_eq!(applied.refused, [""; 0]);
+        assert_eq!(desk.fake.take_writes(), ["1 DC=7", "1 E6=4", "1 14=5"]);
+        desk.apply(&look(7, &[("brightness", 50)]));
+        assert_eq!(desk.fake.take_writes(), ["1 E6=0", "1 10=50", "1 14=5"]);
+        desk.apply(&look(7, &[("blue-light-filter", 4)]));
+        assert_eq!(desk.fake.take_writes(), ["1 E6=4", "1 14=5"]);
+        desk.apply(&look(7, &[]));
+        assert_eq!(desk.fake.take_writes(), ["1 E6=0", "1 10=80", "1 14=5"], "80 is this mode's own brightness");
+        assert!(desk.before.is_empty());
     }
 
     #[test]

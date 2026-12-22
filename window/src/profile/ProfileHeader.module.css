@@ -1,0 +1,38 @@
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px 24px;
+  padding: 28px 32px 20px;
+}
+
+.words {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.programs,
+.note {
+  margin-top: 12px;
+  color: var(--mid);
+}
+
+.programs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0;
+  font-family: var(--narrow);
+  list-style: none;
+
+  li {
+    padding: 5px 10px;
+    border-radius: 8px;
+    background: var(--ctl);
+    overflow-wrap: anywhere;
+  }
+}
+
+.note {
+  font-size: 14px;
+}

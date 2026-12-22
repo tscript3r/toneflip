@@ -1,0 +1,41 @@
+.card {
+  padding: 16px 22px;
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.words {
+  flex: 1;
+  min-width: 0;
+
+  p {
+    margin-top: 2px;
+    color: var(--low);
+    font-size: 14px;
+  }
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 50px;
+}
+
+.name {
+  flex: 0 0 128px;
+  font-weight: 500;
+}
+
+.value {
+  flex: 0 0 52px;
+  font-family: var(--narrow);
+  font-size: 19px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}

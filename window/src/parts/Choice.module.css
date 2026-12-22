@@ -1,0 +1,83 @@
+.row,
+.roomy,
+.tiles {
+  --chosen: var(--lit);
+  --on-chosen: var(--onlit);
+  --hover-chosen: var(--hover-lit);
+
+  &[data-given="true"] {
+    --chosen: var(--track);
+    --on-chosen: var(--fg);
+    --hover-chosen: var(--hover);
+  }
+}
+
+.row,
+.roomy {
+  display: flex;
+  gap: 2px;
+  border-radius: 10px;
+  background: var(--ctl);
+}
+
+.row {
+  --space: 5px;
+}
+
+.roomy {
+  --space: 16px;
+}
+
+.tiles {
+  --space: 4px;
+  --back: var(--ctl);
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.option {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 var(--space);
+  border-radius: 10px;
+  background-color: var(--back, transparent);
+  color: var(--mid);
+  font-size: 14px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  user-select: none;
+
+  input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+
+    &:enabled {
+      cursor: pointer;
+    }
+  }
+
+  &:has(:checked) {
+    --hover: var(--hover-chosen);
+    background-color: var(--chosen);
+    color: var(--on-chosen);
+  }
+
+  &:has(:focus-visible) {
+    outline: 2px solid var(--lit);
+    outline-offset: 3px;
+  }
+
+  &:has(:enabled):hover {
+    background-image: linear-gradient(var(--hover) 0 0);
+  }
+}

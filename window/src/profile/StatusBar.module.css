@@ -1,0 +1,18 @@
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  min-height: 60px;
+  padding: 8px 32px;
+  border-bottom: 1px solid var(--line);
+}
+
+.title {
+  font-weight: 600;
+}
+
+.text {
+  flex: 1 1 240px;
+  color: var(--mid);
+}

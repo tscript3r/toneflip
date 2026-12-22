@@ -27,4 +27,5 @@ undocumented_unsafe_blocks = "deny"
 codegen-units = 1
 lto = true
 opt-level = "s"
+panic = "abort"
 strip = true

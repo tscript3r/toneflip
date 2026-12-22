@@ -1,16 +1,125 @@
+// Clicks through the real window, with both real programs on a fake PC. Windows open on the screen for a moment.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { start, until } from './toneflip.mjs';
+import { DESK, FakePc, MESSAGE } from './toneflip.mjs';
+import { until } from './until.mjs';
 
-test('the tray program starts and ends', async (t) => {
-  assert.equal(await start(t, 'toneflip').ended, 0);
+const GAME = {
+  id: 1,
+  screen: DESK.monitors[0].connected.screen,
+  class: 'Game',
+  title: 'Hunt: Showdown',
+  program: 'HuntGame.exe',
+};
+const HUNT = `
+welcomed = true
+[[games]]
+name = "Hunt"
+programs = ["HuntGame.exe"]
+monitors.AUS1B5E = { mode = 7, settings = { gamma = 80 } }
+`;
+
+/** A click on the tray icon, in the upper left corner of the screen. */
+const clickOnIcon = (pc) => pc.post(MESSAGE.icon, (5 << 16) | 5, (1 << 16) | 0x400);
+const ended = (page) => until('the end of the window program', () => !page.context().browser().isConnected());
+
+test('a game gets its own picture, from the first start on', async (t) => {
+  const pc = new FakePc(t, { realWindow: true, windows: [[GAME, true]] });
+  await pc.start();
+  const page = await pc.page();
+  await page.getByRole('heading', { name: 'Both monitors are ready' }).waitFor();
+  await page.getByRole('button', { name: 'Add your first game' }).click();
+  await page.getByText('HuntGame.exe').click();
+  await page.getByRole('button', { name: 'Add Hunt: Showdown' }).click();
+  await page.getByText('Hunt: Showdown is on').waitFor();
+  await pc.sent('1 DC=5', '1 72=80', '1 E5=2');
+
+  await page.getByRole('slider', { name: 'Brightness' }).press('ArrowLeft');
+  await pc.sent('1 10=89');
+  await pc.change({ windows: [] });
+  await page.getByText('Desktop is on').waitFor();
+  await pc.sent('1 DC=10');
+
+  await page.getByRole('button', { name: 'Settings' }).click();
+  assert.ok(await pc.autostart());
+  await page.getByRole('switch', { name: 'Start with Windows' }).click();
+  await until('the end of autostart', async () => !(await pc.autostart()));
+
+  await page.getByRole('button', { name: 'Close to tray' }).click();
+  await ended(page);
 });
 
-test('the window shows its page and ends together with the tray program', async (t) => {
-  const window = start(t, 'toneflip-window');
-  const page = await window.page();
-  await page.getByRole('heading', { name: 'Toneflip' }).waitFor();
-  await until('the page to report in', () => window.messages.some((message) => message.type === 'ready'));
-  window.program.stdin.end();
-  assert.equal(await window.ended, 0);
+test('the panel picks a profile, opens the window and quits', async (t) => {
+  const pc = new FakePc(t, { realWindow: true, profiles: HUNT });
+  await pc.start('--background');
+  await clickOnIcon(pc);
+  const panel = await pc.page();
+  await panel.getByText('Hunt', { exact: true }).click();
+  await pc.sent('1 DC=7', '1 72=80');
+  assert.deepEqual(await panel.evaluate(() => [screenX, screenY, innerWidth]), [0, 0, 396]);
+  assert.equal(await panel.evaluate(() => innerHeight), await panel.evaluate(() => document.body.offsetHeight));
+
+  await panel.getByRole('button', { name: 'Open Toneflip' }).click();
+  const pages = () => panel.context().pages();
+  const window = await until(
+    'the window without the panel',
+    () => pages().length === 1 && pages()[0] !== panel && pages()[0],
+  );
+  await window.getByRole('heading', { name: 'Hunt', level: 1 }).waitFor();
+  // Windows puts a minimised window far away from every screen.
+  const isMinimised = () => window.evaluate(() => screenX < -30_000);
+  await window.getByRole('button', { name: 'Minimise' }).click();
+  await until('the minimised window', isMinimised);
+  await pc.launch().ended;
+  await until('the window again', async () => !(await isMinimised()));
+
+  // Clicks count only until the panel is there, and again when the time for a double click is over.
+  const panelAfterClick = (what, isThere) =>
+    until(what, async () => {
+      const panel = pages().find((page) => page !== window);
+      if (Boolean(panel) === isThere) return panel ?? true;
+      await clickOnIcon(pc);
+    });
+  await panelAfterClick('the panel', true);
+  await panelAfterClick('a click that closes the panel', false);
+  await (await panelAfterClick('the panel again', true)).getByRole('button', { name: 'Quit' }).click();
+  assert.equal(await pc.ended(), 0);
+  assert.deepEqual(pc.log(), ['1 DC=7', '1 72=80', '1 DC=10']);
+  await ended(panel);
+});
+
+test('a window that is wanted while the last one closes opens and stays', async (t) => {
+  const pc = new FakePc(t, { realWindow: true, profiles: HUNT });
+  await pc.start();
+  let page = await pc.page();
+  for (const pause of [0, 100, 200, 300]) {
+    await page.getByRole('heading', { name: 'Desktop', level: 1 }).waitFor();
+    const closed = page.waitForEvent('close');
+    await page.getByRole('button', { name: 'Close to tray' }).click();
+    await closed;
+    await new Promise((done) => setTimeout(done, pause));
+    await pc.launch().ended;
+    page = await pc.page();
+    await pc.looks(25);
+    assert.ok(page.context().browser().isConnected(), `after ${pause} ms`);
+  }
+});
+
+test('the window stays on its page and starts nothing else', async (t) => {
+  const pc = new FakePc(t, { realWindow: true, profiles: HUNT });
+  await pc.start();
+  const page = await pc.page();
+  await page.getByRole('heading', { name: 'Desktop', level: 1 }).waitFor();
+  const address = page.url();
+  const open = (target, file) =>
+    page.evaluate((what) => window.__TAURI_INTERNALS__.invoke('open', what).then(String, String), { target, file });
+  assert.equal(await open('report', 'missing.txt'), 'null');
+  assert.match(await open('calc.exe'), /unknown variant/);
+  for (const link of ['file:///C:/Windows/System32/calc.exe', 'http://localhost/'])
+    assert.equal(await page.evaluate((link) => window.open(link), link), null);
+  await page.evaluate(() => {
+    location.href = 'https://example.com/';
+  });
+  await pc.looks(20);
+  assert.equal(page.url(), address);
 });

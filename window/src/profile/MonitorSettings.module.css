@@ -1,0 +1,26 @@
+.card {
+  padding: 20px 22px 14px;
+}
+
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin-bottom: 8px;
+}
+
+.monitor {
+  color: var(--low);
+  font-size: 14px;
+}
+
+.modes {
+  margin-bottom: 12px;
+
+  h3 {
+    margin: 16px 0 8px;
+    font-weight: 500;
+  }
+}

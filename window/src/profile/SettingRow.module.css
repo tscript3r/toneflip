@@ -1,0 +1,50 @@
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 12px;
+  min-height: 54px;
+
+  &[data-fixed="true"] {
+    opacity: 0.5;
+  }
+}
+
+.name {
+  flex: 0 0 128px;
+  font-weight: 500;
+}
+
+.control {
+  display: flex;
+  flex: 1 1 220px;
+  align-items: center;
+  gap: 14px;
+
+  > [role="radiogroup"] {
+    flex: 1;
+  }
+}
+
+.value {
+  flex: 0 0 36px;
+  color: var(--low);
+  font-family: var(--narrow);
+  font-size: 19px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+
+  [data-own="true"] & {
+    color: var(--fg);
+  }
+}
+
+.side {
+  flex: 0 0 78px;
+  font-size: 14px;
+}
+
+.given {
+  color: var(--low);
+}

@@ -1,0 +1,61 @@
+.card {
+  padding: 18px;
+
+  p {
+    margin-top: 2px;
+    color: var(--mid);
+    font-size: 14px;
+  }
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  margin: 12px 0 0;
+  padding: 8px 8px 4px;
+  border-radius: 10px;
+  background: #000000;
+  color: #8f8f8f;
+  font-size: 13px;
+  list-style: none;
+  text-align: center;
+
+  li::before {
+    display: block;
+    height: 46px;
+    background: var(--grey);
+    content: "";
+  }
+
+  :nth-child(1) {
+    --grey: rgb(0 0 0);
+  }
+
+  :nth-child(2) {
+    --grey: rgb(5 5 5);
+  }
+
+  :nth-child(3) {
+    --grey: rgb(10 10 10);
+  }
+
+  :nth-child(4) {
+    --grey: rgb(15 15 15);
+  }
+
+  :nth-child(5) {
+    --grey: rgb(20 20 20);
+  }
+
+  :nth-child(6) {
+    --grey: rgb(26 26 26);
+  }
+
+  :nth-child(7) {
+    --grey: rgb(32 32 32);
+  }
+
+  :nth-child(8) {
+    --grey: rgb(40 40 40);
+  }
+}

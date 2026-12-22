@@ -7,8 +7,8 @@ use std::time::Duration;
 
 pub const TRIES: u32 = 5;
 const BETWEEN_TRIES: Duration = Duration::from_millis(110);
-/// A monitor can stay silent for a few seconds while it changes its picture mode.
-const TRIES_AFTER_MODE: u32 = 25;
+/// A monitor is silent while it changes its picture. The ASUS needs up to a second. What is sent to it then gets lost.
+const TRIES_AFTER_WRITE: u32 = 25;
 
 /// Runs `attempt` until it gives something, with a pause before every try but the first.
 pub fn retry<T>(clock: &mut dyn Clock, tries: u32, mut attempt: impl FnMut() -> Option<T>) -> Option<T> {
@@ -50,21 +50,12 @@ impl<'a> Line<'a> {
 
     /// Writes a level and reads it back. None: the monitor does not answer any more.
     pub fn write(&mut self, code: Code, level: Level) -> Option<Written> {
-        self.write_within(TRIES, code, level)
-    }
-
-    /// The same for the picture mode, with more patience.
-    pub fn write_mode(&mut self, code: Code, mode: Level) -> Option<Written> {
-        self.write_within(TRIES_AFTER_MODE, code, mode)
-    }
-
-    fn write_within(&mut self, tries: u32, code: Code, level: Level) -> Option<Written> {
         for turn in 0..TRIES {
             if turn > 0 {
                 self.hardware.clock.pause(BETWEEN_TRIES);
             }
             self.hardware.monitors.write(self.screen, code, level);
-            if self.read_within(tries, code)?.level == level {
+            if self.read_within(TRIES_AFTER_WRITE, code)?.level == level {
                 return Some(Written::Taken);
             }
         }
@@ -134,15 +125,17 @@ mod tests {
     }
 
     #[test]
-    fn a_new_picture_mode_may_take_seconds() {
+    fn a_monitor_may_be_silent_while_it_changes_something() {
         let fake = Fake::two_monitors();
         let (mut hardware, screen) = (fake.hardware(), ScreenId::new(ASUS));
-        let mode = Code::try_from(0xDC).unwrap();
-        fake.monitor(ASUS, |monitor| monitor.busy_after_mode = 24);
-        assert_eq!(Line::new(&mut hardware, &screen).write_mode(mode, Level(7)), Some(Written::Taken));
-        assert_eq!(fake.writes().len(), 1, "waiting is not a reason to write again");
-        fake.monitor(ASUS, |monitor| monitor.busy_after_mode = 25);
-        assert_eq!(Line::new(&mut hardware, &screen).write_mode(mode, Level(10)), None);
+        let mut write = |silent: u32, code: u8, level: u16| {
+            fake.monitor(ASUS, |monitor| (monitor.busy, monitor.busy_after_write) = (0, silent));
+            Line::new(&mut hardware, &screen).write(Code::try_from(code).unwrap(), Level(level))
+        };
+        assert_eq!(write(24, 0xDC, 7), Some(Written::Taken));
+        assert_eq!(write(24, 0x72, 80), Some(Written::Taken));
+        assert_eq!(fake.take_writes(), ["1 DC=7", "1 72=80"], "waiting is not a reason to write again");
+        assert_eq!(write(25, 0xDC, 10), None);
     }
 
     #[test]

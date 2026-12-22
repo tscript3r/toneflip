@@ -7,7 +7,7 @@ use crate::fake::{ASUS, Fake, LENOVO, asus, id, levels, model, window};
 use crate::front::WindowId;
 use crate::inbox::Work;
 use crate::library;
-use crate::protocol::Reason;
+use crate::protocol::{Order, Reason, State};
 use crate::state::Icon;
 use crate::worker::Worker;
 use serde_json::{Value, json};
@@ -460,6 +460,9 @@ fn the_window_can_ask_for_more() {
     pc.command(json!({ "type": "welcomed" }));
     let state = serde_json::to_value(pc.app.state()).unwrap();
     assert_eq!(state["monitors"][1]["report"], r"C:\LEN61F0.txt");
+    // The next report has the same name. The window only notices it if the old one is gone first.
+    pc.command(json!({ "type": "report", "screen": LENOVO }));
+    assert_eq!(pc.app.state().monitors[1].report, None);
     let choices = ["autostart", "news", "theme", "welcomed"].map(|name| state[name].clone());
     assert_eq!(choices, [json!(true), json!(false), json!("light"), json!(true)]);
 }
@@ -517,13 +520,33 @@ fn the_interface_tests_use_a_real_state() {
     pc.command(json!({ "type": "programs" }));
     pc.command(json!({ "type": "welcomed" }));
     pc.app.set_autostart(true);
-    let state = serde_json::to_string_pretty(&pc.app.state()).unwrap() + "\n";
+    keep_up_to_date(file, &pc.app.state());
+}
+
+/// The same desk for the tests that click through both programs, with all of the real ASUS's picture modes.
+#[test]
+fn the_tests_of_both_programs_use_the_same_desk() {
+    let file = concat!(env!("CARGO_MANIFEST_DIR"), "/../../e2e/desk.json");
+    keep_up_to_date(file, &*Fake::desk(&library::find(&model(ASUS)).unwrap()).world());
+}
+
+fn keep_up_to_date(file: &str, content: &impl serde::Serialize) {
+    let content = serde_json::to_string_pretty(content).unwrap() + "\n";
     if std::env::var_os("WRITE_STATE").is_some() {
         std::fs::create_dir_all(Path::new(file).parent().unwrap()).unwrap();
-        std::fs::write(file, &state).unwrap();
+        std::fs::write(file, &content).unwrap();
     }
     let known = std::fs::read_to_string(file).unwrap_or_default().replace("\r\n", "\n");
-    assert!(known == state, "{file} is out of date. Run this test with WRITE_STATE=1 and look at the difference.");
+    assert!(known == content, "{file} is out of date. Run this test with WRITE_STATE=1 and look at the difference.");
+}
+
+#[test]
+fn an_order_is_one_line_for_the_window_program() {
+    let line = |order: &Order<State>| serde_json::to_string(order).unwrap();
+    assert_eq!(line(&Order::Panel { x: 5, y: -3 }), r#"{"type":"panel","x":5,"y":-3}"#);
+    let state = line(&Order::State { state: App::new(Config::default(), None).state() });
+    let Order::State { state } = serde_json::from_str::<Order<serde_json::Value>>(&state).unwrap() else { panic!() };
+    assert_eq!(state["reason"], "no-game");
 }
 
 #[test]

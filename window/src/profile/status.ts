@@ -1,0 +1,21 @@
+import { allOf, oneOf } from '../lists';
+import type { Monitor, State } from '../protocol';
+
+/** What is on and why, in words. */
+export function statusOf({ active, reason, monitors }: State): { title: string; text: string } {
+  const allowed = monitors.filter(({ allowed }) => allowed);
+  const why = {
+    showing: 'You see every change live until you stop.',
+    'no-game': `No game is visible on ${oneOf(names(allowed))}.`,
+    game: `The game is visible on ${allOf(names(allowed.filter(({ profile }) => profile === active)))}.`,
+    picked: 'You picked it. It stays until a game appears or disappears.',
+    paused: 'The monitor stays as it is until you turn this back on.',
+  };
+  const titles = { showing: `Showing ${active}`, paused: 'Paused' };
+  return {
+    title: reason in titles ? titles[reason as keyof typeof titles] : `${active} is on`,
+    text: allowed.length > 0 ? why[reason] : 'No monitor may be changed yet.',
+  };
+}
+
+const names = (monitors: Monitor[]) => [...new Set(monitors.map(({ shortName }) => `the ${shortName}`))];

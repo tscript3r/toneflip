@@ -1,0 +1,23 @@
+.columns {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 20px;
+  padding: 0 32px 24px;
+}
+
+.settings,
+.tests {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.settings {
+  flex: 1 1 520px;
+}
+
+.tests {
+  flex: 1 1 288px;
+}

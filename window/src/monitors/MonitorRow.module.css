@@ -1,0 +1,24 @@
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 16px;
+  min-height: 57px;
+  border-top: 1px solid var(--line);
+}
+
+.words {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.title {
+  font-weight: 500;
+}
+
+.notes {
+  padding-bottom: 8px;
+  color: var(--low);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}

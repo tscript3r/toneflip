@@ -1,0 +1,71 @@
+.slider {
+  --mark: var(--low);
+  --inside: var(--card);
+  position: relative;
+  flex: 1;
+  height: 44px;
+
+  &::before {
+    right: 0;
+    background: var(--track);
+    content: "";
+  }
+
+  &[data-lit="true"] {
+    --mark: var(--lit);
+    --inside: var(--lit);
+  }
+}
+
+.slider::before,
+.fill {
+  position: absolute;
+  top: 20px;
+  left: 0;
+  height: 4px;
+  border-radius: 2px;
+}
+
+.fill {
+  background: var(--mark);
+}
+
+.thumb {
+  position: absolute;
+  top: 13px;
+  width: 18px;
+  height: 18px;
+  margin-left: -9px;
+  border: 2px solid var(--mark);
+  border-radius: 50%;
+  background: var(--inside);
+  pointer-events: none;
+}
+
+/* The browser keeps its own thumb inside the input. So the input is one thumb longer than the line, and both thumbs are
+   at the same place. */
+.input {
+  position: absolute;
+  top: 0;
+  left: -9px;
+  appearance: none;
+  width: calc(100% + 18px);
+  height: 44px;
+  margin: 0;
+  opacity: 0;
+
+  &::-webkit-slider-thumb {
+    appearance: none;
+    width: 18px;
+    height: 44px;
+  }
+
+  &:enabled {
+    cursor: pointer;
+  }
+
+  &:focus-visible + .thumb {
+    outline: 2px solid var(--lit);
+    outline-offset: 3px;
+  }
+}

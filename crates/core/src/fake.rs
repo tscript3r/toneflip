@@ -44,14 +44,21 @@ pub struct FakeMonitor {
     /// Codes that never change their level.
     #[serde(default)]
     pub refuses: Vec<u8>,
+    /// A change of the first code also sets the second one to this level.
+    #[serde(default)]
+    pub disturbs: Vec<(u8, u8, u16)>,
+    /// While the first code has the first level, the second one is fixed at the second level.
+    #[serde(default)]
+    pub holds: Vec<((u8, u16), (u8, u16))>,
     /// How many more answers it gives before it goes silent. Without a number, it always answers.
     #[serde(default)]
     pub answers: Option<u32>,
     /// How many of the next questions it misses.
     #[serde(default)]
     pub busy: u32,
+    /// How many questions it misses after each command that it takes.
     #[serde(default)]
-    pub busy_after_mode: u32,
+    pub busy_after_write: u32,
     /// How many of the next commands it misses.
     #[serde(default)]
     pub loses: u32,
@@ -70,12 +77,24 @@ impl FakeMonitor {
         if self.mode_code == Some(code) {
             self.mode = level;
         } else {
-            self.levels.entry(self.mode).or_default().insert(code, level);
+            let levels = self.levels.entry(self.mode).or_default();
+            levels.insert(code, level);
+            let disturbed = self.disturbs.iter().filter(|(by, ..)| *by == code);
+            levels.extend(disturbed.map(|(_, other, level)| (*other, *level)));
         }
     }
 
+    fn held(&self, code: u8) -> Option<u16> {
+        let own = |code: u8| self.levels.get(&self.mode)?.get(&code).copied();
+        let on = |((by, level), (held, _)): &&((u8, u16), (u8, u16))| *held == code && own(*by) == Some(*level);
+        self.holds.iter().find(on).map(|(_, (_, level))| *level)
+    }
+
     fn get(&self, code: u8) -> Option<u16> {
-        if self.mode_code == Some(code) { Some(self.mode) } else { self.levels.get(&self.mode)?.get(&code).copied() }
+        if self.mode_code == Some(code) {
+            return Some(self.mode);
+        }
+        self.held(code).or_else(|| self.levels.get(&self.mode)?.get(&code).copied())
     }
 
     fn answer(&mut self, code: u8) -> Option<u16> {
@@ -92,11 +111,9 @@ impl FakeMonitor {
     fn obey(&mut self, code: u8, level: u16) {
         if self.loses > 0 {
             self.loses -= 1;
-        } else if self.answers != Some(0) && !self.refuses.contains(&code) {
+        } else if self.answers != Some(0) && !self.refuses.contains(&code) && self.held(code).is_none() {
             self.set(code, level);
-            if self.mode_code == Some(code) {
-                self.busy = self.busy_after_mode;
-            }
+            self.busy = self.busy_after_write;
         }
     }
 }
@@ -277,7 +294,10 @@ mod for_unit_tests {
     impl Fake {
         /// The desk that the design shows: an ASUS in sRGB Cal and a Lenovo without a description.
         pub fn two_monitors() -> Fake {
-            let description = asus();
+            Fake::desk(&asus())
+        }
+
+        pub fn desk(description: &Description) -> Fake {
             let picture = description.picture_mode.as_ref().unwrap();
             let by_code = |levels: &Levels| {
                 let one = |(id, level): (&SettingId, &Level)| (description.setting(id).unwrap().code.get(), level.0);
@@ -294,9 +314,11 @@ mod for_unit_tests {
                 mode: 10,
                 levels: picture.modes.iter().map(|mode| (mode.level.0, by_code(&mode.levels))).collect(),
                 refuses: Vec::new(),
+                disturbs: vec![(0xE6, 0x14, 11)],
+                holds: vec![((0xE6, 4), (0x10, 20))],
                 answers: None,
                 busy: 0,
-                busy_after_mode: 0,
+                busy_after_write: 0,
                 loses: 0,
                 vibrance: Some(Vibrance::default()),
                 hue: Some(Hue::default()),
@@ -309,6 +331,8 @@ mod for_unit_tests {
                 mode_code: None,
                 mode: 0,
                 levels: [(0, [(0x14, 5), (0x16, 100), (0x18, 100), (0x1A, 100), (0x10, 75), (0x12, 75)].into())].into(),
+                disturbs: Vec::new(),
+                holds: Vec::new(),
                 ..first.clone()
             };
             Fake::new(World { monitors: vec![first, second], ..World::default() })

@@ -1,0 +1,19 @@
+.remove {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 0 32px 24px;
+
+  /* As long as nothing is asked. */
+  > :only-child {
+    color: var(--low);
+    font-size: 14px;
+  }
+
+  > span {
+    margin-right: 6px;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+}

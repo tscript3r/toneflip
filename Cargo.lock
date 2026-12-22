@@ -3053,9 +3053,11 @@ checksum = "009dbb7700f11c55ef83aebbe4c0e9cf1f1ac0844bd8d6f00dc38f302026e13a"
 name = "toneflip"
 version = "1.0.0"
 dependencies = [
+ "serde_json",
  "tauri-winres",
  "toneflip-core",
  "toneflip-hardware",
+ "windows-sys 0.101.0",
 ]
 
 [[package]]
@@ -3072,15 +3074,19 @@ name = "toneflip-hardware"
 version = "1.0.0"
 dependencies = [
  "toneflip-core",
+ "windows-sys 0.101.0",
 ]
 
 [[package]]
 name = "toneflip-window"
 version = "1.0.0"
 dependencies = [
+ "serde",
  "serde_json",
  "tauri",
  "tauri-build",
+ "toneflip-core",
+ "windows-sys 0.101.0",
 ]
 
 [[package]]

@@ -64,7 +64,8 @@ needs = { setting = "temperature", level = 11 }
 id = "blue-light-filter"
 name = "Blue light filter"
 code = 0xE6
-choices = [{ level = 0, name = "Off" }, { level = 4, name = "4" }]
+disturbs = ["temperature"]
+choices = [{ level = 0, name = "Off" }, { level = 4, name = "4", holds = { brightness = 20 } }]
 
 [[settings]]
 id = "brightness"

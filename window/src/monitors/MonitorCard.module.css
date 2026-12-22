@@ -1,0 +1,70 @@
+.card {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px 32px;
+  padding: 26px 26px 10px;
+
+  &:not(:has(.abilities)) {
+    padding-bottom: 26px;
+  }
+}
+
+.drawing {
+  display: flex;
+  flex: 0 0 150px;
+  justify-content: center;
+}
+
+.words {
+  flex: 1 1 420px;
+  min-width: 0;
+}
+
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+
+  h2 {
+    font-size: 22px;
+  }
+}
+
+.badge {
+  padding: 2px 9px;
+  border: 1px solid var(--low);
+  border-radius: 7px;
+  font-size: 14px;
+  font-weight: 600;
+
+  &[data-full="true"] {
+    border-color: var(--lit);
+    background: var(--lit);
+    color: var(--onlit);
+  }
+}
+
+.note {
+  max-width: 62ch;
+  margin-top: 2px;
+  color: var(--low);
+  font-size: 14px;
+  text-wrap: pretty;
+}
+
+.abilities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 16px 0 18px;
+  padding: 0;
+  font-size: 14px;
+  list-style: none;
+
+  li {
+    padding: 5px 11px;
+    border-radius: 8px;
+    background: var(--ctl);
+  }
+}

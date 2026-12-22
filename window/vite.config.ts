@@ -6,10 +6,11 @@ export default defineConfig({
   build: { target: 'esnext', assetsInlineLimit: 0 },
   test: {
     environment: 'jsdom',
+    setupFiles: 'src/test/setup.ts',
     coverage: {
       provider: 'v8',
       include: ['src/**/*.{ts,tsx}'],
-      exclude: ['src/**/*.test.{ts,tsx}'],
+      exclude: ['src/**/*.test.{ts,tsx}', 'src/test/**'],
       thresholds: { lines: 100 },
       reporter: ['text-summary', 'html'],
     },

@@ -1,0 +1,38 @@
+.problems {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.page {
+  padding: 24px 32px 0;
+}
+
+.column {
+  padding-bottom: 24px;
+}
+
+.problem {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  padding: 14px 16px 14px 20px;
+  border-radius: 14px;
+}
+
+.words {
+  flex: 1 1 320px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+
+  h2 {
+    font-size: 16px;
+  }
+
+  p {
+    margin-top: 1px;
+    color: var(--mid);
+    text-wrap: pretty;
+  }
+}

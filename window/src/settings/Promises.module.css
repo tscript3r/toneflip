@@ -1,0 +1,29 @@
+.card {
+  flex: 1 1 364px;
+  min-width: 0;
+  padding: 20px 22px;
+
+  > h3 {
+    margin: 18px 0 6px;
+  }
+
+  ul {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-left: 18px;
+    color: var(--mid);
+  }
+}
+
+.games {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+
+  p {
+    margin-top: 6px;
+    color: var(--mid);
+    text-wrap: pretty;
+  }
+}

@@ -1,0 +1,8 @@
+.card {
+  padding: 20px 22px 10px;
+
+  p {
+    margin-top: 8px;
+    color: var(--mid);
+  }
+}

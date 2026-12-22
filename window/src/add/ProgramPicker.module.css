@@ -1,0 +1,56 @@
+.card {
+  flex: 1 1 444px;
+  min-width: 0;
+  padding: 20px 22px;
+}
+
+.hint {
+  margin-top: 2px;
+  color: var(--low);
+  font-size: 14px;
+}
+
+.programs {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 14px -10px 0;
+}
+
+.words {
+  min-width: 0;
+}
+
+.title,
+.file {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.title {
+  font-weight: 600;
+}
+
+.file {
+  color: var(--low);
+  font-family: var(--narrow);
+}
+
+.other {
+  margin-top: 14px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  font-weight: 500;
+}
+
+.fields {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.narrow {
+  font-family: var(--narrow);
+}

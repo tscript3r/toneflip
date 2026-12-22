@@ -5,7 +5,9 @@
   "license": "MIT",
   "scripts": {
     "check": "node scripts/check.mjs",
-    "build": "node scripts/build-interface.mjs"
+    "check:hardware": "cargo llvm-cov -p toneflip-hardware --ignore-filename-regex crates.core --show-missing-lines -- --include-ignored --nocapture --test-threads=1 && cargo test --release -p toneflip --test real -- --ignored --nocapture",
+    "build": "node scripts/build-interface.mjs",
+    "installer": "node installer/build.mjs"
   },
   "dependencies": {
     "@fontsource-variable/sofia-sans": "^5.3.1",

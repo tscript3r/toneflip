@@ -1,6 +1,12 @@
+//! Toneflip's window program. It shows the pages and passes messages between them and the tray program.
 #![windows_subsystem = "windows"]
 
+mod open;
+mod orders;
+mod windows;
+
 use std::io::Write;
+use toneflip_core::protocol::Command;
 
 /// Passes a page's message on to the tray program.
 #[tauri::command]
@@ -8,24 +14,21 @@ fn send(message: String) {
     let _ = writeln!(std::io::stdout(), "{message}");
 }
 
+/// Tells the tray program something that no page knows.
+fn tell(command: &Command) {
+    send(serde_json::to_string(command).expect("a command has nothing that JSON can't hold"));
+}
+
 fn main() {
     let app = tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![send])
+        .manage(windows::Panel::default())
+        .invoke_handler(tauri::generate_handler![send, open::open, windows::appear])
+        .on_window_event(windows::event)
         .setup(|app| {
-            tauri::WebviewWindowBuilder::new(app, "main", tauri::WebviewUrl::default())
-                .title("Toneflip")
-                .inner_size(1280.0, 880.0)
-                .decorations(false)
-                .build()?;
-            let handle = app.handle().clone();
-            std::thread::spawn(move || {
-                // The input ends when the tray program does, and the window ends with it.
-                for _ in std::io::stdin().lines() {}
-                handle.exit(0);
-            });
+            orders::follow(app.handle().clone());
             Ok(())
         })
         .build(tauri::generate_context!())
         .expect("the window could not start");
-    app.run_return(|_, _| {});
+    app.run_return(windows::after_the_last);
 }

@@ -9,9 +9,11 @@
     "includes": [
       "*.json",
       "e2e/**",
+      "installer/**",
       "scripts/**",
       "window/**",
       "!package-lock.json",
+      "!e2e/desk.json",
       "!window/src/test/state.json",
       "!window/src-tauri"
     ]

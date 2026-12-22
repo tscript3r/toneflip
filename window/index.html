@@ -3,6 +3,9 @@
   <head>
     <meta charset="utf-8" />
     <title>Toneflip</title>
+    <!-- Otherwise the fonts are only asked for once there is text, and the window appears without them. -->
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="../node_modules/@fontsource-variable/sofia-sans/files/sofia-sans-latin-wght-normal.woff2" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="../node_modules/@fontsource-variable/sofia-sans-semi-condensed/files/sofia-sans-semi-condensed-latin-wght-normal.woff2" />
   </head>
   <body>
     <div id="root"></div>

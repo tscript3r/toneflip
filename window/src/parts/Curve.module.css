@@ -1,0 +1,22 @@
+.curve {
+  flex: none;
+  background: #050505;
+}
+
+.small {
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
+}
+
+.medium {
+  width: 48px;
+  height: 48px;
+  border-radius: 11px;
+}
+
+.large {
+  width: 72px;
+  height: 72px;
+  border-radius: 16px;
+}
