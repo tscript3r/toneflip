@@ -143,7 +143,7 @@ HDR profiles, AMD and Intel colours, hotkeys, an overlay, schedules, resolution 
 3. **Vibrance and hue** use NVIDIA functions without official documentation. If a driver update breaks them, those two settings switch off and the rest keeps working.
 4. **Without a signature, Windows warns people who download the app.** SignPath signs open-source projects for free, but it must accept the project first, and it needs an approved open-source licence. Whether its signature removes the warning at once is not confirmed.
 5. **The tray panel may open slowly**, because the window program starts first. Step 2 measured 0.28 s, under the limit of half a second, so that program does not stay loaded. The final build needs 0.27 s for the panel (0.31 s the first time) and 0.29 s for the window.
-6. **A monitor's memory for its settings may wear out.** [A f.lux forum post](https://forum.justgetflux.com/post/22143) says that some monitors fail after more than 100,000 changes. No measurement and no figure for the ASUS was found. At 50 switches a day, that number would take more than five years. All tests before version 1.0 made about 1,000 changes at most (an estimate).
+6. **A monitor's memory for its settings may wear out.** [A f.lux forum post](https://forum.justgetflux.com/post/22143) says that some monitors fail after more than 100,000 changes. No measurement and no figure for the ASUS was found. At 50 switches a day, that number would take more than five years. All tests before version 1.0 made about 1,300 changes at most (an estimate).
 
 ## Tested facts
 
