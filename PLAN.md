@@ -123,8 +123,8 @@ Config: `%APPDATA%\Toneflip\profiles.toml`, written to a second file first and t
 | 1 | Try every setting in all 10 modes of the ASUS. Save each mode's values first and restore them all. The screen changes looks for about a minute, and the user checks the monitor's menu once | `monitors/asus-xg27acmg.toml` lists what each mode locks, and the time of a switch is known | open |
 | 2 | Project base: both programs empty, licence, README, the one check command, workflow files | An empty build passes every check. Window start time and memory are measured | done (aeda55d) |
 | 3 | `core` | Tests pass for every rule in this plan | done (8acc31d) |
-| 4 | `hardware` and `window` side by side, without shared files | The hardware test passes on the ASUS. All designed screens work with fake hardware | open |
-| 5 | `tray`: connect everything | Switching works with a small test program of our own standing in for the game: shown, hidden, minimised, moved to the other monitor and closed | open |
+| 4 | `hardware` and `window` side by side, without shared files | The hardware test passes on the ASUS. All designed screens work with fake hardware | done (620d0a1) |
+| 5 | `tray`: connect everything | Switching works with a small test program of our own standing in for the game: shown, hidden, minimised, moved to the other monitor and closed | done (620d0a1) |
 | 6 | Installer without admin rights, new-version notice | Install, update and remove work on this PC. Removing leaves no files and no autostart entry, and asks before it deletes profiles | open |
 | 7 | All checks once on the final build. Install it, with a Tarkov profile that uses monitor settings only | Every promise in the table holds, with its measured result | open |
 | 8 | Public, only after the user's yes for each part: repository, signing, first release. CONTRIBUTING with "add your monitor", SECURITY and CHANGELOG are ready before that | The first release is online | open |
