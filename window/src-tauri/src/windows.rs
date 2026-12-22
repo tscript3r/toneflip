@@ -39,6 +39,10 @@ impl Panel {
 }
 
 pub fn open_main(app: &AppHandle) {
+    // Usually it closes because it loses the front, but Windows may not have let it come there.
+    if let Some(panel) = app.get_webview_window(PANEL) {
+        let _ = panel.close();
+    }
     if let Some(window) = app.get_webview_window(MAIN) {
         let _ = window.unminimize();
         come_to_front(&window);

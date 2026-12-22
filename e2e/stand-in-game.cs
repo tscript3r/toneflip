@@ -11,6 +11,7 @@
 //   post <window class> <message> <wParam> <lParam>    <message> is a number or the name of a registered message
 //   send <window class> <message> <wParam> <lParam>    waits for the answer, and says it
 using System;
+using System.Diagnostics;
 using System.Drawing;
 using System.Linq;
 using System.Runtime.InteropServices;
@@ -27,7 +28,7 @@ static class StandInGame
     [DllImport(User)] static extern IntPtr GetForegroundWindow();
     [DllImport(User)] static extern bool SetForegroundWindow(IntPtr window);
     [DllImport(User)] static extern bool LockSetForegroundWindow(uint what);
-    [DllImport(User)] static extern uint GetWindowThreadProcessId(IntPtr window, IntPtr process);
+    [DllImport(User)] static extern uint GetWindowThreadProcessId(IntPtr window, out int process);
     [DllImport(User)] static extern bool AttachThreadInput(uint thread, uint other, bool attach);
     [DllImport("kernel32.dll")] static extern uint GetCurrentThreadId();
 
@@ -86,6 +87,7 @@ static class StandInGame
         else if (command == "restore") game.WindowState = FormWindowState.Normal;
         else if (command == "front") return ComeToFront(game.Handle);
         else if (command == "keep") return LockSetForegroundWindow(1) ? "ok" : "Windows refused it";
+        else if (command == "who") return ProgramInFront();
         else if (command == "close") { game.Close(); game = null; }
         else if (command == "cover") Cover(game.Bounds);
         else if (command == "uncover") DestroyWindow(cover);
@@ -96,11 +98,19 @@ static class StandInGame
     // Windows gives the front only to a program that the user is using. The program in front shares that for a moment.
     static string ComeToFront(IntPtr window)
     {
-        uint own = GetCurrentThreadId(), front = GetWindowThreadProcessId(GetForegroundWindow(), IntPtr.Zero);
+        int process;
+        uint own = GetCurrentThreadId(), front = GetWindowThreadProcessId(GetForegroundWindow(), out process);
         AttachThreadInput(own, front, true);
         bool done = SetForegroundWindow(window);
         AttachThreadInput(own, front, false);
         return done ? "ok" : "Windows refused it";
+    }
+
+    static string ProgramInFront()
+    {
+        int process;
+        GetWindowThreadProcessId(GetForegroundWindow(), out process);
+        return Process.GetProcessById(process).ProcessName;
     }
 
     static void Cover(Rectangle place)

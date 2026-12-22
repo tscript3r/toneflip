@@ -22,6 +22,16 @@ monitors.AUS1B5E = { mode = 7, settings = { gamma = 80 } }
 
 /** A click on the tray icon, in the upper left corner of the screen. */
 const clickOnIcon = (pc) => pc.post(MESSAGE.icon, (5 << 16) | 5, (1 << 16) | 0x400);
+// Clicks count only until the panel is there, and again when the time for a double click is over.
+const panelAfterClick = (pc, window, isThere) =>
+  until(isThere ? 'the panel' : 'a click that closes the panel', async () => {
+    const panel = window
+      .context()
+      .pages()
+      .find((page) => page !== window);
+    if (Boolean(panel) === isThere) return panel ?? true;
+    await clickOnIcon(pc);
+  });
 const ended = (page) => until('the end of the window program', () => !page.context().browser().isConnected());
 
 test('a game gets its own picture, from the first start on', async (t) => {
@@ -74,25 +84,36 @@ test('the panel picks a profile, opens the window and quits', async (t) => {
   await pc.launch().ended;
   await until('the window again', async () => !(await isMinimised()));
 
-  // Clicks count only until the panel is there, and again when the time for a double click is over.
-  const panelAfterClick = (what, isThere) =>
-    until(what, async () => {
-      const panel = pages().find((page) => page !== window);
-      if (Boolean(panel) === isThere) return panel ?? true;
-      await clickOnIcon(pc);
-    });
-  await panelAfterClick('the panel', true);
-  await panelAfterClick('a click that closes the panel', false);
-  await (await panelAfterClick('the panel again', true)).getByRole('button', { name: 'Quit' }).click();
+  await panelAfterClick(pc, window, true);
+  await panelAfterClick(pc, window, false);
+  await (await panelAfterClick(pc, window, true)).getByRole('button', { name: 'Quit' }).click();
   assert.equal(await pc.ended(), 0);
   assert.deepEqual(pc.log(), ['1 DC=7', '1 72=80', '1 DC=10']);
   await ended(panel);
 });
 
-test('the panel stays open when Windows does not let it come to the front', async (t) => {
+test('the panel closes when another window comes to the front', async (t) => {
   const pc = new FakePc(t, { realWindow: true, profiles: HUNT });
   await pc.start('--background');
-  for (const command of ['show', 'front', 'keep']) assert.equal(await tellGame(command), 'ok');
+  await tellGame('show');
+  t.after(() => tellGame('close'));
+  await clickOnIcon(pc);
+  const panel = await pc.page();
+  const isInFront = async () => (await tellGame('who')) === 'toneflip-window';
+  await until('the panel in front (leave the terminal in front while the tests run)', isInFront);
+  // In its first moment, a new window can still take the front back.
+  await pc.looks(10);
+  const closed = panel.waitForEvent('close');
+  await tellGame('front');
+  await closed;
+  await ended(panel);
+});
+
+test('a panel that Windows does not let come to the front stays open until it opens the window', async (t) => {
+  const pc = new FakePc(t, { realWindow: true, profiles: HUNT });
+  await pc.start('--background');
+  // If somebody is using this PC, Windows refuses the front to the stand-in game too. The panel can't come there either way.
+  for (const command of ['show', 'front', 'keep']) await tellGame(command);
   t.after(() => tellGame('close'));
   await clickOnIcon(pc);
   const panel = await pc.page();
@@ -100,7 +121,17 @@ test('the panel stays open when Windows does not let it come to the front', asyn
   // The panel gets the height of its page when it is shown.
   await until('the panel', () => panel.evaluate(() => innerHeight === document.body.offsetHeight));
   await pc.looks(25);
+  assert.notEqual(await tellGame('who'), 'toneflip-window');
   assert.ok(panel.context().browser().isConnected());
+  const closed = panel.waitForEvent('close');
+  await panel.getByRole('button', { name: 'Open Toneflip' }).click();
+  await closed;
+  // A click on the icon closes it as well.
+  const window = await until('the window', () => panel.context().pages()[0]);
+  await panelAfterClick(pc, window, true);
+  await panelAfterClick(pc, window, false);
+  await window.getByRole('button', { name: 'Close to tray' }).click();
+  await ended(window);
 });
 
 test('a window that is wanted while the last one closes opens and stays', async (t) => {
