@@ -1,0 +1,203 @@
+//! Everything that Toneflip remembers: the profiles, the known monitors and the user's choices.
+
+use crate::before::Before;
+use crate::look::Look;
+use crate::names::{ModelId, ProfileId, ProfileName, ProgramName};
+use crate::ramp::Ramp;
+use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
+
+#[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
+#[serde(default, rename_all = "kebab-case")]
+pub struct Config {
+    /// The first-start screen has been seen.
+    pub welcomed: bool,
+    pub automatic: bool,
+    /// Ask GitHub for new versions when the window opens.
+    pub news: bool,
+    pub theme: Theme,
+    pub desktop: BTreeMap<ModelId, Look>,
+    pub monitors: BTreeMap<ModelId, Known>,
+    pub games: Vec<Game>,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Theme {
+    #[default]
+    System,
+    Dark,
+    Light,
+}
+
+/// A game's profile.
+#[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
+pub struct Game {
+    pub name: ProfileName,
+    pub programs: Vec<ProgramName>,
+    #[serde(default)]
+    pub monitors: BTreeMap<ModelId, Look>,
+}
+
+/// What Toneflip knows about a monitor model.
+#[derive(Clone, Debug, Default, PartialEq, Deserialize, Serialize)]
+#[serde(default, rename_all = "kebab-case")]
+pub struct Known {
+    /// Profiles may change this monitor.
+    pub allowed: bool,
+    /// Toneflip has been allowed to change it at least once. Until then, its Desktop look is only a first guess,
+    /// because the user may have turned the monitor's knobs since.
+    pub used: bool,
+    /// The graphics card's ramp from before Toneflip, if a calibration had bent it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub calibration: Option<Ramp>,
+    #[serde(skip_serializing_if = "Before::is_empty")]
+    pub before: Before,
+}
+
+impl Default for Config {
+    fn default() -> Config {
+        Config {
+            welcomed: false,
+            automatic: true,
+            news: true,
+            theme: Theme::System,
+            desktop: BTreeMap::new(),
+            monitors: BTreeMap::new(),
+            games: Vec::new(),
+        }
+    }
+}
+
+impl Config {
+    pub fn game(&self, name: &ProfileName) -> Option<&Game> {
+        self.games.iter().find(|game| game.name == *name)
+    }
+
+    /// The game that a program belongs to.
+    pub fn game_of(&self, program: &ProgramName) -> Option<&Game> {
+        self.games.iter().find(|game| game.programs.contains(program))
+    }
+
+    /// What a profile wants on a monitor. A game that says nothing about this monitor leaves the Desktop look on it.
+    pub fn look(&self, profile: &ProfileId, model: &ModelId) -> Option<&Look> {
+        let own = match profile {
+            ProfileId::Desktop => None,
+            ProfileId::Game(name) => self.game(name).and_then(|game| game.monitors.get(model)),
+        };
+        own.or_else(|| self.desktop.get(model))
+    }
+
+    /// The same, for changing it. A game's look on a new monitor starts in the Desktop's picture mode.
+    pub fn look_mut(&mut self, profile: &ProfileId, model: &ModelId) -> Option<&mut Look> {
+        let desktop = self.desktop.get_mut(model)?;
+        match profile {
+            ProfileId::Desktop => Some(desktop),
+            ProfileId::Game(name) => {
+                let start = Look { mode: desktop.mode, ..Look::default() };
+                let game = self.games.iter_mut().find(|game| game.name == *name)?;
+                Some(game.monitors.entry(model.clone()).or_insert(start))
+            }
+        }
+    }
+
+    /// Adds a game. A name that is already there gets the program added, so a game with two programs needs one profile.
+    /// The error is a sentence for the user.
+    pub fn add_game(&mut self, name: &str, program: &str, looks: BTreeMap<ModelId, Look>) -> Result<(), String> {
+        let program = ProgramName::new(program).map_err(|bad| bad.to_string())?;
+        let name = ProfileName::new(name).map_err(|bad| bad.to_string())?;
+        if let Some(game) = self.game_of(&program) {
+            return Err(format!("{} already belongs to {}.", program.as_str(), game.name.as_str()));
+        }
+        match self.games.iter_mut().find(|game| game.name == name) {
+            Some(game) => game.programs.push(program),
+            None => self.games.push(Game { name, programs: vec![program], monitors: looks }),
+        }
+        Ok(())
+    }
+
+    pub fn remove_game(&mut self, name: &ProfileName) {
+        self.games.retain(|game| game.name != *name);
+    }
+}
+
+#[cfg(test)]
+pub mod tests {
+    use super::*;
+    use crate::code::Level;
+    use crate::names::SettingId;
+
+    pub fn game(name: &str) -> ProfileId {
+        ProfileId::Game(ProfileName::new(name).unwrap())
+    }
+
+    fn model(text: &str) -> ModelId {
+        ModelId::new(text).unwrap()
+    }
+
+    fn program(text: &str) -> ProgramName {
+        ProgramName::new(text).unwrap()
+    }
+
+    fn mode(level: u16) -> Look {
+        Look { mode: Some(Level(level)), ..Look::default() }
+    }
+
+    #[test]
+    fn a_program_finds_its_game_in_any_case() {
+        let mut config = Config::default();
+        config.add_game("Tarkov", "EscapeFromTarkov.exe", BTreeMap::new()).unwrap();
+        config.add_game("Tarkov", "EscapeFromTarkovArena.exe", BTreeMap::new()).unwrap();
+        assert_eq!(config.games.len(), 1);
+        assert_eq!(config.game_of(&program("escapefromtarkovarena.EXE")).unwrap().name.as_str(), "Tarkov");
+        assert_eq!(config.game_of(&program("chrome.exe")), None);
+        let taken = config.add_game("Other", "escapefromtarkov", BTreeMap::new());
+        assert_eq!(taken, Err("escapefromtarkov.exe already belongs to Tarkov.".to_owned()));
+        assert_eq!(config.add_game("", "a.exe", BTreeMap::new()), Err("Enter a name.".to_owned()));
+        assert_eq!(config.add_game("A", "", BTreeMap::new()), Err("Enter the program's file name.".to_owned()));
+        config.remove_game(&ProfileName::new("Tarkov").unwrap());
+        assert_eq!(config.games, []);
+    }
+
+    #[test]
+    fn a_game_without_a_look_for_a_monitor_keeps_the_desktop_look() {
+        let (asus, lenovo) = (model("AUS1B5E"), model("LEN61F0"));
+        let mut config =
+            Config { desktop: [(asus.clone(), mode(10)), (lenovo.clone(), mode(1))].into(), ..Config::default() };
+        config.add_game("Hunt", "hunt.exe", [(asus.clone(), mode(6))].into()).unwrap();
+        assert_eq!(config.look(&game("Hunt"), &asus), Some(&mode(6)));
+        assert_eq!(config.look(&game("Hunt"), &lenovo), Some(&mode(1)));
+        assert_eq!(config.look(&game("Gone"), &asus), Some(&mode(10)));
+        assert_eq!(config.look(&ProfileId::Desktop, &model("DEL0001")), None);
+
+        let gamma = (SettingId::new("gamma").unwrap(), Level(80));
+        config.look_mut(&game("Hunt"), &lenovo).unwrap().settings.extend([gamma.clone()]);
+        assert_eq!(config.look(&game("Hunt"), &lenovo), Some(&Look { settings: [gamma].into(), ..mode(1) }));
+        config.look_mut(&ProfileId::Desktop, &asus).unwrap().mode = Some(Level(4));
+        assert_eq!(config.look(&ProfileId::Desktop, &asus), Some(&mode(4)));
+        assert_eq!(config.look_mut(&game("Gone"), &asus), None);
+        assert_eq!(config.look_mut(&game("Hunt"), &model("DEL0001")), None);
+    }
+
+    #[test]
+    fn the_file_can_be_read_by_a_person_and_comes_back_the_same() {
+        let asus = model("AUS1B5E");
+        let mut config = Config { desktop: [(asus.clone(), mode(10))].into(), theme: Theme::Dark, ..Config::default() };
+        let look = Look { settings: [(SettingId::new("shadow-boost").unwrap(), Level(3))].into(), ..mode(7) };
+        config.add_game("Escape from Tarkov", "EscapeFromTarkov.exe", [(asus.clone(), look)].into()).unwrap();
+        let mut known =
+            Known { allowed: true, used: true, calibration: Some(Ramp::linear()), before: Before::default() };
+        known.before.keep(Some(Level(7)), &SettingId::new("gamma").unwrap(), Level(120));
+        config.monitors.insert(asus, known);
+
+        let text = toml::to_string_pretty(&config).unwrap();
+        for line in
+            ["theme = \"dark\"", "[desktop.AUS1B5E]", "name = \"Escape from Tarkov\"", "shadow-boost = 3", "mode = 7"]
+        {
+            assert!(text.contains(line), "{line} is missing in:\n{text}");
+        }
+        assert_eq!(toml::from_str::<Config>(&text).unwrap(), config);
+        assert_eq!(toml::from_str::<Config>("future-setting = 1").unwrap(), Config::default());
+        assert!(toml::from_str::<Config>("[[games]]\nname = \"Desktop\"\nprograms = []").is_err());
+    }
+}

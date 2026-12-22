@@ -5,7 +5,7 @@
   "license": "MIT",
   "scripts": {
     "check": "node scripts/check.mjs",
-    "build": "vite build window"
+    "build": "node scripts/build-interface.mjs"
   },
   "dependencies": {
     "@fontsource-variable/sofia-sans": "^5.3.1",

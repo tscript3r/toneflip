@@ -82,7 +82,7 @@ look('Licences of the interface libraries', () =>
   unknownLicences(JSON.parse(readFileSync(join(ROOT, 'package-lock.json')))),
 );
 const [built] = await Promise.all([
-  run('Interface build', 'vite build window'),
+  run('Interface build', 'node scripts/build-interface.mjs'),
   run('Interface format and lints', 'biome ci .'),
   run('Interface types', 'tsc -p window'),
   run('Interface tests', 'vitest run --coverage', { cwd: join(ROOT, 'window'), show: /Tests |Lines / }),

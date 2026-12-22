@@ -6,7 +6,15 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["*.json", "e2e/**", "scripts/**", "window/**", "!package-lock.json", "!window/src-tauri"]
+    "includes": [
+      "*.json",
+      "e2e/**",
+      "scripts/**",
+      "window/**",
+      "!package-lock.json",
+      "!window/src/test/state.json",
+      "!window/src-tauri"
+    ]
   },
   "formatter": {
     "indentStyle": "space",

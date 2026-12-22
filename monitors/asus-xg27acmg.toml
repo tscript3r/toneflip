@@ -1,0 +1,135 @@
+# Which settings each mode locks, and each mode's own levels, are not tested yet (step 1 of the plan).
+model = "AUS1B5E"
+name = "ASUS ROG Strix XG27ACMG"
+short-name = "XG27ACMG"
+note = "Ten picture modes. Each one remembers its own settings."
+
+[picture-mode]
+code = 0xDC
+modes = [
+    { level = 1, name = "Cinema", locks = [], levels = { gamma = 120, shadow-boost = 0, temperature = 5, red = 100, green = 100, blue = 100, blue-light-filter = 0, brightness = 80, contrast = 80, saturation = 50, overdrive = 10 } },
+    { level = 2, name = "Scenery", locks = [], levels = { gamma = 120, shadow-boost = 0, temperature = 5, red = 100, green = 100, blue = 100, blue-light-filter = 0, brightness = 80, contrast = 80, saturation = 50, overdrive = 10 } },
+    { level = 3, name = "sRGB", locks = ["gamma", "shadow-boost", "temperature", "blue-light-filter", "contrast", "saturation"], levels = { gamma = 120, shadow-boost = 0, temperature = 5, blue-light-filter = 0, brightness = 80, contrast = 80, saturation = 50, overdrive = 10 } },
+    { level = 4, name = "User", locks = [], levels = { gamma = 120, shadow-boost = 0, temperature = 5, red = 100, green = 100, blue = 100, blue-light-filter = 0, brightness = 80, contrast = 80, saturation = 50, overdrive = 10 } },
+    { level = 5, name = "Racing", locks = [], levels = { gamma = 120, shadow-boost = 0, temperature = 5, red = 100, green = 100, blue = 100, blue-light-filter = 0, brightness = 80, contrast = 80, saturation = 50, overdrive = 10 } },
+    { level = 6, name = "RTS/RPG", locks = [], levels = { gamma = 120, shadow-boost = 0, temperature = 5, red = 100, green = 100, blue = 100, blue-light-filter = 0, brightness = 80, contrast = 80, saturation = 50, overdrive = 10 } },
+    { level = 7, name = "FPS", locks = [], levels = { gamma = 120, shadow-boost = 0, temperature = 5, red = 100, green = 100, blue = 100, blue-light-filter = 0, brightness = 80, contrast = 80, saturation = 50, overdrive = 10 } },
+    { level = 8, name = "MOBA", locks = [], levels = { gamma = 120, shadow-boost = 0, temperature = 5, red = 100, green = 100, blue = 100, blue-light-filter = 0, brightness = 80, contrast = 80, saturation = 50, overdrive = 10 } },
+    { level = 9, name = "Night Vision", locks = [], levels = { gamma = 120, shadow-boost = 0, temperature = 5, red = 100, green = 100, blue = 100, blue-light-filter = 0, brightness = 80, contrast = 80, saturation = 50, overdrive = 10 } },
+    { level = 10, name = "sRGB Cal", locks = ["gamma", "shadow-boost", "temperature", "blue-light-filter", "contrast", "saturation"], levels = { gamma = 120, shadow-boost = 0, temperature = 5, blue-light-filter = 0, brightness = 80, contrast = 80, saturation = 50, overdrive = 10 } },
+]
+
+[[settings]]
+id = "gamma"
+name = "Gamma"
+code = 0x72
+choices = [
+    { level = 80, name = "1.8", gamma = 1.8 },
+    { level = 100, name = "2.0", gamma = 2.0 },
+    { level = 120, name = "2.2", gamma = 2.2 },
+    { level = 140, name = "2.4", gamma = 2.4 },
+    { level = 160, name = "2.6", gamma = 2.6 },
+]
+
+[[settings]]
+id = "shadow-boost"
+name = "Shadow Boost"
+code = 0xE5
+choices = [
+    { level = 0, name = "Off", lift = 0 },
+    { level = 1, name = "1", lift = 1 },
+    { level = 2, name = "2", lift = 2 },
+    { level = 3, name = "3", lift = 3 },
+    { level = 4, name = "Dynamic", lift = 2 },
+]
+
+[[settings]]
+id = "temperature"
+name = "Temperature"
+code = 0x14
+choices = [
+    { level = 5, name = "6500K" },
+    { level = 6, name = "7500K" },
+    { level = 8, name = "9300K" },
+    { level = 11, name = "Custom" },
+]
+
+[[settings]]
+id = "red"
+name = "Red"
+code = 0x16
+slider = { highest = 100 }
+needs = { setting = "temperature", level = 11 }
+
+[[settings]]
+id = "green"
+name = "Green"
+code = 0x18
+slider = { highest = 100 }
+needs = { setting = "temperature", level = 11 }
+
+[[settings]]
+id = "blue"
+name = "Blue"
+code = 0x1A
+slider = { highest = 100 }
+needs = { setting = "temperature", level = 11 }
+
+[[settings]]
+id = "blue-light-filter"
+name = "Blue light filter"
+code = 0xE6
+choices = [
+    { level = 0, name = "Off" },
+    { level = 1, name = "1" },
+    { level = 2, name = "2" },
+    { level = 3, name = "3" },
+    { level = 4, name = "4" },
+]
+
+[[settings]]
+id = "brightness"
+name = "Brightness"
+code = 0x10
+slider = { highest = 100 }
+
+[[settings]]
+id = "contrast"
+name = "Contrast"
+code = 0x12
+slider = { highest = 100, neutral = 80 }
+
+[[settings]]
+id = "saturation"
+name = "Saturation"
+code = 0x8A
+slider = { highest = 100 }
+
+[[settings]]
+id = "overdrive"
+name = "Overdrive"
+code = 0xE0
+slider = { highest = 20 }
+
+[[looks]]
+name = "Neutral"
+note = "sRGB Cal mode"
+mode = 10
+
+[[looks]]
+name = "Brighter shadows"
+note = "Gamma 1.8, Shadow Boost 2"
+mode = 5
+settings = { gamma = 80, shadow-boost = 2 }
+
+[[looks]]
+name = "Deeper blacks"
+note = "Gamma 2.6"
+mode = 5
+settings = { gamma = 160 }
+
+[[looks]]
+name = "More contrast"
+note = "Contrast 90"
+mode = 5
+settings = { contrast = 90 }

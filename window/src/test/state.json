@@ -1,0 +1,804 @@
+{
+  "version": "1.0.0",
+  "welcomed": true,
+  "automatic": true,
+  "autostart": true,
+  "news": true,
+  "theme": "system",
+  "active": "Desktop",
+  "reason": "no-game",
+  "profiles": [
+    {
+      "name": "Desktop",
+      "programs": [],
+      "looks": {
+        "AUS1B5E": {
+          "mode": 10,
+          "settings": {
+            "brightness": 65,
+            "overdrive": 10
+          },
+          "graphics": {
+            "on": false,
+            "vibrance": 50,
+            "hue": 0,
+            "brightness": 50,
+            "contrast": 50,
+            "gamma": 1.0
+          }
+        },
+        "LEN61F0": {
+          "settings": {
+            "brightness": 75,
+            "contrast": 75,
+            "temperature": 5
+          },
+          "graphics": {
+            "on": false,
+            "vibrance": 50,
+            "hue": 0,
+            "brightness": 50,
+            "contrast": 50,
+            "gamma": 1.0
+          }
+        }
+      }
+    },
+    {
+      "name": "Escape from Tarkov",
+      "programs": [
+        "EscapeFromTarkov.exe",
+        "EscapeFromTarkovArena.exe"
+      ],
+      "looks": {
+        "AUS1B5E": {
+          "mode": 7,
+          "settings": {
+            "brightness": 90,
+            "gamma": 80,
+            "shadow-boost": 3
+          },
+          "graphics": {
+            "on": false,
+            "vibrance": 50,
+            "hue": 0,
+            "brightness": 50,
+            "contrast": 50,
+            "gamma": 1.0
+          }
+        },
+        "LEN61F0": {
+          "settings": {},
+          "graphics": {
+            "on": false,
+            "vibrance": 50,
+            "hue": 0,
+            "brightness": 50,
+            "contrast": 50,
+            "gamma": 1.0
+          }
+        }
+      }
+    },
+    {
+      "name": "Hunt: Showdown",
+      "programs": [
+        "HuntGame.exe"
+      ],
+      "looks": {
+        "AUS1B5E": {
+          "mode": 6,
+          "settings": {
+            "gamma": 100,
+            "shadow-boost": 2
+          },
+          "graphics": {
+            "on": false,
+            "vibrance": 50,
+            "hue": 0,
+            "brightness": 50,
+            "contrast": 50,
+            "gamma": 1.0
+          }
+        },
+        "LEN61F0": {
+          "settings": {},
+          "graphics": {
+            "on": false,
+            "vibrance": 50,
+            "hue": 0,
+            "brightness": 50,
+            "contrast": 50,
+            "gamma": 1.0
+          }
+        }
+      }
+    },
+    {
+      "name": "Counter-Strike 2",
+      "programs": [
+        "cs2.exe"
+      ],
+      "looks": {
+        "AUS1B5E": {
+          "mode": 5,
+          "settings": {
+            "saturation": 65,
+            "shadow-boost": 1
+          },
+          "graphics": {
+            "on": true,
+            "vibrance": 75,
+            "hue": 0,
+            "brightness": 50,
+            "contrast": 50,
+            "gamma": 1.0
+          }
+        },
+        "LEN61F0": {
+          "settings": {},
+          "graphics": {
+            "on": false,
+            "vibrance": 50,
+            "hue": 0,
+            "brightness": 50,
+            "contrast": 50,
+            "gamma": 1.0
+          }
+        }
+      }
+    },
+    {
+      "name": "Cyberpunk 2077",
+      "programs": [
+        "Cyberpunk2077.exe"
+      ],
+      "looks": {
+        "AUS1B5E": {
+          "mode": 1,
+          "settings": {
+            "gamma": 160
+          },
+          "graphics": {
+            "on": false,
+            "vibrance": 50,
+            "hue": 0,
+            "brightness": 50,
+            "contrast": 50,
+            "gamma": 1.0
+          }
+        },
+        "LEN61F0": {
+          "settings": {},
+          "graphics": {
+            "on": false,
+            "vibrance": 50,
+            "hue": 0,
+            "brightness": 50,
+            "contrast": 50,
+            "gamma": 1.0
+          }
+        }
+      }
+    }
+  ],
+  "monitors": [
+    {
+      "screen": "\\\\?\\DISPLAY#AUS1B5E#5&1a2b&0&UID1#{e6f0}",
+      "model": "AUS1B5E",
+      "number": 1,
+      "name": "ASUS ROG Strix XG27ACMG",
+      "shortName": "XG27ACMG",
+      "note": "Ten picture modes. Each one remembers its own settings.",
+      "full": true,
+      "answers": true,
+      "time": 60,
+      "allowed": true,
+      "profile": "Desktop",
+      "modes": [
+        {
+          "level": 1,
+          "name": "Cinema",
+          "locks": [],
+          "levels": {
+            "blue": 100,
+            "blue-light-filter": 0,
+            "brightness": 80,
+            "contrast": 80,
+            "gamma": 120,
+            "green": 100,
+            "overdrive": 10,
+            "red": 100,
+            "saturation": 50,
+            "shadow-boost": 0,
+            "temperature": 5
+          }
+        },
+        {
+          "level": 2,
+          "name": "Scenery",
+          "locks": [],
+          "levels": {
+            "blue": 100,
+            "blue-light-filter": 0,
+            "brightness": 80,
+            "contrast": 80,
+            "gamma": 120,
+            "green": 100,
+            "overdrive": 10,
+            "red": 100,
+            "saturation": 50,
+            "shadow-boost": 0,
+            "temperature": 5
+          }
+        },
+        {
+          "level": 3,
+          "name": "sRGB",
+          "locks": [
+            "gamma",
+            "shadow-boost",
+            "temperature",
+            "blue-light-filter",
+            "contrast",
+            "saturation"
+          ],
+          "levels": {
+            "blue-light-filter": 0,
+            "brightness": 80,
+            "contrast": 80,
+            "gamma": 120,
+            "overdrive": 10,
+            "saturation": 50,
+            "shadow-boost": 0,
+            "temperature": 5
+          }
+        },
+        {
+          "level": 4,
+          "name": "User",
+          "locks": [],
+          "levels": {
+            "blue": 100,
+            "blue-light-filter": 0,
+            "brightness": 80,
+            "contrast": 80,
+            "gamma": 120,
+            "green": 100,
+            "overdrive": 10,
+            "red": 100,
+            "saturation": 50,
+            "shadow-boost": 0,
+            "temperature": 5
+          }
+        },
+        {
+          "level": 5,
+          "name": "Racing",
+          "locks": [],
+          "levels": {
+            "blue": 100,
+            "blue-light-filter": 0,
+            "brightness": 80,
+            "contrast": 80,
+            "gamma": 120,
+            "green": 100,
+            "overdrive": 10,
+            "red": 100,
+            "saturation": 50,
+            "shadow-boost": 0,
+            "temperature": 5
+          }
+        },
+        {
+          "level": 6,
+          "name": "RTS/RPG",
+          "locks": [],
+          "levels": {
+            "blue": 100,
+            "blue-light-filter": 0,
+            "brightness": 80,
+            "contrast": 80,
+            "gamma": 120,
+            "green": 100,
+            "overdrive": 10,
+            "red": 100,
+            "saturation": 50,
+            "shadow-boost": 0,
+            "temperature": 5
+          }
+        },
+        {
+          "level": 7,
+          "name": "FPS",
+          "locks": [],
+          "levels": {
+            "blue": 100,
+            "blue-light-filter": 0,
+            "brightness": 80,
+            "contrast": 80,
+            "gamma": 120,
+            "green": 100,
+            "overdrive": 10,
+            "red": 100,
+            "saturation": 50,
+            "shadow-boost": 0,
+            "temperature": 5
+          }
+        },
+        {
+          "level": 8,
+          "name": "MOBA",
+          "locks": [],
+          "levels": {
+            "blue": 100,
+            "blue-light-filter": 0,
+            "brightness": 80,
+            "contrast": 80,
+            "gamma": 120,
+            "green": 100,
+            "overdrive": 10,
+            "red": 100,
+            "saturation": 50,
+            "shadow-boost": 0,
+            "temperature": 5
+          }
+        },
+        {
+          "level": 9,
+          "name": "Night Vision",
+          "locks": [],
+          "levels": {
+            "blue": 100,
+            "blue-light-filter": 0,
+            "brightness": 80,
+            "contrast": 80,
+            "gamma": 120,
+            "green": 100,
+            "overdrive": 10,
+            "red": 100,
+            "saturation": 50,
+            "shadow-boost": 0,
+            "temperature": 5
+          }
+        },
+        {
+          "level": 10,
+          "name": "sRGB Cal",
+          "locks": [
+            "gamma",
+            "shadow-boost",
+            "temperature",
+            "blue-light-filter",
+            "contrast",
+            "saturation"
+          ],
+          "levels": {
+            "blue-light-filter": 0,
+            "brightness": 65,
+            "contrast": 80,
+            "gamma": 120,
+            "overdrive": 10,
+            "saturation": 50,
+            "shadow-boost": 0,
+            "temperature": 5
+          }
+        }
+      ],
+      "levels": {},
+      "settings": [
+        {
+          "id": "gamma",
+          "name": "Gamma",
+          "choices": [
+            {
+              "level": 80,
+              "name": "1.8",
+              "gamma": 1.8
+            },
+            {
+              "level": 100,
+              "name": "2.0",
+              "gamma": 2.0
+            },
+            {
+              "level": 120,
+              "name": "2.2",
+              "gamma": 2.2
+            },
+            {
+              "level": 140,
+              "name": "2.4",
+              "gamma": 2.4
+            },
+            {
+              "level": 160,
+              "name": "2.6",
+              "gamma": 2.6
+            }
+          ]
+        },
+        {
+          "id": "shadow-boost",
+          "name": "Shadow Boost",
+          "choices": [
+            {
+              "level": 0,
+              "name": "Off",
+              "lift": 0
+            },
+            {
+              "level": 1,
+              "name": "1",
+              "lift": 1
+            },
+            {
+              "level": 2,
+              "name": "2",
+              "lift": 2
+            },
+            {
+              "level": 3,
+              "name": "3",
+              "lift": 3
+            },
+            {
+              "level": 4,
+              "name": "Dynamic",
+              "lift": 2
+            }
+          ]
+        },
+        {
+          "id": "temperature",
+          "name": "Temperature",
+          "choices": [
+            {
+              "level": 5,
+              "name": "6500K"
+            },
+            {
+              "level": 6,
+              "name": "7500K"
+            },
+            {
+              "level": 8,
+              "name": "9300K"
+            },
+            {
+              "level": 11,
+              "name": "Custom"
+            }
+          ]
+        },
+        {
+          "id": "red",
+          "name": "Red",
+          "slider": {
+            "highest": 100
+          },
+          "needs": {
+            "setting": "temperature",
+            "level": 11
+          }
+        },
+        {
+          "id": "green",
+          "name": "Green",
+          "slider": {
+            "highest": 100
+          },
+          "needs": {
+            "setting": "temperature",
+            "level": 11
+          }
+        },
+        {
+          "id": "blue",
+          "name": "Blue",
+          "slider": {
+            "highest": 100
+          },
+          "needs": {
+            "setting": "temperature",
+            "level": 11
+          }
+        },
+        {
+          "id": "blue-light-filter",
+          "name": "Blue light filter",
+          "choices": [
+            {
+              "level": 0,
+              "name": "Off"
+            },
+            {
+              "level": 1,
+              "name": "1"
+            },
+            {
+              "level": 2,
+              "name": "2"
+            },
+            {
+              "level": 3,
+              "name": "3"
+            },
+            {
+              "level": 4,
+              "name": "4"
+            }
+          ]
+        },
+        {
+          "id": "brightness",
+          "name": "Brightness",
+          "slider": {
+            "highest": 100
+          }
+        },
+        {
+          "id": "contrast",
+          "name": "Contrast",
+          "slider": {
+            "highest": 100,
+            "neutral": 80
+          }
+        },
+        {
+          "id": "saturation",
+          "name": "Saturation",
+          "slider": {
+            "highest": 100
+          }
+        },
+        {
+          "id": "overdrive",
+          "name": "Overdrive",
+          "slider": {
+            "highest": 20
+          }
+        }
+      ],
+      "looks": [
+        {
+          "name": "Neutral",
+          "note": "sRGB Cal mode",
+          "mode": 10,
+          "settings": {},
+          "graphics": {
+            "on": false,
+            "vibrance": 50,
+            "hue": 0,
+            "brightness": 50,
+            "contrast": 50,
+            "gamma": 1.0
+          }
+        },
+        {
+          "name": "Brighter shadows",
+          "note": "Gamma 1.8, Shadow Boost 2",
+          "mode": 5,
+          "settings": {
+            "gamma": 80,
+            "shadow-boost": 2
+          },
+          "graphics": {
+            "on": false,
+            "vibrance": 50,
+            "hue": 0,
+            "brightness": 50,
+            "contrast": 50,
+            "gamma": 1.0
+          }
+        },
+        {
+          "name": "Deeper blacks",
+          "note": "Gamma 2.6",
+          "mode": 5,
+          "settings": {
+            "gamma": 160
+          },
+          "graphics": {
+            "on": false,
+            "vibrance": 50,
+            "hue": 0,
+            "brightness": 50,
+            "contrast": 50,
+            "gamma": 1.0
+          }
+        },
+        {
+          "name": "More contrast",
+          "note": "Contrast 90",
+          "mode": 5,
+          "settings": {
+            "contrast": 90
+          },
+          "graphics": {
+            "on": false,
+            "vibrance": 50,
+            "hue": 0,
+            "brightness": 50,
+            "contrast": 50,
+            "gamma": 1.0
+          }
+        }
+      ],
+      "vibrance": true,
+      "hue": true,
+      "report": null
+    },
+    {
+      "screen": "\\\\?\\DISPLAY#LEN61F0#5&1a2b&0&UID2#{e6f0}",
+      "model": "LEN61F0",
+      "number": 2,
+      "name": "Lenovo ThinkVision T24h-20",
+      "shortName": "T24h-20",
+      "note": "Toneflip has no description of this model yet, so it offers only the settings that most monitors share.",
+      "full": false,
+      "answers": true,
+      "time": 60,
+      "allowed": false,
+      "profile": "Desktop",
+      "modes": [],
+      "levels": {
+        "brightness": 75,
+        "contrast": 75,
+        "temperature": 5
+      },
+      "settings": [
+        {
+          "id": "temperature",
+          "name": "Temperature",
+          "choices": [
+            {
+              "level": 1,
+              "name": "sRGB"
+            },
+            {
+              "level": 5,
+              "name": "6500K"
+            },
+            {
+              "level": 6,
+              "name": "7500K"
+            },
+            {
+              "level": 8,
+              "name": "9300K"
+            },
+            {
+              "level": 11,
+              "name": "Custom"
+            }
+          ]
+        },
+        {
+          "id": "red",
+          "name": "Red",
+          "slider": {
+            "highest": 100
+          },
+          "needs": {
+            "setting": "temperature",
+            "level": 11
+          }
+        },
+        {
+          "id": "green",
+          "name": "Green",
+          "slider": {
+            "highest": 100
+          },
+          "needs": {
+            "setting": "temperature",
+            "level": 11
+          }
+        },
+        {
+          "id": "blue",
+          "name": "Blue",
+          "slider": {
+            "highest": 100
+          },
+          "needs": {
+            "setting": "temperature",
+            "level": 11
+          }
+        },
+        {
+          "id": "brightness",
+          "name": "Brightness",
+          "slider": {
+            "highest": 100
+          }
+        },
+        {
+          "id": "contrast",
+          "name": "Contrast",
+          "slider": {
+            "highest": 100
+          }
+        }
+      ],
+      "looks": [
+        {
+          "name": "Neutral",
+          "note": "Same as Desktop",
+          "settings": {},
+          "graphics": {
+            "on": false,
+            "vibrance": 50,
+            "hue": 0,
+            "brightness": 50,
+            "contrast": 50,
+            "gamma": 1.0
+          }
+        },
+        {
+          "name": "Brighter shadows",
+          "note": "Graphics card gamma 1.20",
+          "settings": {},
+          "graphics": {
+            "on": true,
+            "vibrance": 50,
+            "hue": 0,
+            "brightness": 50,
+            "contrast": 50,
+            "gamma": 1.2
+          }
+        },
+        {
+          "name": "Deeper blacks",
+          "note": "Graphics card gamma 0.85",
+          "settings": {},
+          "graphics": {
+            "on": true,
+            "vibrance": 50,
+            "hue": 0,
+            "brightness": 50,
+            "contrast": 50,
+            "gamma": 0.85
+          }
+        },
+        {
+          "name": "More contrast",
+          "note": "Graphics card contrast 75%",
+          "settings": {},
+          "graphics": {
+            "on": true,
+            "vibrance": 50,
+            "hue": 0,
+            "brightness": 50,
+            "contrast": 75,
+            "gamma": 1.0
+          }
+        }
+      ],
+      "vibrance": true,
+      "hue": true,
+      "report": null
+    }
+  ],
+  "programs": [
+    {
+      "title": "Elden Ring",
+      "program": "eldenring.exe"
+    },
+    {
+      "title": "Deep Rock Galactic",
+      "program": "FSD-Win64-Shipping.exe"
+    },
+    {
+      "title": "Google Chrome",
+      "program": "chrome.exe"
+    },
+    {
+      "title": "Discord",
+      "program": "Discord.exe"
+    }
+  ],
+  "problems": [],
+  "error": null
+}
