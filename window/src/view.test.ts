@@ -20,6 +20,7 @@ test('shows a profile’s own levels, and the mode’s for the rest', () => {
     'brightness 90 own',
     'contrast 80',
     'saturation 50',
+    'vivid-pixel 50',
     'overdrive 10',
   ]);
 });
@@ -46,6 +47,7 @@ test('shows the mode’s level where the mode locks a setting, even if the profi
     'brightness 65 own',
     'contrast 80 fixed',
     'saturation 50 own',
+    'vivid-pixel 50 own',
     'overdrive 10 own',
   ]);
 });

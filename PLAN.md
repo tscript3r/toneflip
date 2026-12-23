@@ -60,6 +60,7 @@ A profile keeps its settings per monitor model. Every setting can be left alone:
 | Monitor | Colour temperature | 6500K, 7500K, 9300K, or custom red, green and blue 0-100. Fixed in sRGB, like the contrast |
 | Monitor | Shadow Boost | off, 1, 2, 3, dynamic. Fixed in MOBA, Night Vision and sRGB |
 | Monitor | Blue light filter | 0-4, only in Racing mode |
+| Monitor | VividPixel, which sharpens outlines | 0-100. Fixed in MOBA |
 | Monitor | Overdrive | 0-20 |
 | Graphics card | Vibrance | 50-100% (50% neutral), NVIDIA only |
 | Graphics card | Hue | 0-359 degrees (0 neutral), NVIDIA only |
@@ -182,6 +183,7 @@ Tested on this PC on 2026-12-22 unless marked otherwise.
 | `0xE5` | Shadow Boost (confirmed in the monitor's menu) | 0 off, 1-3, 4 dynamic |
 | `0xE6` | Blue light filter | 0-4 |
 | `0xE0` | Overdrive | 0-20 |
+| `0x87` | VividPixel. The monitor does not list this code, but answers it. Tried once on 2026-12-23, in sRGB: taken after 0.13 to 0.37 s, nothing else changed, and Cinema kept its own level. The lock in MOBA is from the manual | 0-100, usually 50 |
 | `0xE3`, `0xE4`, `0xEA` | Crosshair, timer, FPS counter | Leave alone |
 
 - Blocked for every model: `0x04`, `0x05`, `0x06`, `0x08`, `0x0A` (factory resets), `0x60` (input), `0xB0` (save), `0xD6` (power), and `0xEF`, `0xF1`, `0xFE`, which write to the memory of the monitor's own program on some models (found in the firmware of the ASUS PG42UQ). Never write an unknown code.

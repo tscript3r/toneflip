@@ -10,6 +10,7 @@ test('names the best-known settings first', () => {
     'Brightness',
     'Contrast',
     'Saturation',
+    'VividPixel',
     'Gamma',
     'Temperature',
     'Red, green, blue',

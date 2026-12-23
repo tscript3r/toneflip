@@ -1,4 +1,5 @@
-# Every setting was tried in every mode. The levels are what one monitor had then, so its owner may have changed some.
+# Every setting but VividPixel was tried in every mode. The levels are what one monitor had then, so its owner may have
+# changed some.
 model = "AUS1B5E"
 name = "ASUS ROG Strix XG27ACMG"
 short-name = "XG27ACMG"
@@ -8,15 +9,15 @@ note = "Nine picture modes. Each one remembers its own settings."
 code = 0xDC
 # The monitor also lists mode 3, but refuses it. Its own menu calls mode 10 sRGB.
 modes = [
-    { level = 1, name = "Cinema", locks = ["blue-light-filter"], levels = { gamma = 120, shadow-boost = 0, temperature = 6, red = 100, green = 100, blue = 100, blue-light-filter = 0, brightness = 90, contrast = 80, saturation = 50, overdrive = 10 } },
-    { level = 2, name = "Scenery", locks = ["blue-light-filter"], levels = { gamma = 120, shadow-boost = 4, temperature = 11, red = 100, green = 100, blue = 100, blue-light-filter = 0, brightness = 100, contrast = 80, saturation = 50, overdrive = 10 } },
-    { level = 4, name = "User", locks = ["blue-light-filter"], levels = { gamma = 120, shadow-boost = 2, temperature = 11, red = 100, green = 100, blue = 100, blue-light-filter = 0, brightness = 80, contrast = 80, saturation = 50, overdrive = 10 } },
-    { level = 5, name = "Racing", locks = [], levels = { gamma = 120, shadow-boost = 0, temperature = 11, red = 100, green = 100, blue = 100, blue-light-filter = 0, brightness = 90, contrast = 80, saturation = 50, overdrive = 10 } },
-    { level = 6, name = "RTS/RPG", locks = ["blue-light-filter"], levels = { gamma = 160, shadow-boost = 0, temperature = 11, red = 100, green = 100, blue = 100, blue-light-filter = 0, brightness = 90, contrast = 80, saturation = 50, overdrive = 10 } },
-    { level = 7, name = "FPS", locks = ["blue-light-filter"], levels = { gamma = 100, shadow-boost = 3, temperature = 5, red = 100, green = 100, blue = 100, blue-light-filter = 0, brightness = 100, contrast = 80, saturation = 50, overdrive = 10 } },
-    { level = 8, name = "MOBA", locks = ["shadow-boost", "blue-light-filter"], levels = { gamma = 120, shadow-boost = 0, temperature = 11, red = 100, green = 100, blue = 100, blue-light-filter = 0, brightness = 90, contrast = 80, saturation = 50, overdrive = 10 } },
-    { level = 9, name = "Night Vision", locks = ["shadow-boost", "blue-light-filter"], levels = { gamma = 120, shadow-boost = 0, temperature = 11, red = 100, green = 100, blue = 100, blue-light-filter = 0, brightness = 30, contrast = 80, saturation = 50, overdrive = 10 } },
-    { level = 10, name = "sRGB", locks = ["shadow-boost", "temperature", "blue-light-filter", "contrast"], levels = { gamma = 120, shadow-boost = 0, temperature = 5, blue-light-filter = 0, brightness = 65, contrast = 80, saturation = 50, overdrive = 10 } },
+    { level = 1, name = "Cinema", locks = ["blue-light-filter"], levels = { gamma = 120, shadow-boost = 0, temperature = 6, red = 100, green = 100, blue = 100, blue-light-filter = 0, brightness = 90, contrast = 80, saturation = 50, vivid-pixel = 50, overdrive = 10 } },
+    { level = 2, name = "Scenery", locks = ["blue-light-filter"], levels = { gamma = 120, shadow-boost = 4, temperature = 11, red = 100, green = 100, blue = 100, blue-light-filter = 0, brightness = 100, contrast = 80, saturation = 50, vivid-pixel = 50, overdrive = 10 } },
+    { level = 4, name = "User", locks = ["blue-light-filter"], levels = { gamma = 120, shadow-boost = 2, temperature = 11, red = 100, green = 100, blue = 100, blue-light-filter = 0, brightness = 80, contrast = 80, saturation = 50, vivid-pixel = 50, overdrive = 10 } },
+    { level = 5, name = "Racing", locks = [], levels = { gamma = 120, shadow-boost = 0, temperature = 11, red = 100, green = 100, blue = 100, blue-light-filter = 0, brightness = 90, contrast = 80, saturation = 50, vivid-pixel = 50, overdrive = 10 } },
+    { level = 6, name = "RTS/RPG", locks = ["blue-light-filter"], levels = { gamma = 160, shadow-boost = 0, temperature = 11, red = 100, green = 100, blue = 100, blue-light-filter = 0, brightness = 90, contrast = 80, saturation = 50, vivid-pixel = 50, overdrive = 10 } },
+    { level = 7, name = "FPS", locks = ["blue-light-filter"], levels = { gamma = 100, shadow-boost = 3, temperature = 5, red = 100, green = 100, blue = 100, blue-light-filter = 0, brightness = 100, contrast = 80, saturation = 50, vivid-pixel = 50, overdrive = 10 } },
+    { level = 8, name = "MOBA", locks = ["shadow-boost", "blue-light-filter", "vivid-pixel"], levels = { gamma = 120, shadow-boost = 0, temperature = 11, red = 100, green = 100, blue = 100, blue-light-filter = 0, brightness = 90, contrast = 80, saturation = 50, vivid-pixel = 50, overdrive = 10 } },
+    { level = 9, name = "Night Vision", locks = ["shadow-boost", "blue-light-filter"], levels = { gamma = 120, shadow-boost = 0, temperature = 11, red = 100, green = 100, blue = 100, blue-light-filter = 0, brightness = 30, contrast = 80, saturation = 50, vivid-pixel = 50, overdrive = 10 } },
+    { level = 10, name = "sRGB", locks = ["shadow-boost", "temperature", "blue-light-filter", "contrast"], levels = { gamma = 120, shadow-boost = 0, temperature = 5, blue-light-filter = 0, brightness = 65, contrast = 80, saturation = 50, vivid-pixel = 50, overdrive = 10 } },
 ]
 
 [[settings]]
@@ -105,6 +106,14 @@ slider = { highest = 100, neutral = 80 }
 id = "saturation"
 name = "Saturation"
 code = 0x8A
+slider = { highest = 100 }
+
+# Sharpens outlines. The monitor does not list this code. Changed only in sRGB and read in Cinema, both had 50. The lock in
+# MOBA is from the manual, which also shows 50 as the usual level.
+[[settings]]
+id = "vivid-pixel"
+name = "VividPixel"
+code = 0x87
 slider = { highest = 100 }
 
 [[settings]]

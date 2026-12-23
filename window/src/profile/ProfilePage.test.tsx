@@ -63,6 +63,7 @@ test('shows a game with everything that its profile changes', () => {
     'Brightness: Reset',
     'Contrast: From mode',
     'Saturation: From mode',
+    'VividPixel: From mode',
     'Overdrive: From mode',
   ]);
   for (const name of ['Graphics card', 'Tone curve', 'Shadow test', 'Colour test'])

@@ -4,6 +4,7 @@ const ORDER = [
   'brightness',
   'contrast',
   'saturation',
+  'vivid-pixel',
   'gamma',
   'temperature',
   'red',

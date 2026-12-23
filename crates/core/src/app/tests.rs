@@ -506,7 +506,7 @@ fn a_config_that_cannot_be_saved_or_read_is_a_problem() {
 #[test]
 fn the_interface_tests_use_a_real_state() {
     let file = concat!(env!("CARGO_MANIFEST_DIR"), "/../../window/src/test/state.json");
-    let fake = Fake::two_monitors();
+    let fake = Fake::desk(&library::find(&model(ASUS)).unwrap());
     let mut pc = Pc::start(fake, Config::default(), library::find);
     for (name, programs, mode, settings) in [
         (
