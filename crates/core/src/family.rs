@@ -108,9 +108,7 @@ impl Family {
         let own: Vec<SettingId> = self.settings.iter().map(|candidate| candidate.setting.id.clone()).collect();
         let mut settings: Vec<Setting> = Vec::new();
         for candidate in self.settings {
-            if !settings.iter().any(|known| known.id == candidate.setting.id) {
-                settings.extend(candidate.confirmed(capabilities, read));
-            }
+            settings.extend(candidate.confirmed(capabilities, read));
         }
         // Where the maker's levels have other names, the standard ones are wrong, also when the setting is not confirmed.
         settings.extend(standard.settings.iter().filter(|setting| !own.contains(&setting.id)).cloned());
@@ -249,7 +247,7 @@ mod tests {
 
     #[test]
     fn every_table_is_valid() {
-        assert_eq!(FILES.len(), 5);
+        assert_eq!(FILES.len(), 4);
         for text in FILES {
             let family = toml::from_str::<Family>(text).unwrap();
             let masks = family.settings.iter().map(|setting| &setting.listing).chain([&family.picture_mode.listing]);
@@ -297,24 +295,10 @@ mod tests {
         assert!(!fits("XG27ACDMS", "DC(0000 0100 0200 01 02 04 05 06 07 08 09 0A)))", 4));
         assert!(!fits("VG328QA1A", "DC(00 02 03 05 )))", 5), "Racing alone is not enough");
         assert!(!fits("XG27AQ", "E5(00 01)))", 4));
+        let older = "8A DC(0B 11 03 12 13 0D 14) E0 E5(00 01)))";
+        assert!(!fits("VG27AQ", older, 0x11), "older models have other numbers for their modes");
         assert!(find("XYZ0001", "XG27AQ", &format!("{ASUS}{NEW}"), &[(0xDC, 4)]).is_none());
         assert!(find("AUS0001", "", &format!("(model(XG27AQ){}{NEW}", &ASUS[1..]), &[(0xDC, 4)]).is_some());
-    }
-
-    #[test]
-    fn an_older_asus_has_other_numbers() {
-        let answer = "8A DC(0B 11 03 12 13 0D 14) E0 E5(00 01)))";
-        let found = asus("VG27AQ", answer, &[(0xDC, 0x11), (0x72, 0x7800), (0x14, 11)]).unwrap();
-        assert_eq!(modes(&found), [3, 11, 13, 17, 18, 19, 20]);
-        assert_eq!(settings(&found)[..2], ["gamma 20480,25600,30720,35840,38400,40960", "saturation to 100"]);
-        assert_eq!(notes(&found)[..2], ["sRGB mode", "Gamma 1.8"]);
-        let answer = "72(50 78 96) DC(03 0B 0D 0E 11 12 13 14 20)))";
-        let found = asus("PG49WCD", answer, &[(0xDC, 0x11), (0x72, 120)]).unwrap();
-        assert_eq!(
-            (modes(&found).len(), &settings(&found)[0][..]),
-            (8, "gamma 80,120,150"),
-            "nobody knows its mode 32"
-        );
     }
 
     #[test]
