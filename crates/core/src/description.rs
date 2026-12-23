@@ -6,6 +6,7 @@ use crate::graphics::{Gamma, Graphics};
 use crate::look::{Levels, Look};
 use crate::names::{ModelId, SettingId};
 use serde::{Deserialize, Serialize};
+use std::num::NonZeroU16;
 
 /// Read from a file in `monitors/`, or put together from the monitor's own answer by [`Description::standard`].
 #[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
@@ -64,6 +65,9 @@ pub enum Scale {
         /// Where the tone curve is straight. Only contrast has this.
         #[serde(skip_serializing_if = "Option::is_none")]
         neutral: Option<Level>,
+        /// The monitor has only every so many levels. None: it has all of them.
+        #[serde(skip_serializing_if = "Option::is_none")]
+        step: Option<NonZeroU16>,
     },
 }
 
@@ -102,7 +106,7 @@ impl Setting {
     pub fn accepts(&self, level: Level) -> bool {
         match &self.scale {
             Scale::Choices(choices) => choices.iter().any(|choice| choice.level == level),
-            Scale::Slider { highest, .. } => level <= *highest,
+            Scale::Slider { highest, step, .. } => level <= *highest && step.is_none_or(|step| level.0 % step == 0),
         }
     }
 
@@ -268,7 +272,7 @@ impl Description {
                 id: id(key),
                 name: name.into(),
                 code,
-                scale: Scale::Slider { highest, neutral: None },
+                scale: Scale::Slider { highest, neutral: None, step: None },
                 needs,
                 disturbs: Vec::new(),
             });

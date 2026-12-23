@@ -3,6 +3,7 @@
 //! It is not part of the usual check, because it changes the picture for half a minute and needs a monitor that has a
 //! description file. It refuses to run while a game with BattlEye is running, and puts everything back.
 
+use std::num::NonZeroU16;
 use std::time::Duration;
 use toneflip_core::apply::{Applied, Ended, Sending, capture};
 use toneflip_core::before::Before;
@@ -117,7 +118,9 @@ impl Drop for Monitor {
 fn other_level(scale: &Scale, now: Level) -> Level {
     match scale {
         Scale::Choices(choices) => choices.iter().map(|choice| choice.level).find(|&level| level != now).unwrap(),
-        Scale::Slider { highest, .. } => Level(if now.0 > 0 { now.0 - 1 } else { highest.0 }),
+        Scale::Slider { highest, step, .. } => {
+            now.0.checked_sub(step.map_or(1, NonZeroU16::get)).map_or(*highest, Level)
+        }
     }
 }
 

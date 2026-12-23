@@ -108,13 +108,13 @@ name = "Saturation"
 code = 0x8A
 slider = { highest = 100 }
 
-# Sharpens outlines. The monitor does not list this code. Changed only in sRGB and read in Cinema, both had 50. The lock in
-# MOBA is from the manual, which also shows 50 as the usual level.
+# Sharpens outlines. The monitor does not list this code, and rounds a level down to tens. Tried only in sRGB and Cinema. The
+# lock in MOBA is from the manual, which also shows 50 as the usual level.
 [[settings]]
 id = "vivid-pixel"
 name = "VividPixel"
 code = 0x87
-slider = { highest = 100 }
+slider = { highest = 100, step = 10 }
 
 [[settings]]
 id = "overdrive"

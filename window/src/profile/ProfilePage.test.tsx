@@ -122,6 +122,12 @@ test('fixes the brightness while the blue light filter holds it, and sends nothi
   expect(tauri.sent).toEqual([]);
 });
 
+test('moves a slider only to levels that the monitor has', () => {
+  render(page(sample()));
+  const step = (name: string) => screen.getByRole<HTMLInputElement>('slider', { name }).step;
+  expect(['Saturation', 'VividPixel'].map(step)).toEqual(['1', '10']);
+});
+
 test('switches automatically or not', async () => {
   render(page(sample()));
   await userEvent.click(screen.getByRole('switch', { name: 'Switch automatically' }));

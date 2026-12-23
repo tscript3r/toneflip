@@ -15,6 +15,8 @@ pub fn find(model: &ModelId) -> Option<Description> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::code::Level;
+    use crate::names::SettingId;
     use std::collections::BTreeSet;
 
     const LOOKS: [&str; 4] = ["Neutral", "Brighter shadows", "Deeper blacks", "More contrast"];
@@ -31,5 +33,16 @@ mod tests {
             assert!(models.insert(model.clone()), "{} has two files", model.as_str());
         }
         assert_eq!(find(&ModelId::new("XYZ0000").unwrap()), None);
+    }
+
+    /// It rounds 65 down to 60, so its answer looked like a refusal.
+    #[test]
+    fn the_asus_takes_vivid_pixel_only_in_tens() {
+        let asus = find(&ModelId::new("AUS1B5E").unwrap()).unwrap();
+        let vivid_pixel = asus.setting(&SettingId::new("vivid-pixel").unwrap()).unwrap();
+        assert_eq!(
+            [0, 60, 65, 100, 110].map(|level| vivid_pixel.accepts(Level(level))),
+            [true, true, false, true, false]
+        );
     }
 }

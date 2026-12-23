@@ -407,7 +407,7 @@ mod tests {
         let mut desk = Desk::new();
         let setting = desk.table.settings.iter_mut().find(|setting| setting.id == id("brightness")).unwrap();
         assert_eq!([0, 9, 10, 100].map(|now| other_level(setting, Level(now)).0), [10, 19, 0, 90]);
-        setting.scale = Scale::Slider { highest: Level(5), neutral: None };
+        setting.scale = Scale::Slider { highest: Level(5), neutral: None, step: None };
         assert_eq!([0, 5].map(|now| other_level(setting, Level(now)).0), [1, 4]);
         setting.scale = Scale::Choices(Vec::new());
         assert_eq!(other_level(setting, Level(5)), Level(5));

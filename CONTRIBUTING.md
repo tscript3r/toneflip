@@ -23,7 +23,7 @@ Only use codes whose meaning you know. Some codes reset the monitor, switch its 
 | `[picture-mode]` | The code of the picture modes, often `0xDC`, and the modes. Leave it out if the monitor has none |
 | `locks` | The settings that can't be changed in this mode |
 | `levels` | What the mode has when nobody has changed it |
-| `[[settings]]` | The settings, in the order in which the app shows and sends them: a `slider` with its highest level, or `choices` |
+| `[[settings]]` | The settings, in the order in which the app shows and sends them: a `slider` with its highest level, and a `step` if the monitor has only every so many levels, or `choices` |
 | `needs` | Another setting that must have a certain level first, such as the custom temperature for red, green and blue |
 | `disturbs` | Other settings that the monitor changes by itself when this one changes |
 | `holds` | Settings that are fixed while this choice is on, with the level that they then have |

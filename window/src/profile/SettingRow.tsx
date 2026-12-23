@@ -38,6 +38,7 @@ export function SettingRow({ shown, given, onSet }: Props) {
             label={setting.name}
             value={value}
             highest={setting.slider.highest}
+            step={setting.slider.step}
             text={value === null ? 'Unknown' : `${value}`}
             lit={own}
             disabled={fixed}

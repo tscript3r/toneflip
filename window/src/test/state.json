@@ -569,7 +569,8 @@
           "id": "vivid-pixel",
           "name": "VividPixel",
           "slider": {
-            "highest": 100
+            "highest": 100,
+            "step": 10
           }
         },
         {

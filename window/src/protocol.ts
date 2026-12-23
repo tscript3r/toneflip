@@ -74,7 +74,7 @@ export type Setting = {
   name: string;
   /** Another setting that must have a certain level first. */
   needs?: { setting: SettingId; level: Level };
-} & ({ choices: SettingChoice[] } | { slider: { highest: Level; neutral?: Level } });
+} & ({ choices: SettingChoice[] } | { slider: { highest: Level; neutral?: Level; step?: number } });
 
 export interface Monitor {
   screen: ScreenId;
