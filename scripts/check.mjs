@@ -1,4 +1,5 @@
 // Runs every check that needs no monitor. Run: npm run check
+// On GitHub it leaves out the tests that open Toneflip's window, and the Rust coverage, which counts them.
 import { execFileSync, spawn } from 'node:child_process';
 import { globSync, readFileSync } from 'node:fs';
 import { delimiter, join } from 'node:path';
@@ -12,6 +13,7 @@ const env = {
   CARGO_TERM_COLOR: 'never',
   PATH: [join(ROOT, 'node_modules', '.bin'), process.env.PATH].join(delimiter),
 };
+const onGitHub = process.env.GITHUB_ACTIONS === 'true';
 let failed = false;
 
 function report(name, start, problem, output = '') {
@@ -70,12 +72,16 @@ async function rust() {
     (await run('Rust coverage: clean', 'cargo llvm-cov clean --workspace', { settings })) &&
     (await run('Rust tests', `cargo test ${features}`, { settings, show: /^test result: .* [1-9]\d* passed/ })) &&
     (await run('Test build', `cargo build ${features}`, { settings })) &&
-    (await run('Both programs together', 'node --test "e2e/*.test.mjs"', { settings, show: /^. (tests|pass) / })) &&
-    (await run(
-      'Rust coverage',
-      `cargo llvm-cov report --fail-under-lines 100 --show-missing-lines --ignore-filename-regex "${ignored}"`,
-      { settings, show: /^TOTAL/ },
-    ))
+    (await run('Both programs together', `node --test "e2e/${onGitHub ? 'tray' : '*'}.test.mjs"`, {
+      settings,
+      show: /^. (tests|pass) /,
+    })) &&
+    (onGitHub ||
+      (await run(
+        'Rust coverage',
+        `cargo llvm-cov report --fail-under-lines 100 --show-missing-lines --ignore-filename-regex "${ignored}"`,
+        { settings, show: /^TOTAL/ },
+      )))
   );
 }
 
@@ -115,5 +121,7 @@ if (built) {
   ]);
   if (released) look('Promises: hands off, offline, user rights, no fake keys', promises);
 }
+if (onGitHub)
+  console.log('\nLeft out on GitHub: the tests of the window (e2e/programs.test.mjs) and the Rust coverage.');
 console.log(failed ? '\nSome checks failed.' : '\nAll checks passed.');
 process.exitCode = failed ? 1 : 0;

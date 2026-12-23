@@ -48,7 +48,7 @@ Say in the file where the numbers come from. Use only sources whose licence allo
 
 You need the tools from [Build it yourself](README.md#build-it-yourself).
 
-- `npm.cmd run check` runs everything that needs no special monitor: formatting, lints, all tests, known problems and licences of the libraries, and the promises below. A pull request must pass it. All of our own code must run in the tests. Leave the terminal in front while it runs, because Windows lets the tests' windows come to the front only then.
+- `npm.cmd run check` runs everything that needs no special monitor: formatting, lints, all tests, known problems and licences of the libraries, and the promises below. A pull request must pass it. GitHub leaves out the tests that open Toneflip's window, and the coverage of the Rust code, so run it on your own PC before you open one. All of our own code must run in the tests. Leave the terminal in front while it runs, because Windows lets the tests' windows come to the front only then.
 - `npm.cmd run check:hardware` changes every setting of a real ASUS XG27ACMG and an NVIDIA card, reads it back and restores it. Then the real tray program switches profiles while a stand-in program plays the game. The screen changes its look for about a minute. Run `check` once before it, because that builds the stand-in game. Run it if you change `crates/hardware` or `crates/tray`.
 - `npm.cmd run installer` builds the installer. It needs [NSIS 3](https://nsis.sourceforge.io).
 
