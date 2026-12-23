@@ -189,7 +189,7 @@ test('a double click on the icon opens the window and leaves no panel behind', a
   await ended(window);
 });
 
-test('the panel closes when another window comes to the front', async (t) => {
+test('the panel closes when another window comes to the front, and the click that did it does not open it again', async (t) => {
   const pc = new FakePc(t, { realWindow: true, profiles: HUNT });
   await pc.start('--background');
   await tellGame('show');
@@ -198,11 +198,13 @@ test('the panel closes when another window comes to the front', async (t) => {
   const panel = await pc.page();
   const isInFront = async () => (await tellGame('who')) === 'toneflip-window';
   await until('the panel in front (leave the terminal in front while the tests run)', isInFront);
-  // In its first moment, a new window can still take the front back.
-  await pc.looks(10);
+  // In its first moment, a new window can still take the front back. The next click counts only when the time for a double
+  // click is over.
+  await pc.looks(50);
   const closed = panel.waitForEvent('close');
   await tellGame('front');
   await closed;
+  await clickOnIcon(pc);
   await ended(panel);
 });
 
