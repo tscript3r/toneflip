@@ -434,6 +434,23 @@ fn games_are_added_from_the_open_programs() {
 }
 
 #[test]
+fn a_profile_follows_its_programs() {
+    let mut pc = Pc::with_hunt();
+    pc.play();
+    let mut change = |from: &str, to: Option<&str>| {
+        pc.command(json!({ "type": "change-program", "program": from, "to": to }));
+        pc.seconds(1);
+        let result = (pc.active().0, pc.app.state().error, pc.app.unsaved().is_some());
+        pc.app.saved(Ok(()));
+        result
+    };
+    assert_eq!(change("HuntGame.exe", Some("other")), ("Desktop".into(), None, true));
+    assert_eq!(change("other.exe", Some("huntgame.exe")), ("Hunt".into(), None, true));
+    let error = "A profile needs at least one program.".to_owned();
+    assert_eq!(change("huntgame.exe", None), ("Hunt".into(), Some(error), false));
+}
+
+#[test]
 fn a_game_without_a_look_for_a_monitor_starts_like_the_desktop() {
     let mut pc = Pc::with_hunt();
     pc.app.config.games[0].monitors.clear();

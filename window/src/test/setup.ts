@@ -9,6 +9,7 @@ HTMLElement.prototype.showPopover = function () {
 };
 HTMLElement.prototype.hidePopover = function () {
   this.style.display = '';
+  this.dispatchEvent(Object.assign(new Event('toggle'), { newState: 'closed' }));
 };
 
 afterEach(() => {

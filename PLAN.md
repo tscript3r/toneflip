@@ -87,7 +87,7 @@ A profile keeps its settings per monitor model. Every setting can be left alone:
 - **Shutdown and sign-out:** the Desktop profile comes back before Windows ends the app.
 - **Tray icon:** a click opens the panel, a double click the window. It follows the taskbar's theme and the screen's scaling, and returns after Explorer restarts.
 - **"Add"** is for games and all other programs. It lists visible windows by title and program name. It shows no program icons, because reading an icon opens the game's file.
-- **Newer than `design/`:** the logo in the title bar and the pictures of the profiles and starting looks have the gradient of the app icon. The panel's picture is grey while Toneflip is paused. A right click on a profile offers to remove it, after a question. The Desktop has no such menu.
+- **Newer than `design/`:** the logo in the title bar and the pictures of the profiles and starting looks have the gradient of the app icon. The panel's picture is grey while Toneflip is paused. A right click on a profile offers to remove it, after a question. The Desktop has no such menu. In a profile, a plus adds another program, and a click on a program offers to edit or delete it. The only one can't be deleted, because the profile would never be on again.
 - **A crashed page** would leave its window black or white for good. The window closes instead. The main window opens again if it was in front, at most 5 times. Behind another program it stays closed, because a new window could disturb a game.
 - **A monitor report** never contains the serial number.
 - **A broken config file** is kept as a copy. The app starts with the Desktop profile and says what happened.

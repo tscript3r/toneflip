@@ -1,0 +1,33 @@
+.programs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 0;
+  color: var(--mid);
+  font-family: var(--narrow);
+  list-style: none;
+}
+
+.program,
+.plus {
+  min-height: 32px;
+  border-radius: 8px;
+  background-color: var(--ctl);
+}
+
+.program {
+  padding: 5px 10px;
+  overflow-wrap: anywhere;
+}
+
+.plus {
+  width: 32px;
+  font-size: 22px;
+  line-height: 1;
+  text-align: center;
+}
+
+.programs button:hover {
+  background-image: linear-gradient(var(--hover) 0 0);
+}

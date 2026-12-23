@@ -14,7 +14,7 @@ It is a free Windows 11 app that waits in the tray.
 
 1. Download the setup from the [latest release](../../releases/latest) and start it. It needs no administrator rights. The setup has no signature yet, so Windows may warn you about an unknown publisher.
 2. Your present picture is saved as the Desktop profile. Toneflip goes back to it whenever no other profile is on.
-3. Start a game or another program, double-click Toneflip's icon next to the clock, and choose **Add**. Every change shows at once while the program is visible.
+3. Start a game or another program, double-click Toneflip's icon next to the clock, and choose **Add**. Every change shows at once while the program is visible. If a game has more than one program, add the others with the plus in its profile. A right click on a program edits or deletes it.
 
 Toneflip starts with Windows. You can turn that off in its settings. To remove it, use Windows' list of installed apps. It then asks whether to delete your profiles.
 

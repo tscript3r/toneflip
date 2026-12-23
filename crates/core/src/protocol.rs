@@ -60,6 +60,11 @@ pub enum Command {
     Remove {
         profile: ProfileName,
     },
+    /// Another file name for a program of a profile. Without one, the program leaves its profile.
+    ChangeProgram {
+        program: ProgramName,
+        to: Option<String>,
+    },
     /// When a game's profile is on.
     Trigger {
         profile: ProfileName,
@@ -134,7 +139,7 @@ pub struct State {
     pub monitors: Vec<Monitor>,
     pub programs: Vec<Program>,
     pub problems: Vec<Problem>,
-    /// Why the last game was not added.
+    /// Why the last program was not added or changed.
     pub error: Option<String>,
 }
 

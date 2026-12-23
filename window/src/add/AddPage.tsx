@@ -3,6 +3,7 @@ import { send } from '../bridge';
 import { Button } from '../parts/Button';
 import { Card } from '../parts/Card';
 import { TextField } from '../parts/TextField';
+import { isSame } from '../programs';
 import type { ProfileId, Program, State } from '../protocol';
 import { useWaiting } from '../useWaiting';
 import css from './AddPage.module.css';
@@ -15,10 +16,6 @@ interface Props {
   onAdded: (game: ProfileId) => void;
   onCancel: () => void;
 }
-
-/** The tray program adds a missing ending, and takes upper and lower case as the same. */
-const isSame = (one: string, other: string) => full(one) === full(other);
-const full = (program: string) => program.toLowerCase().replace(/(\.exe)?$/, '.exe');
 
 export function AddPage({ state, onAdded, onCancel }: Props) {
   const [picked, setPicked] = useState<Program>();

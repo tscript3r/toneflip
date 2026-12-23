@@ -283,6 +283,10 @@ impl App {
                 self.showing = self.showing.take().filter(|shown| *shown != ProfileId::Game(profile));
                 self.unsaved = true;
             }
+            Command::ChangeProgram { program, to } => {
+                self.error = self.config.change_program(&program, to.as_deref()).err();
+                self.unsaved |= self.error.is_none();
+            }
             Command::Trigger { profile, trigger } => {
                 self.config
                     .games

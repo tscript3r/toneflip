@@ -1,11 +1,12 @@
 import { send } from '../bridge';
 import { Button } from '../parts/Button';
-import { DESKTOP, type Profile } from '../protocol';
+import { DESKTOP, type Profile, type State } from '../protocol';
 import css from './ProfileHeader.module.css';
+import { ProgramList } from './ProgramList';
 import { WhenOn } from './WhenOn';
 
-/** `showing`: this profile is shown live. */
-export function ProfileHeader({ profile, showing }: { profile: Profile; showing: boolean }) {
+export function ProfileHeader({ state, profile }: { state: State; profile: Profile }) {
+  const showing = state.reason === 'showing' && state.active === profile.name;
   return (
     <div className={css.header}>
       <div className={css.words}>
@@ -13,11 +14,7 @@ export function ProfileHeader({ profile, showing }: { profile: Profile; showing:
         {profile.name === DESKTOP ? (
           <p className={css.note}>Used whenever no other profile is on.</p>
         ) : (
-          <ul className={css.programs}>
-            {profile.programs.map((program) => (
-              <li key={program}>{program}</li>
-            ))}
-          </ul>
+          <ProgramList state={state} profile={profile} />
         )}
         {profile.trigger && <WhenOn profile={profile.name} trigger={profile.trigger} />}
       </div>

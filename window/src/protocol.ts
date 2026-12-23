@@ -161,6 +161,8 @@ export type Command =
   | { type: 'programs' }
   | { type: 'add'; name: string; program: string; look: string }
   | { type: 'remove'; profile: ProfileId }
+  /** Null: the program leaves its profile. */
+  | { type: 'change-program'; program: ProgramName; to: string | null }
   | { type: 'trigger'; profile: ProfileId; trigger: Trigger }
   | { type: 'allow'; model: ModelId; on: boolean }
   | { type: 'look-again' }

@@ -131,14 +131,35 @@ impl Config {
     pub fn add_game(&mut self, name: &str, program: &str, looks: BTreeMap<ModelId, Look>) -> Result<(), String> {
         let program = ProgramName::new(program).map_err(|bad| bad.to_string())?;
         let name = ProfileName::new(name).map_err(|bad| bad.to_string())?;
-        if let Some(game) = self.game_of(&program) {
-            return Err(format!("{} already belongs to {}.", program.as_str(), game.name.as_str()));
-        }
+        self.check_free(&program)?;
         match self.games.iter_mut().find(|game| game.name == name) {
             Some(game) => game.programs.push(program),
             None => {
                 let trigger = Trigger::default();
                 self.games.push(Game { name, programs: vec![program], trigger, monitors: looks });
+            }
+        }
+        Ok(())
+    }
+
+    fn check_free(&self, program: &ProgramName) -> Result<(), String> {
+        let taken = |game: &Game| Err(format!("{} already belongs to {}.", program.as_str(), game.name.as_str()));
+        self.game_of(program).map_or(Ok(()), taken)
+    }
+
+    /// Gives a program of a profile another file name. Without one, the program leaves its profile. The last one stays,
+    /// because the profile would never be on again. The error is a sentence for the user.
+    pub fn change_program(&mut self, program: &ProgramName, to: Option<&str>) -> Result<(), String> {
+        let to = to.map(ProgramName::new).transpose().map_err(|bad| bad.to_string())?;
+        // Its own name in other letters is no second program.
+        if let Some(to) = to.as_ref().filter(|to| *to != program) {
+            self.check_free(to)?;
+        }
+        for game in self.games.iter_mut().filter(|game| game.programs.contains(program)) {
+            match &to {
+                Some(to) => game.programs.iter_mut().filter(|one| *one == program).for_each(|one| *one = to.clone()),
+                None if game.programs.len() > 1 => game.programs.retain(|one| one != program),
+                None => return Err("A profile needs at least one program.".to_owned()),
             }
         }
         Ok(())
@@ -185,6 +206,32 @@ pub mod tests {
         assert_eq!(config.add_game("A", "", BTreeMap::new()), Err("Enter the program's file name.".to_owned()));
         config.remove_game(&ProfileName::new("Tarkov").unwrap());
         assert_eq!(config.games, []);
+    }
+
+    #[test]
+    fn the_programs_of_a_game_can_be_changed_but_one_stays() {
+        let mut config = Config::default();
+        config.add_game("Tarkov", "Tarkov.exe", BTreeMap::new()).unwrap();
+        config.add_game("Tarkov", "Arena.exe", BTreeMap::new()).unwrap();
+        config.add_game("Hunt", "hunt.exe", BTreeMap::new()).unwrap();
+        let mut change = |from: &str, to: Option<&str>| {
+            let result = config.change_program(&program(from), to);
+            let names = config.games[0].programs.iter().map(|program| program.as_str().to_owned());
+            (result.map_err(|error| error.to_string()), names.collect::<Vec<_>>().join(" "))
+        };
+        let error = |text: &str| Err(text.to_owned());
+        let both = "Tarkov.exe Arena.exe".to_owned();
+        assert_eq!(change("tarkov.exe", Some("HUNT")), (error("HUNT.exe already belongs to Hunt."), both.clone()));
+        assert_eq!(change("tarkov.exe", Some("arena")), (error("arena.exe already belongs to Tarkov."), both.clone()));
+        assert_eq!(change("tarkov.exe", Some(" ")), (error("Enter the program's file name."), both.clone()));
+        assert_eq!(change("gone.exe", None), (Ok(()), both));
+        assert_eq!(change("tarkov.exe", Some("TARKOV")), (Ok(()), "TARKOV.exe Arena.exe".to_owned()));
+        assert_eq!(change("arena.exe", Some("Arena2")), (Ok(()), "TARKOV.exe Arena2.exe".to_owned()));
+        assert_eq!(change("tarkov.exe", None), (Ok(()), "Arena2.exe".to_owned()));
+        assert_eq!(
+            change("arena2.exe", None),
+            (error("A profile needs at least one program."), "Arena2.exe".to_owned())
+        );
     }
 
     #[test]

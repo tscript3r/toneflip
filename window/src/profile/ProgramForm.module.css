@@ -1,0 +1,27 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 340px;
+  padding: 10px;
+
+  label {
+    font-weight: 500;
+  }
+
+  p {
+    margin-top: -10px;
+    color: var(--low);
+    font-size: 14px;
+  }
+
+  .error {
+    margin-top: 0;
+    color: var(--warn);
+  }
+}
+
+.line {
+  display: flex;
+  gap: 8px;
+}

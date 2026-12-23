@@ -35,7 +35,7 @@ export function ProfilePage({ state, profile, model, onChooseModel, onOpenMonito
     <>
       <StatusBar state={state} />
       <Problems problems={state.problems} place="page" />
-      <ProfileHeader profile={profile} showing={state.reason === 'showing' && state.active === profile.name} />
+      <ProfileHeader state={state} profile={profile} />
       <div className={css.columns}>
         <div className={css.settings}>
           {monitor ? (

@@ -102,6 +102,43 @@ test('a right click on a profile offers to remove it', async (t) => {
   await ended(page);
 });
 
+test('the programs of a profile can be added, changed and deleted', async (t) => {
+  const pc = new FakePc(t, { realWindow: true, profiles: HUNT });
+  await pc.start();
+  const page = await pc.page();
+  await page.getByRole('button', { name: /^Hunt/ }).click();
+  const program = (name) => page.getByRole('button', { name, exact: true });
+  const item = (name) => page.getByRole('menuitem', { name });
+  const field = page.getByRole('combobox');
+
+  await program('HuntGame.exe').click({ button: 'right' });
+  await item('Edit').waitFor();
+  assert.equal(await page.getByRole('menuitem').count(), 1);
+  await page.keyboard.press('Escape');
+  await item('Edit').waitFor({ state: 'detached' });
+
+  await program('Add another program').click();
+  await field.fill('HuntLauncher');
+  // A right click in the field is for pasting.
+  await field.click({ button: 'right' });
+  await field.press('Enter');
+  await program('HuntLauncher.exe').click({ button: 'right' });
+  await item('Edit').click();
+  assert.ok(await field.evaluate((input) => input === document.activeElement));
+  await field.fill('huntgame.exe');
+  await program('Save').click();
+  await page.getByText('huntgame.exe already belongs to Hunt.').waitFor();
+  await field.fill('HuntEditor.exe');
+  await program('Save').click();
+  await field.waitFor({ state: 'detached' });
+  await program('HuntGame.exe').click({ button: 'right' });
+  await item('Delete').click();
+  await program('HuntGame.exe').waitFor({ state: 'detached' });
+  await until('the saved profiles', () => /programs = \[\s*"HuntEditor.exe",?\s*\]/.test(pc.read('profiles.toml')));
+  await page.getByRole('button', { name: 'Close to tray' }).click();
+  await ended(page);
+});
+
 test('the panel picks a profile, opens the window and quits', async (t) => {
   const pc = new FakePc(t, { realWindow: true, profiles: HUNT });
   await pc.start('--background');
