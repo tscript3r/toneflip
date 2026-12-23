@@ -463,10 +463,11 @@ describe('the tray program', { concurrency: true, timeout: 60_000 }, () => {
     const pc = new FakePc(t);
     await pc.start('--background');
     await click(pc, LEFT_CLICK, 2400, 1420);
-    await pc.looks(15);
+    await pc.looks(25);
     await click(pc, DOUBLE_CLICK, 2400, 1420);
-    // The second click ends when the time since the first one is over. It must not open the panel again.
-    await pc.looks(15);
+    // The second click ends when the time since the first one is over. It must not open the panel again. The pause is short,
+    // because on a busy PC it must still end before the time since the double click is over.
+    await pc.looks(5);
     await click(pc, LEFT_CLICK, 2400, 1420);
     const window = await pc.window();
     await pc.looks(5);

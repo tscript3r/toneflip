@@ -32,6 +32,12 @@ const panelAfterClick = (pc, window, isThere) =>
     if (Boolean(panel) === isThere) return panel ?? true;
     await clickOnIcon(pc);
   });
+// Windows can refuse this for a moment, when somebody has just clicked or typed or a new window takes the front back.
+const gameToFront = () =>
+  until('the stand-in game in front', async () => {
+    await tellGame('front');
+    return (await tellGame('who')) === 'stand-in-game';
+  });
 const ended = (page) => until('the end of the window program', () => !page.context().browser().isConnected());
 
 test('a game gets its own picture, from the first start on', async (t) => {
@@ -202,7 +208,7 @@ test('the panel closes when another window comes to the front, and the click tha
   // click is over.
   await pc.looks(50);
   const closed = panel.waitForEvent('close');
-  await tellGame('front');
+  await gameToFront();
   await closed;
   await clickOnIcon(pc);
   await ended(panel);
@@ -290,7 +296,8 @@ test('a window whose page crashes comes back, but not for ever and not from behi
   await pc.launch().ended;
   page = await open();
   t.after(() => tellGame('close'));
-  for (const command of ['show', 'front']) await tellGame(command);
+  await tellGame('show');
+  await gameToFront();
   await crash(page, 'renderer');
   await ended(page);
 });
