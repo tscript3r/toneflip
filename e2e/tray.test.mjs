@@ -323,8 +323,12 @@ describe('the tray program', { concurrency: true, timeout: 60_000 }, () => {
   });
 
   test('quitting ends the test of a monitor and puts everything back', async (t) => {
-    for (const step of ['running', 'naming']) {
-      const pc = new FakePc(t, { monitors: [UNTESTED] });
+    // A monitor that is busy after each command makes the test long enough to quit in the middle of it.
+    for (const [step, busy] of [
+      ['running', 1],
+      ['naming', 0],
+    ]) {
+      const pc = new FakePc(t, { monitors: [{ ...UNTESTED, busy_after_write: busy }] });
       await pc.start();
       const window = await openWindow(pc);
       await window.state((state) => state.monitors[0]?.support === 'untested');

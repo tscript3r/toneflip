@@ -59,6 +59,8 @@ export class StandInWindow {
   /** Waits for a state like this, and returns it. */
   state(isRight) {
     const last = () => this.orders.findLast((order) => order.type === 'state')?.state;
-    return until(`a state with ${isRight}`, () => last() && isRight(last()) && last());
+    return until(`a state with ${isRight}`, () => last() && isRight(last()) && last()).catch((error) => {
+      throw new Error(`${error.message}\nThe last one: ${JSON.stringify(last())}`);
+    });
   }
 }
