@@ -2,6 +2,8 @@
 
 # Toneflip
 
+[![Check](https://github.com/tscript3r/toneflip/actions/workflows/check.yml/badge.svg)](https://github.com/tscript3r/toneflip/actions/workflows/check.yml)
+
 Each game or other program gets its own picture. Toneflip changes your monitor's own settings, and the graphics card's colours if you want, while the program is visible. When it is hidden, minimised or closed, your normal picture comes back. If you prefer, a profile can also stay on until its program is closed.
 
 It is a free Windows 11 app that waits in the tray.
@@ -22,6 +24,7 @@ Toneflip starts with Windows. You can turn that off in its settings. To remove i
 
 - **It changes** the monitor's own settings over the display cable (DDC/CI). NVIDIA vibrance, hue and gamma change only in profiles where you turn them on.
 - **It reads** which program is in front and on which monitor, twice a second, and the names of running programs.
+- **It asks** GitHub for a newer version when its window opens. You can turn that off in the settings. It sends no usage data.
 - **It never** opens a game, reads its memory, draws over it, presses keys or changes its files.
 
 No game maker has reviewed Toneflip. For games with anti-cheat, use only the monitor settings and leave the graphics card part off.
@@ -39,7 +42,7 @@ No game maker has reviewed Toneflip. For games with anti-cheat, use only the mon
 Toneflip works with every monitor that accepts commands from the PC. How much it can change depends on the model. The Monitors page shows which of these yours has:
 
 - **Full support:** every setting was tried on this model. It has a description file in [`monitors/`](monitors).
-- **Full settings, not tested on this model:** picture modes and extra settings from the maker's usual codes, as far as your monitor confirms them. This is for many gaming monitors of ASUS (ROG and TUF), LG (UltraGear), AOC and Samsung (Odyssey). Select **Test my monitor**, and Toneflip tries every setting in about two minutes and puts it back. Then your model has full support on your PC, and you can share the result.
+- **Full settings, not tested on this model:** picture modes and extra settings from the maker's usual codes, as far as your monitor confirms them. This is for many gaming monitors of ASUS (ROG and TUF from about 2022 on), LG (UltraGear), AOC and Samsung (Odyssey). Select **Test my monitor**, and Toneflip tries every setting in about two minutes and puts it back. Then your model has full support on your PC, and you can share the result.
 - **Standard settings:** brightness, contrast, colour temperature and red, green and blue, as far as the monitor supports them.
 
 ## Build it yourself
@@ -55,4 +58,6 @@ npm.cmd run check
 
 ## Licence
 
-[MIT](LICENSE)
+[MIT](LICENSE). The libraries and fonts inside the app have their own licences. You find them under **Settings > Licences**.
+
+Toneflip is an independent project. NVIDIA, ASUS and the makers of the other monitors and games named here have nothing to do with it. Their names and trademarks belong to them.

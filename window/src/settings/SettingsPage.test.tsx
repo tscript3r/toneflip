@@ -38,10 +38,8 @@ test('opens the licences', async () => {
   expect(tauri.calls).toEqual([['open', { target: 'licences', file: undefined }]]);
 });
 
-test('links the source code once it is public', () => {
-  const { rerender } = render(<About version="1.0.0" repository="" />);
-  expect(screen.queryByText('Source code')).toBeNull();
-  rerender(<About version="1.0.0" repository="https://example.com/toneflip" />);
+test('links the source code', () => {
+  render(<About version="1.0.0" repository="https://example.com/toneflip" />);
   expect(screen.getByRole<HTMLAnchorElement>('link', { name: 'Source code' }).href).toBe(
     'https://example.com/toneflip',
   );

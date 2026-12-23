@@ -1,14 +1,14 @@
 # Contributing
 
-Thank you for helping. The most useful thing you can do is to add your monitor.
+Thank you for helping. The most useful thing you can do is to add your monitor. What you contribute gets the project's [MIT licence](LICENSE).
 
 ## Add your monitor
 
 Toneflip works with every monitor that accepts commands from the PC. With a description file, a model also gets its picture modes and extra settings. A new model needs a new file, not new code.
 
-**If the Monitors page offers "Test my monitor", use that.** The test tries every setting in every picture mode, and you check the names. Then attach the file from `%APPDATA%\Toneflip\monitors` to an issue, or put it into `monitors/` as `<maker>-<model>.toml` and open a pull request. The steps below are for all other monitors.
+**If the Monitors page offers "Test my monitor", use that.** The test tries every setting in every picture mode, and you check the names. Then open the file from `%APPDATA%\Toneflip\monitors` and paste its text into a monitor issue, because GitHub doesn't accept `.toml` files there. Or put it into `monitors/` as `<maker>-<model>.toml` and open a pull request. The steps below are for all other monitors.
 
-1. **Make a report.** In Toneflip, open Monitors and select "Make a report" next to your monitor. The text file says what the monitor supports. It has no serial number in it. If you want to stop here, open an issue and attach the file. Someone else can do the rest.
+1. **Make a report.** In Toneflip, open Monitors and select "Make a report" next to your monitor. The text file says what the monitor supports. It has no serial number in it. If you want to stop here, open a monitor issue and attach the file. Someone else can do the rest.
 2. **Write the file.** Copy [`monitors/asus-xg27acmg.toml`](monitors/asus-xg27acmg.toml) to `monitors/<maker>-<model>.toml` and change it. The table below explains the fields.
 3. **Check the file.** `cargo test -p toneflip-core` reads every file in `monitors/` and says what is wrong with yours.
 4. **Try every setting in every picture mode.** Build Toneflip with your file (see below) and move each setting. Look at the monitor's own menu too: it shows whether a code means what you think. Toneflip reads every change back and tells you when the monitor refuses it. Then that mode locks the setting.

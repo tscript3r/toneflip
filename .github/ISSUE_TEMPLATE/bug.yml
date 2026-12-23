@@ -1,0 +1,44 @@
+name: Something doesn't work
+description: Toneflip crashes, shows the wrong picture or does something you didn't expect
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: For a security problem, open the "Security" tab and select "Report a vulnerability" instead.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happens, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can someone else see it?
+      placeholder: |
+        1. Open …
+        2. Select …
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Toneflip version
+      description: It is in the settings.
+    validations:
+      required: true
+  - type: input
+    id: monitor
+    attributes:
+      label: Monitor model
+    validations:
+      required: true
+  - type: input
+    id: card
+    attributes:
+      label: Graphics card and driver version
+  - type: textarea
+    id: report
+    attributes:
+      label: Monitor report
+      description: If a setting of the monitor is wrong, open Monitors, select "Make a report" and drop the text file here. It has no serial number in it.

@@ -10,11 +10,9 @@ export function About({ version, repository }: { version: string; repository: st
         <h2>Toneflip {version}</h2>
         <p>Free and open source</p>
       </div>
-      {repository && (
-        <a className={css.link} href={repository} target="_blank" rel="noreferrer">
-          Source code
-        </a>
-      )}
+      <a className={css.link} href={repository} target="_blank" rel="noreferrer">
+        Source code
+      </a>
       <Button kind="text" onClick={() => open('licences')}>
         Licences
       </Button>

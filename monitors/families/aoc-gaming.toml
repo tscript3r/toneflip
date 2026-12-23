@@ -1,5 +1,5 @@
 # AOC gaming monitors, such as the 24G2, the CQ27G2 and the AG271QX. The numbers are those of AOC's own G-Menu, as
-# https://github.com/ericksantos2/aoc-control-studio describes them.
+# https://github.com/ericksantos2/aoc-control-studio describes them (MIT).
 #
 # Left out on purpose: everything behind the code F8, such as Shadow Control. AOC packs a second list of codes into it.
 makers = ["AOC"]

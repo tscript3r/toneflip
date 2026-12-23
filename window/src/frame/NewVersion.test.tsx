@@ -57,7 +57,3 @@ test.each([
   expect(fetch.mock.calls).toEqual(calls);
   expect(screen.queryByRole('link')).toBeNull();
 });
-
-test('asks nobody while the repository is not public', async () => {
-  expect(await newerVersion('', '1.0.0')).toBeUndefined();
-});

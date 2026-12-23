@@ -1,6 +1,5 @@
 /** The newest release, if it is newer than `version`. */
 export async function newerVersion(repository: string, version: string): Promise<string | undefined> {
-  if (!repository) return;
   // GitHub's API has a repository's pages under another address.
   const api = repository.replace('https://github.com/', 'https://api.github.com/repos/');
   const answer = await fetch(`${api}/releases/latest`);

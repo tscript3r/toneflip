@@ -25,7 +25,7 @@ export const MESSAGE = {
   icon: 0x8000,
 };
 
-/** The desk of the design: the ASUS on the left and the Lenovo, which has no description file. */
+/** A desk with two monitors: the ASUS on the left and the Lenovo, which has no description file. */
 export const DESK = JSON.parse(readFileSync(join(import.meta.dirname, 'desk.json'), 'utf8'));
 
 /** `t` is the test. When it ends, nothing of this PC is left. */
@@ -57,7 +57,9 @@ export class FakePc {
       TONEFLIP_FAKE: this.folder,
       ...(realWindow ? {} : { TONEFLIP_FAKE_WINDOW: standIn('stand-in-window') }),
       WEBVIEW2_USER_DATA_FOLDER: join(this.folder, 'webview'),
-      WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: '--remote-debugging-port=0',
+      // The window looks for a newer version. In a test it must not reach GitHub.
+      WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS:
+        '--remote-debugging-port=0 --host-resolver-rules="MAP api.github.com ~NOTFOUND"',
     };
     t.after(async () => {
       for (const window of this.windows) window.socket.destroy();

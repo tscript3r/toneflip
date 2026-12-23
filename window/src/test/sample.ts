@@ -15,9 +15,13 @@ type Plain<Value> = Value extends string
 /** Does not compile any more when the tray program's state and protocol.ts drift apart. */
 const plain: Plain<State> = json;
 
-/** The state that the Rust tests made, with other values where a test needs them. */
+/**
+ * The state that the Rust tests made, with other values where a test needs them. `news` is off, so that no test asks
+ * GitHub.
+ */
 export const sample = (changes: Partial<State> = {}): State => ({
   ...(structuredClone(plain) as unknown as State),
+  news: false,
   ...changes,
 });
 

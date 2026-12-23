@@ -1,5 +1,6 @@
-# ROG and TUF monitors from about 2022 on. The numbers are those of ASUS' own command line tool, and they are right on
-# the XG27ACMG. The other lines of ASUS (VX, VP, PA and so on) use the same code with other meanings.
+# ROG and TUF monitors from about 2022 on. The numbers are those of ASUS' own command line tool, as
+# https://github.com/ASUS-Display/asus-display-control describes them (Apache-2.0), and they are right on the XG27ACMG.
+# The other lines of ASUS (VX, VP, PA and so on) use the same code with other meanings.
 #
 # Left out on purpose: the blue light filter (E6), because it switches the XG27ACMG to another picture mode, and
 # overdrive (E0), because it means something else on some models.

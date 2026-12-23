@@ -1,0 +1,27 @@
+name: Add a monitor
+description: Share the result of "Test my monitor", or a monitor report
+labels: [monitor]
+body:
+  - type: input
+    id: model
+    attributes:
+      label: Monitor model
+      placeholder: ASUS ROG Strix XG27ACMG
+    validations:
+      required: true
+  - type: textarea
+    id: test
+    attributes:
+      label: Result of "Test my monitor"
+      description: On the Monitors page, select "Open folder" after the test. Open the newest file in the folder monitors with a text editor and paste its text here. Leave this empty if Toneflip doesn't offer the test.
+      render: toml
+  - type: textarea
+    id: report
+    attributes:
+      label: Monitor report
+      description: On the Monitors page, select "Make a report" and drop the text file here. It has no serial number in it.
+  - type: textarea
+    id: menu
+    attributes:
+      label: Names in the monitor's own menu
+      description: How does the menu call the picture modes, in their order? Is anything different from what Toneflip shows?
