@@ -265,11 +265,14 @@ test('a window whose page crashes comes back, but not for ever and not from behi
     await page.getByRole('heading', { name: 'Desktop', level: 1 }).waitFor();
     return page;
   };
-  /** Ends this part of the browser behind the page, as a crash does. */
-  const end = async (page, part) => {
+  const processes = async (page, part) => {
     const browser = await page.context().browser().newBrowserCDPSession();
     const { processInfo } = await browser.send('SystemInfo.getProcessInfo');
-    for (const { id, type } of processInfo) if (type === part) process.kill(id);
+    return processInfo.filter(({ type }) => type === part).map(({ id }) => id);
+  };
+  /** Ends this part of the browser behind the page, as a crash does. */
+  const end = async (page, part) => {
+    for (const id of await processes(page, part)) process.kill(id);
   };
   const crash = async (page, part) => {
     // `waitForEvent` would already fail when the page crashes.
@@ -282,7 +285,13 @@ test('a window whose page crashes comes back, but not for ever and not from behi
     if (await isInFront()) return true;
     await pc.launch().ended; // Windows refuses the front when somebody has just clicked or typed.
   });
-  await end(page, 'GPU'); // The browser starts this one again by itself.
+  // The browser starts its graphics part again by itself. On a busy PC, both starts take a while.
+  const graphics = await until('the graphics part', async () => {
+    const found = await processes(page, 'GPU');
+    return found.length > 0 && found;
+  });
+  await end(page, 'GPU');
+  await until('a new graphics part', async () => (await processes(page, 'GPU')).some((id) => !graphics.includes(id)));
   await pc.looks(25);
   assert.ok(!page.isClosed());
   for (const part of ['browser', 'renderer', 'browser', 'renderer', 'renderer']) {
