@@ -1,5 +1,6 @@
 //! What the hardware thread has to do. A newer set of targets replaces one that still waits.
 
+use crate::code::Level;
 use crate::names::{ModelId, ScreenId};
 use crate::worker::Targets;
 use std::collections::BTreeSet;
@@ -16,6 +17,12 @@ pub enum Job {
     },
     Time(ScreenId),
     Report(ScreenId),
+    /// Find out what this monitor can do. Any other work ends it early.
+    Test(ScreenId),
+    /// Show a picture mode, whatever the target is.
+    Mode(ScreenId, Level),
+    /// There is a new description of this model.
+    Forget(ModelId),
 }
 
 #[derive(Debug, Default, PartialEq)]
@@ -59,6 +66,11 @@ impl Inbox {
         self.lock().targets.is_some()
     }
 
+    /// Whether anything at all waits.
+    pub fn has_work(&self) -> bool {
+        *self.lock() != Work::default()
+    }
+
     /// Waits for work and takes it. After `at_most`, it returns with nothing.
     pub fn wait(&self, at_most: Option<Duration>) -> Work {
         let empty = |work: &mut Work| *work == Work::default();
@@ -78,7 +90,10 @@ mod tests {
     fn a_newer_target_replaces_a_waiting_one() {
         let inbox = Inbox::default();
         let targets = |profile: &str| Targets::from([(ScreenId::new("a"), crate::worker::tests::target(profile))]);
-        assert!(!inbox.has_newer());
+        assert!(!inbox.has_newer() && !inbox.has_work());
+        inbox.stop();
+        assert!(!inbox.has_newer() && inbox.has_work());
+        inbox.wait(None);
         inbox.aim(targets("Hunt"));
         inbox.aim(targets("Doom"));
         inbox.send(Job::Time(ScreenId::new("a")));

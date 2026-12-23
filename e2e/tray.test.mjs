@@ -1,6 +1,8 @@
 // The tray program on a fake PC. The test plays the window program, so nothing opens on the screen.
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { mkdir, rmdir } from 'node:fs/promises';
+import { join } from 'node:path';
 import { describe, test } from 'node:test';
 import { DESK, FakePc, MESSAGE, TRAY } from './toneflip.mjs';
 import { until } from './until.mjs';
@@ -22,6 +24,18 @@ const TO_DESKTOP = ['1 DC=10'];
 /** The ASUS with the picture of the game. It misses the next command, so the way back takes a moment. */
 const SLOW = [{ ...asus, mode: 7, loses: 1 }, lenovo];
 const SLOWLY_BACK = [...TO_HUNT, ...TO_DESKTOP, ...TO_DESKTOP];
+
+/** An ASUS that Toneflip has no description file for. Its maker's table fits. */
+const UNTESTED = {
+  ...asus,
+  connected: {
+    ...asus.connected,
+    screen: asus.connected.screen.replace('AUS1B5E', 'AUS0001'),
+    model: 'AUS0001',
+    name: 'XG27AQ',
+  },
+  capabilities: readFileSync(join(import.meta.dirname, '../monitors/captured/asus-xg27acmg.txt'), 'utf8'),
+};
 
 const ENTRY = `"${TRAY}" --background`;
 const [LEFT_CLICK, ENTER_KEY, RIGHT_CLICK, DOUBLE_CLICK] = [0x400, 0x401, 0x7b, 0x203];
@@ -69,6 +83,24 @@ describe('the tray program', { concurrency: true, timeout: 60_000 }, () => {
       await pc.change({ windows: [[GAME, true]] });
       await pc.sent('1 DC=7');
     });
+
+  test('a profile can stay on until its program ends', async (t) => {
+    const pc = await playing(t);
+    const window = await openWindow(pc);
+    window.say({ type: 'trigger', profile: 'Hunt', trigger: 'running' });
+    await window.state((state) => state.reason === 'running');
+    await pc.change({
+      windows: [
+        [{ ...CHAT, screen: GAME.screen }, true],
+        [GAME, false],
+      ],
+    });
+    await pc.looks(20);
+    await pc.sent();
+    await pc.change({ windows: [[CHAT, true]] });
+    await pc.sent(...TO_DESKTOP);
+    assert.match(pc.read('profiles.toml'), /^trigger = "running"$/m);
+  });
 
   test('nothing is sent while you play', async (t) => {
     const pc = await playing(t, '--background');
@@ -261,6 +293,49 @@ describe('the tray program', { concurrency: true, timeout: 60_000 }, () => {
     const { monitors } = await window.state((state) => state.monitors[1].report);
     assert.equal(monitors[1].report, 'LEN61F0.txt');
     assert.match(pc.read('reports/LEN61F0.txt'), /Hardware code: LEN61F0/);
+  });
+
+  test('a monitor that the user has tested keeps its full support', async (t) => {
+    const pc = new FakePc(t, { monitors: [UNTESTED] });
+    await pc.start();
+    let window = await openWindow(pc);
+    await window.state((state) => state.monitors[0]?.support === 'untested');
+    window.say({ type: 'test', screen: UNTESTED.connected.screen });
+    const { monitors } = await window.state((state) => state.monitors[0].test?.step === 'naming');
+    const names = monitors[0].test.modes.map(({ name }) => name.toUpperCase());
+
+    const inTheWay = pc.file('monitors/AUS0001.toml');
+    await mkdir(inTheWay, { recursive: true });
+    window.say({ type: 'name-modes', names }, { type: 'show-mode', level: 7 });
+    await pc.looks(5);
+    await rmdir(inTheWay);
+    window.say({ type: 'name-modes', names });
+    const isMeasured = (state) =>
+      state.monitors[0]?.support === 'measured' && state.monitors[0].modes[0].name === 'CINEMA';
+    await window.state(isMeasured);
+    assert.match(pc.read('monitors/AUS0001.toml'), /^model = "AUS0001"$/m);
+
+    await pc.quit();
+    assert.equal(pc.log().at(-1), '1 DC=10', 'the mode that was shown last does not stay');
+    await pc.start();
+    window = await openWindow(pc);
+    await window.state(isMeasured);
+  });
+
+  test('quitting ends the test of a monitor and puts everything back', async (t) => {
+    for (const step of ['running', 'naming']) {
+      const pc = new FakePc(t, { monitors: [UNTESTED] });
+      await pc.start();
+      const window = await openWindow(pc);
+      await window.state((state) => state.monitors[0]?.support === 'untested');
+      window.say({ type: 'test', screen: UNTESTED.connected.screen });
+      await window.state((state) => state.monitors[0].test?.step === step);
+      if (step === 'naming') window.say({ type: 'show-mode', level: 7 });
+      await pc.looks(2);
+      await pc.quit();
+      const last = new Map(pc.log().map((write) => write.split('=')));
+      assert.equal(last.get('1 DC'), '10');
+    }
   });
 
   test('the window can ask which programs are open', async (t) => {

@@ -4,6 +4,7 @@ import type { State } from '../protocol';
 const LINES = {
   'no-game': 'On while no added program is visible',
   game: 'On while the program is visible',
+  running: 'On while the program runs',
   picked: 'Picked by you',
   showing: 'Shown live from the window',
   paused: 'The monitor stays as it is',

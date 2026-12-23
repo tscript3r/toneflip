@@ -9,11 +9,21 @@ import { ConnectionRow } from './ConnectionRow';
 import css from './MonitorCard.module.css';
 import { MonitorRow } from './MonitorRow';
 import { ReportRow } from './ReportRow';
+import { ShareRow } from './ShareRow';
+import { isFull, SUPPORT } from './support';
+import { TestRow } from './TestRow';
 
-export function MonitorCard({ monitor, onOpenDesktop }: { monitor: Monitor; onOpenDesktop: () => void }) {
-  const { model, number, name, shortName, note, full, allowed, settings } = monitor;
+interface Props {
+  monitor: Monitor;
+  /** Whether a test runs on any monitor. Asking any of them something else would end it. */
+  testing: boolean;
+  onOpenDesktop: () => void;
+}
+
+export function MonitorCard({ monitor, testing, onOpenDesktop }: Props) {
+  const { model, number, name, shortName, note, support, allowed, settings } = monitor;
   const canChange = settings.length > 0;
-  const support = full ? 'Full support' : 'Standard settings';
+  const full = isFull(support);
   return (
     <Card className={css.card}>
       <div className={css.drawing}>
@@ -23,7 +33,7 @@ export function MonitorCard({ monitor, onOpenDesktop }: { monitor: Monitor; onOp
         <div className={css.heading}>
           <h2>{name}</h2>
           <span className={css.badge} data-full={full}>
-            {canChange ? support : 'Does not answer'}
+            {canChange ? SUPPORT[support] : 'Does not answer'}
           </span>
         </div>
         <p className={css.note}>
@@ -46,14 +56,16 @@ export function MonitorCard({ monitor, onOpenDesktop }: { monitor: Monitor; onOp
               />
             </MonitorRow>
             {allowed && (
-              <MonitorRow title="When no added program is visible">
+              <MonitorRow title="When no other profile is on">
                 <Button kind="text" onClick={onOpenDesktop}>
                   Desktop profile
                 </Button>
               </MonitorRow>
             )}
-            {(full || allowed) && <ConnectionRow monitor={monitor} />}
-            {!full && <ReportRow monitor={monitor} />}
+            {support === 'untested' && <TestRow monitor={monitor} testing={testing} />}
+            {!testing && (full || allowed) && <ConnectionRow monitor={monitor} />}
+            {!testing && !full && <ReportRow monitor={monitor} />}
+            {support === 'measured' && <ShareRow model={model} />}
           </>
         )}
       </div>

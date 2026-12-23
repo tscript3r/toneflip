@@ -30,6 +30,12 @@ test.each<[string, State, string, string]>([
     'The program is visible on the XG27ACMG and the T24h-20.',
   ],
   [
+    'a program that only runs',
+    two({ active: TARKOV, reason: 'running' }, TARKOV, RACING),
+    'Escape from Tarkov is on',
+    'It stays on the XG27ACMG until the program ends.',
+  ],
+  [
     'a pick',
     sample({ active: TARKOV, reason: 'picked' }),
     'Escape from Tarkov is on',

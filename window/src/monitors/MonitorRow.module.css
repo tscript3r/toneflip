@@ -4,6 +4,7 @@
   align-items: center;
   gap: 0 16px;
   min-height: 57px;
+  padding: 8px 0;
   border-top: 1px solid var(--line);
 }
 
@@ -17,7 +18,6 @@
 }
 
 .notes {
-  padding-bottom: 8px;
   color: var(--low);
   font-size: 14px;
   overflow-wrap: anywhere;

@@ -2,11 +2,13 @@
 
 use crate::app::App;
 use crate::code::Level;
+use crate::config::Trigger;
 use crate::hardware::Connected;
 use crate::look::{Levels, Look};
 use crate::names::{ModelId, ProfileId};
 use crate::protocol::{Monitor, Problem, Profile, Reason, State};
 use crate::screen::Screen;
+use crate::trial::Trial;
 use crate::vendors;
 
 /// The four tray icons.
@@ -64,8 +66,13 @@ impl App {
             _ if self.showing.is_some() => Reason::Showing,
             _ if !self.switcher.is_automatic() => Reason::Paused,
             _ if self.switcher.is_picked() => Reason::Picked,
-            _ if active == ProfileId::Desktop => Reason::NoGame,
-            _ => Reason::Game,
+            _ => match &active {
+                ProfileId::Desktop => Reason::NoGame,
+                ProfileId::Game(name) => match self.config.game(name).map(|game| game.trigger) {
+                    Some(Trigger::Running) => Reason::Running,
+                    _ => Reason::Game,
+                },
+            },
         };
         (self.showing.clone().unwrap_or(active), reason)
     }
@@ -76,6 +83,7 @@ impl App {
         let first = Profile {
             name: ProfileId::Desktop,
             programs: Vec::new(),
+            trigger: None,
             looks: connected().filter_map(|model| Some((model.clone(), desktop(model)?.clone()))).collect(),
         };
         let games = self.config.games.iter().map(|game| {
@@ -87,6 +95,7 @@ impl App {
             Profile {
                 name: ProfileId::Game(game.name.clone()),
                 programs: game.programs.clone(),
+                trigger: Some(game.trigger),
                 looks: connected().filter_map(look).collect(),
             }
         });
@@ -115,7 +124,7 @@ impl App {
             name,
             short_name,
             note: description.map_or(String::new(), |description| description.note.clone()),
-            full: screen.full,
+            support: screen.support,
             answers: screen.time.is_some() && !silent,
             time: screen.time.map(|time| time.as_millis()),
             allowed,
@@ -127,6 +136,7 @@ impl App {
             vibrance: screen.vibrance,
             hue: screen.hue,
             report: self.reports.get(&connected.screen).cloned(),
+            test: self.trial.as_ref().filter(|trial| trial.screen == connected.screen).map(Trial::shown),
         }
     }
 
@@ -149,8 +159,9 @@ impl App {
             let known = self.config.monitors.get(&screen.connected.model);
             let monitor = self.monitor(screen).short_name;
             let shown = self.shown.get(id).filter(|_| targets.contains_key(id)).cloned().unwrap_or_default();
-            // A described model can take commands, so it is worth saying when it doesn't. Others may not be able to.
-            let never_answered = screen.full && screen.time.is_none() && known.is_none_or(|known| known.allowed);
+            // A tested model can take commands, so it is worth saying when it doesn't. Others may not be able to.
+            let never_answered =
+                screen.support.is_tested() && screen.time.is_none() && known.is_none_or(|known| known.allowed);
             if shown.silent && shown.profile != ProfileId::Desktop && self.wanted(id) == ProfileId::Desktop {
                 problems.push(Problem::NotBack { monitor: monitor.clone(), profile: shown.profile });
             } else if shown.silent || never_answered {

@@ -2,7 +2,7 @@
 
 # Toneflip
 
-Each game or other program gets its own picture. Toneflip changes your monitor's own settings, and the graphics card's colours if you want, while the program is visible. When it is hidden, minimised or closed, your normal picture comes back.
+Each game or other program gets its own picture. Toneflip changes your monitor's own settings, and the graphics card's colours if you want, while the program is visible. When it is hidden, minimised or closed, your normal picture comes back. If you prefer, a profile can also stay on until its program is closed.
 
 It is a free Windows 11 app that waits in the tray.
 
@@ -13,7 +13,7 @@ It is a free Windows 11 app that waits in the tray.
 ## Install and use it
 
 1. Download the setup from the [latest release](../../releases/latest) and start it. It needs no administrator rights. The setup has no signature yet, so Windows may warn you about an unknown publisher.
-2. Your present picture is saved as the Desktop profile. Toneflip goes back to it whenever no added program is visible.
+2. Your present picture is saved as the Desktop profile. Toneflip goes back to it whenever no other profile is on.
 3. Start a game or another program, double-click Toneflip's icon next to the clock, and choose **Add**. Every change shows at once while the program is visible.
 
 Toneflip starts with Windows. You can turn that off in its settings. To remove it, use Windows' list of installed apps. It then asks whether to delete your profiles.
@@ -36,7 +36,11 @@ No game maker has reviewed Toneflip. For games with anti-cheat, use only the mon
 
 ## Monitors
 
-Toneflip works with every monitor that accepts commands from the PC. Models with a description file in [`monitors/`](monitors) get all their settings. Other models get brightness, contrast, colour temperature and red, green and blue, as far as the monitor supports them.
+Toneflip works with every monitor that accepts commands from the PC. How much it can change depends on the model. The Monitors page shows which of these yours has:
+
+- **Full support:** every setting was tried on this model. It has a description file in [`monitors/`](monitors).
+- **Full settings, not tested on this model:** picture modes and extra settings from the maker's usual codes, as far as your monitor confirms them. This is for many gaming monitors of ASUS (ROG and TUF), LG (UltraGear), AOC and Samsung (Odyssey). Select **Test my monitor**, and Toneflip tries every setting in about two minutes and puts it back. Then your model has full support on your PC, and you can share the result.
+- **Standard settings:** brightness, contrast, colour temperature and red, green and blue, as far as the monitor supports them.
 
 ## Build it yourself
 

@@ -70,7 +70,7 @@ impl Sending<'_> {
             applied.known.mode = Some(now);
             if let Some(wanted) = look.mode.filter(|mode| *mode != now) {
                 self.before_write(applied)?;
-                if line.write(picture.code, wanted).ok_or(Ended::Silent)? == Written::Refused {
+                if now.means_off() || line.write(picture.code, wanted).ok_or(Ended::Silent)? == Written::Refused {
                     // The other settings are meant for a mode that is not on, so they must not be sent.
                     applied.refused.push("Picture mode".into());
                     return Ok(());
@@ -109,6 +109,12 @@ impl Sending<'_> {
         // A level from the config file is sent only if the monitor is known to have it.
         let known = |level: &Level| setting.accepts(*level) || earlier == Some(*level);
         let Some(wanted) = own.or(earlier).filter(known) else { return Ok(()) };
+        if setting.is_off(now) {
+            // It may be back the next time, so this answer must not count as its level.
+            applied.known.levels.remove(id);
+            applied.refused.push(setting.name.clone());
+            return Ok(());
+        }
         if wanted != now {
             self.before_write(applied)?;
             if own.is_some() {
@@ -164,7 +170,10 @@ pub fn capture(line: &mut Line, description: &Description) -> Option<Look> {
     let mut look = Look { mode, ..Look::default() };
     for setting in &description.settings {
         if description.usable(&setting.id, mode, &look.settings) {
-            look.settings.insert(setting.id.clone(), line.read(setting.code)?.level);
+            let level = line.read(setting.code)?.level;
+            if !setting.is_off(level) {
+                look.settings.insert(setting.id.clone(), level);
+            }
         }
     }
     Some(look)
@@ -253,6 +262,26 @@ mod tests {
         let applied = desk.apply(&look(3, &[("gamma", 80), ("temperature", 7), ("brightness", 300)]));
         assert_eq!((applied.ended, applied.refused), (Ended::Done, vec![]));
         assert_eq!(desk.fake.writes(), ["1 DC=3"]);
+    }
+
+    #[test]
+    fn nothing_is_sent_to_a_setting_that_is_off_right_now() {
+        let mut desk = Desk::new(ASUS, asus());
+        desk.fake.monitor(ASUS, |monitor| {
+            monitor.mode = 7;
+            monitor.set(0xE5, 0xFD);
+        });
+        assert!(!desk.capture().unwrap().settings.contains_key(&id("shadow-boost")));
+        let applied = desk.apply(&look(7, &[("shadow-boost", 3), ("brightness", 90)]));
+        assert_eq!((applied.ended, applied.refused), (Ended::Done, vec!["Shadow Boost".to_owned()]));
+        assert_eq!(
+            (applied.known.levels, desk.fake.take_writes()),
+            (levels(&[("brightness", 90)]), vec!["1 10=90".into()])
+        );
+
+        desk.fake.monitor(ASUS, |monitor| monitor.mode = 0xFD);
+        assert_eq!(desk.apply(&look(7, &[("brightness", 50)])).refused, ["Picture mode"]);
+        assert_eq!(desk.fake.writes(), [""; 0]);
     }
 
     #[test]

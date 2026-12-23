@@ -19,6 +19,7 @@ const curve = () => document.querySelector('path')?.getAttribute('fill');
 test.each<[State['reason'], State['active'], string, string, RegExp]>([
   ['no-game', DESKTOP, 'Desktop', 'On while no added program is visible', /^url/],
   ['game', TARKOV, 'Escape from Tarkov', 'On while the program is visible', /^url/],
+  ['running', TARKOV, 'Escape from Tarkov', 'On while the program runs', /^url/],
   ['picked', TARKOV, 'Escape from Tarkov', 'Picked by you', /^url/],
   ['showing', TARKOV, 'Escape from Tarkov', 'Shown live from the window', /^url/],
   ['paused', DESKTOP, 'Paused', 'The monitor stays as it is', /^#A6A6A6$/],

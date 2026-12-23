@@ -14,6 +14,7 @@ use toneflip_core::app::{App, Ask};
 use toneflip_core::front::{WindowId, Windows};
 use toneflip_core::inbox::Inbox;
 use toneflip_core::library;
+use toneflip_core::measured::MeasuredModels;
 use toneflip_core::names::{ModelId, ScreenId};
 use toneflip_core::protocol::{Command, Order, State};
 use toneflip_core::store::Store;
@@ -26,6 +27,7 @@ pub struct Program {
     place: Place,
     app: App,
     store: Store,
+    measured: MeasuredModels,
     windows: Box<dyn Windows>,
     hardware: Arc<Inbox>,
     /// What the hardware thread was told last.
@@ -59,8 +61,9 @@ impl Program {
         // A change must hold for two looks. This way, a game that is visible already gets its profile at once.
         app.tick(&mut windows);
         app.tick(&mut windows);
-        let hardware = start_hardware(&app, sender.clone());
+        let hardware = start_hardware(&app, MeasuredModels::new(&place.folder), sender.clone());
         let mut program = Program {
+            measured: MeasuredModels::new(&place.folder),
             place,
             app,
             store,
@@ -149,6 +152,12 @@ impl Program {
                     self.look_at_settings();
                 }
                 Ask::SaveReport(screen, model, text) => self.save_report(screen, &model, &text),
+                Ask::SaveDescription(description) => {
+                    // If it can't be saved, the window still shows the names, and the user can try again.
+                    if self.measured.save(&description).is_ok() {
+                        self.app.description_saved();
+                    }
+                }
                 Ask::OpenWindow => self.open(&Order::Open),
                 Ask::Quit => drop(self.sender.send(Incoming::Quit)),
             }
@@ -209,7 +218,7 @@ impl Program {
     /// Brings the Desktop profile back, and waits for the hardware thread and the window program.
     fn end(mut self) {
         self.app.leave();
-        self.aim();
+        self.settle();
         self.hardware.stop();
         let mut running = 1 + usize::from(self.window.take().is_some());
         let latest = Instant::now() + LONGEST_END;
@@ -227,11 +236,12 @@ impl Program {
 }
 
 /// Everything that talks to the monitors and the graphics card runs in a thread of its own, because it takes long.
-fn start_hardware(app: &App, program: Sender<Incoming>) -> Arc<Inbox> {
+fn start_hardware(app: &App, measured: MeasuredModels, program: Sender<Incoming>) -> Arc<Inbox> {
     let (inbox, before) = (Arc::new(Inbox::default()), app.before());
     let work = inbox.clone();
     thread::spawn(move || {
-        let worker = Worker::new(pc::hardware(), library::find, before);
+        let worker =
+            Worker::new(pc::hardware(), library::find, before).with_measured(move |model| measured.find(model));
         worker.run(&work, |event| drop(program.send(Incoming::Hardware(event))));
         let _ = program.send(Incoming::HardwareEnded);
     });

@@ -3,11 +3,12 @@
 //! `window/src/protocol.ts` has the same types. A test compares both through `window/src/test/state.json`.
 
 use crate::code::Level;
-use crate::config::Theme;
+use crate::config::{Theme, Trigger};
 use crate::description::{Mode, Setting, StartingLook};
 use crate::graphics::Graphics;
 use crate::look::{Levels, Look};
 use crate::names::{ModelId, ProfileId, ProfileName, ProgramName, ScreenId, SettingId};
+use crate::support::Support;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
@@ -59,6 +60,11 @@ pub enum Command {
     Remove {
         profile: ProfileName,
     },
+    /// When a game's profile is on.
+    Trigger {
+        profile: ProfileName,
+        trigger: Trigger,
+    },
     Allow {
         model: ModelId,
         on: bool,
@@ -69,6 +75,20 @@ pub enum Command {
     },
     Report {
         screen: ScreenId,
+    },
+    /// Test what this monitor can do.
+    Test {
+        screen: ScreenId,
+    },
+    /// The user does not want the test or its result.
+    StopTest,
+    /// Show a picture mode of the tested monitor.
+    ShowMode {
+        level: Level,
+    },
+    /// The names of the tested monitor's picture modes are right now. This saves the model.
+    NameModes {
+        names: Vec<String>,
     },
     Autostart {
         on: bool,
@@ -122,7 +142,10 @@ pub struct State {
 #[serde(rename_all = "kebab-case")]
 pub enum Reason {
     NoGame,
+    /// A monitor shows the program.
     Game,
+    /// The program runs, and that is enough for its profile.
+    Running,
     Picked,
     Showing,
     Paused,
@@ -132,6 +155,8 @@ pub enum Reason {
 pub struct Profile {
     pub name: ProfileId,
     pub programs: Vec<ProgramName>,
+    /// None: the Desktop profile, which is on whenever no other one is.
+    pub trigger: Option<Trigger>,
     /// One look for every connected model.
     pub looks: BTreeMap<ModelId, Look>,
 }
@@ -145,8 +170,7 @@ pub struct Monitor {
     pub name: String,
     pub short_name: String,
     pub note: String,
-    /// It has a description file.
-    pub full: bool,
+    pub support: Support,
     pub answers: bool,
     /// Milliseconds.
     pub time: Option<u128>,
@@ -163,6 +187,43 @@ pub struct Monitor {
     pub hue: bool,
     /// The file with the report, once there is one.
     pub report: Option<String>,
+    pub test: Option<Test>,
+}
+
+/// How far the test of a monitor is.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+#[serde(tag = "step", rename_all = "kebab-case")]
+pub enum Test {
+    Running {
+        done: usize,
+        total: usize,
+    },
+    /// The monitor gets its own levels back.
+    Stopping,
+    /// It has a result. The user compares the names with the monitor's own menu.
+    Naming {
+        modes: Vec<ModeName>,
+    },
+    Failed {
+        why: Why,
+    },
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct ModeName {
+    pub level: Level,
+    pub name: String,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum Why {
+    /// A game's profile is on, or HDR is.
+    Busy,
+    /// A game started, or the monitors changed.
+    Interrupted,
+    /// The monitor stopped answering, so it may not have all of its levels back.
+    NoAnswer,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize)]

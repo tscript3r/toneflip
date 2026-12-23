@@ -3,8 +3,9 @@
 use serde::{Deserialize, Serialize};
 use std::fmt;
 
-/// Factory resets, input selection, saving to the monitor's memory and power. Toneflip never sends these.
-const BLOCKED: [u8; 8] = [0x04, 0x05, 0x06, 0x08, 0x0A, 0x60, 0xB0, 0xD6];
+/// Factory resets, input selection, saving to the monitor's memory and power. With the last three, some monitors write to
+/// the memory of their own program, which can break them for good. Toneflip never sends these.
+pub(crate) const BLOCKED: [u8; 11] = [0x04, 0x05, 0x06, 0x08, 0x0A, 0x60, 0xB0, 0xD6, 0xEF, 0xF1, 0xFE];
 
 /// A code that Toneflip may send. A blocked code can't become a `Code`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Deserialize)]
@@ -46,6 +47,13 @@ impl fmt::Display for BlockedCode {
 #[serde(transparent)]
 pub struct Level(pub u16);
 
+impl Level {
+    /// Some monitors answer this for a setting that can't be changed right now or that they don't have.
+    pub fn means_off(self) -> bool {
+        (0xFD..=0xFF).contains(&self.0)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -56,6 +64,9 @@ mod tests {
             assert_eq!(Code::try_from(code), Err(BlockedCode(code)));
         }
         assert_eq!(BlockedCode(0xD6).to_string(), "code 0xD6 is blocked for every monitor");
+        for code in [0xEF, 0xF1, 0xFE] {
+            assert_eq!(Code::try_from(code), Err(BlockedCode(code)), "it can break a monitor");
+        }
         assert_eq!(Code::try_from(0x10), Ok(Code::BRIGHTNESS));
         assert_eq!(Code::BRIGHTNESS.get(), 0x10);
     }

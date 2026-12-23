@@ -15,7 +15,11 @@ export type Level = Kind<number, 'level'>;
 export const DESKTOP = 'Desktop' as ProfileId;
 
 export type Theme = 'system' | 'dark' | 'light';
-export type Reason = 'no-game' | 'game' | 'picked' | 'showing' | 'paused';
+/** When a game's profile is on: while a monitor shows its program, or from the start of the program to its end. */
+export type Trigger = 'visible' | 'running';
+export type Reason = 'no-game' | 'game' | 'running' | 'picked' | 'showing' | 'paused';
+/** How much Toneflip knows about a model. `measured`: the user has tested it on this PC. */
+export type Support = 'standard' | 'untested' | 'measured' | 'full';
 export type Levels = Partial<Record<SettingId, Level>>;
 
 export interface Graphics {
@@ -44,6 +48,8 @@ export interface StartingLook extends Look {
 export interface Profile {
   name: ProfileId;
   programs: ProgramName[];
+  /** Null: the Desktop profile, which is on whenever no other one is. */
+  trigger: Trigger | null;
   looks: Partial<Record<ModelId, Look>>;
 }
 
@@ -77,8 +83,7 @@ export interface Monitor {
   name: string;
   shortName: string;
   note: string;
-  /** It has a description file. */
-  full: boolean;
+  support: Support;
   answers: boolean;
   /** Milliseconds. */
   time: number | null;
@@ -93,7 +98,23 @@ export interface Monitor {
   vibrance: boolean;
   hue: boolean;
   report: string | null;
+  test: Test | null;
 }
+
+export interface ModeName {
+  level: Level;
+  name: string;
+}
+
+/** How far the test of a monitor is. */
+export type Test =
+  | { step: 'running'; done: number; total: number }
+  /** The monitor gets its own levels back. */
+  | { step: 'stopping' }
+  /** It has a result. The user compares the names with the monitor's own menu. */
+  | { step: 'naming'; modes: ModeName[] }
+  /** Busy: a game's profile is on, or HDR is. No answer: the monitor may not have all of its levels back. */
+  | { step: 'failed'; why: 'busy' | 'interrupted' | 'no-answer' };
 
 export interface Program {
   title: string;
@@ -140,10 +161,17 @@ export type Command =
   | { type: 'programs' }
   | { type: 'add'; name: string; program: string; look: string }
   | { type: 'remove'; profile: ProfileId }
+  | { type: 'trigger'; profile: ProfileId; trigger: Trigger }
   | { type: 'allow'; model: ModelId; on: boolean }
   | { type: 'look-again' }
   | { type: 'time'; screen: ScreenId }
   | { type: 'report'; screen: ScreenId }
+  | { type: 'test'; screen: ScreenId }
+  /** Also for a result that the user does not want, and for a failure that was read. */
+  | { type: 'stop-test' }
+  | { type: 'show-mode'; level: Level }
+  /** In the order of the modes. This saves the model. */
+  | { type: 'name-modes'; names: string[] }
   | { type: 'autostart'; on: boolean }
   | { type: 'news'; on: boolean }
   | { type: 'theme'; theme: Theme }

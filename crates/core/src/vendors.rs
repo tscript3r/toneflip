@@ -32,7 +32,7 @@ const VENDORS: [(&str, &str); 24] = [
 
 /// The long and the short name. `own` is the name the monitor gives itself, `answer` the one in its capabilities.
 pub fn names(model: &ModelId, own: &str, answer: Option<&str>) -> (String, String) {
-    let code = &model.as_str()[..3];
+    let code = model.maker();
     let vendor = VENDORS.iter().find(|(known, _)| *known == code).map(|(_, name)| *name);
     let short = |name: &str| {
         let without = |start: &str| name.get(..start.len()).filter(|found| found.eq_ignore_ascii_case(start));

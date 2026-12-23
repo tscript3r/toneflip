@@ -106,7 +106,12 @@ impl Setting {
         }
     }
 
-    fn choices(&self) -> &[Choice] {
+    /// Whether the monitor says with this answer that the setting can't be changed right now.
+    pub fn is_off(&self, now: Level) -> bool {
+        now.means_off() && !self.accepts(now)
+    }
+
+    pub(crate) fn choices(&self) -> &[Choice] {
         match &self.scale {
             Scale::Choices(choices) => choices,
             Scale::Slider { .. } => &[],
@@ -127,7 +132,7 @@ impl Description {
         Ok(description)
     }
 
-    fn check(&self) -> Result<(), String> {
+    pub(crate) fn check(&self) -> Result<(), String> {
         for (at, setting) in self.settings.iter().enumerate() {
             if self.settings[..at].iter().any(|other| other.id == setting.id || other.code == setting.code) {
                 return Err(format!("{} is there twice", setting.id.as_str()));
@@ -155,18 +160,31 @@ impl Description {
             mode.locks.iter().try_for_each(|id| self.check_setting(id))?;
             mode.levels.iter().try_for_each(|(id, &level)| self.check_level(id, level))?;
         }
-        for StartingLook { name, look, .. } in &self.looks {
-            let mut levels =
-                look.mode.and_then(|mode| self.mode(mode)).map(|mode| mode.levels.clone()).unwrap_or_default();
-            levels.extend(look.settings.clone());
-            for (id, &level) in &look.settings {
-                self.check_level(id, level)?;
-                if !self.usable(id, look.mode, &levels) {
-                    return Err(format!("the look {name} can't change {} in its picture mode", id.as_str()));
-                }
+        self.looks.iter().try_for_each(|look| self.check_look(look))
+    }
+
+    fn check_look(&self, StartingLook { name, look, .. }: &StartingLook) -> Result<(), String> {
+        let mode = look.mode.and_then(|mode| self.mode(mode));
+        if look.mode.is_some() && mode.is_none() {
+            return Err(format!("the look {name} has no picture mode of this monitor"));
+        }
+        let mut levels = mode.map(|mode| mode.levels.clone()).unwrap_or_default();
+        levels.extend(look.settings.clone());
+        for (id, &level) in &look.settings {
+            self.check_level(id, level)?;
+            if !self.usable(id, look.mode, &levels) {
+                return Err(format!("the look {name} can't change {} in its picture mode", id.as_str()));
             }
         }
         Ok(())
+    }
+
+    /// Takes the first of the own looks with each name that this monitor can show, or else the graphics card's look.
+    pub(crate) fn with_usable_looks(mut self) -> Description {
+        let own = std::mem::take(&mut self.looks);
+        let usable = |name: &str| own.iter().find(|look| look.name == name && self.check_look(look).is_ok()).cloned();
+        let looks = standard_looks().into_iter().map(|standard| usable(&standard.name).unwrap_or(standard)).collect();
+        Description { looks, ..self }
     }
 
     fn check_setting(&self, id: &SettingId) -> Result<(), String> {
@@ -372,7 +390,7 @@ mod tests {
 
     #[test]
     fn a_blocked_code_fails_the_file() {
-        for blocked in ["0x04", "0x05", "0x06", "0x08", "0x0A", "0x60", "0xB0", "0xD6"] {
+        for blocked in crate::code::BLOCKED {
             assert!(problem("code = 0x10", &format!("code = {blocked}")).contains("is blocked for every monitor"));
             assert!(problem("code = 0xDC", &format!("code = {blocked}")).contains("is blocked for every monitor"));
         }
@@ -401,6 +419,7 @@ mod tests {
         assert_eq!(problem("{ gamma = 80 }", "{ gamma = 90 }"), "AUS0001: gamma has no level 90");
         let locked = problem("mode = 1\n", "mode = 2\n");
         assert_eq!(locked, "AUS0001: the look Bright can't change gamma in its picture mode");
+        assert_eq!(problem("mode = 1\n", "mode = 3\n"), "AUS0001: the look Bright has no picture mode of this monitor");
     }
 
     #[test]

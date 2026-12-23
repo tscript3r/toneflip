@@ -28,6 +28,8 @@ pub trait Windows {
     fn shown_on(&mut self, window: WindowId) -> Option<ScreenId>;
     /// All visible windows that the Alt-Tab view would show, front to back.
     fn open(&mut self) -> Vec<Window>;
+    /// Every running program, also those without a window.
+    fn running(&mut self) -> Vec<ProgramName>;
 }
 
 /// Parts of Windows that come to the front without taking a game's place: the desktop, the taskbar, its hidden icons,

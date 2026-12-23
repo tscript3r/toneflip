@@ -1,0 +1,48 @@
+# Samsung Odyssey with new firmware. The numbers are those of Samsung Display Manager, as
+# https://github.com/deddroid/odyssey-ctl describes them (MIT), and they are right on the OLED G6 (G60SD).
+#
+# Samsung Display Manager first sends EB=A1 to get the full list. Toneflip does not: the monitor also takes these codes
+# without it, and other levels of EB change the monitor for good. So these codes are in no list, and only a monitor that
+# answers them with a level that fits is taken for one of these.
+#
+# Left out on purpose: the colour tone (14). It has five levels of its own, but some of these monitors list the standard
+# ones, so nobody can tell which of the two a model means.
+makers = ["SAM"]
+# The numbers of the picture modes mean something else while the input is set to AV.
+only-while = { code = 0xE4, level = 0 }
+note = "Samsung’s usual picture modes and settings, as far as this monitor answers them. Nobody has tested them on this model yet."
+
+[picture-mode]
+code = 0x2D
+listing = "optional"
+modes = [
+    { level = 0, name = "Entertain" },
+    { level = 1, name = "Graphic" },
+    { level = 2, name = "Eco" },
+    { level = 3, name = "Game Standard" },
+    { level = 4, name = "RPG" },
+    { level = 5, name = "RTS" },
+    { level = 6, name = "FPS" },
+    { level = 7, name = "Sports" },
+    { level = 8, name = "Original" },
+    { level = 9, name = "Custom" },
+]
+
+[[settings]]
+id = "shadow-boost"
+name = "Black Equalizer"
+code = 0x2F
+listing = "optional"
+slider = { highest = 10 }
+
+[[looks]]
+name = "Brighter shadows"
+note = "Black Equalizer 8"
+mode = 9
+settings = { shadow-boost = 8 }
+
+[[looks]]
+name = "Deeper blacks"
+note = "Black Equalizer 2"
+mode = 9
+settings = { shadow-boost = 2 }

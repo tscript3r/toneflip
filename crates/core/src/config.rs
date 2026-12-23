@@ -30,11 +30,30 @@ pub enum Theme {
     Light,
 }
 
+/// When a game's profile is on.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Trigger {
+    /// While a monitor shows one of its programs.
+    #[default]
+    Visible,
+    /// From the start of one of its programs to its end.
+    Running,
+}
+
+impl Trigger {
+    fn is_default(&self) -> bool {
+        *self == Trigger::default()
+    }
+}
+
 /// A game's profile.
 #[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
 pub struct Game {
     pub name: ProfileName,
     pub programs: Vec<ProgramName>,
+    #[serde(default, skip_serializing_if = "Trigger::is_default")]
+    pub trigger: Trigger,
     #[serde(default)]
     pub monitors: BTreeMap<ModelId, Look>,
 }
@@ -80,6 +99,11 @@ impl Config {
         self.games.iter().find(|game| game.programs.contains(program))
     }
 
+    /// The programs whose profile is on for as long as they run.
+    pub fn kept_on(&self) -> Vec<&ProgramName> {
+        self.games.iter().filter(|game| game.trigger == Trigger::Running).flat_map(|game| &game.programs).collect()
+    }
+
     /// What a profile wants on a monitor. A game that says nothing about this monitor leaves the Desktop look on it.
     pub fn look(&self, profile: &ProfileId, model: &ModelId) -> Option<&Look> {
         let own = match profile {
@@ -112,7 +136,10 @@ impl Config {
         }
         match self.games.iter_mut().find(|game| game.name == name) {
             Some(game) => game.programs.push(program),
-            None => self.games.push(Game { name, programs: vec![program], monitors: looks }),
+            None => {
+                let trigger = Trigger::default();
+                self.games.push(Game { name, programs: vec![program], trigger, monitors: looks });
+            }
         }
         Ok(())
     }
@@ -190,11 +217,18 @@ pub mod tests {
             Known { allowed: true, used: true, calibration: Some(Ramp::linear()), before: Before::default() };
         known.before.keep(Some(Level(7)), &SettingId::new("gamma").unwrap(), Level(120));
         config.monitors.insert(asus, known);
+        assert!(!toml::to_string_pretty(&config).unwrap().contains("trigger"));
+        config.games[0].trigger = Trigger::Running;
 
         let text = toml::to_string_pretty(&config).unwrap();
-        for line in
-            ["theme = \"dark\"", "[desktop.AUS1B5E]", "name = \"Escape from Tarkov\"", "shadow-boost = 3", "mode = 7"]
-        {
+        for line in [
+            "theme = \"dark\"",
+            "[desktop.AUS1B5E]",
+            "name = \"Escape from Tarkov\"",
+            "shadow-boost = 3",
+            "mode = 7",
+            "trigger = \"running\"",
+        ] {
             assert!(text.contains(line), "{line} is missing in:\n{text}");
         }
         assert_eq!(toml::from_str::<Config>(&text).unwrap(), config);

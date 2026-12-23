@@ -1,0 +1,25 @@
+# AOC gaming monitors, such as the 24G2, the CQ27G2 and the AG271QX. The numbers are those of AOC's own G-Menu, as
+# https://github.com/ericksantos2/aoc-control-studio describes them.
+#
+# Left out on purpose: everything behind the code F8, such as Shadow Control. AOC packs a second list of codes into it.
+makers = ["AOC"]
+# FPS, RTS and Racing.
+requires = [11, 12, 13]
+note = "AOC’s usual game modes, as far as this monitor lists them. Nobody has tested them on this model yet."
+
+[picture-mode]
+code = 0xDC
+modes = [
+    { level = 0, name = "Game mode off" },
+    { level = 11, name = "FPS", locks = ["brightness", "contrast"] },
+    { level = 12, name = "RTS", locks = ["brightness", "contrast"] },
+    { level = 13, name = "Racing", locks = ["brightness", "contrast"] },
+    { level = 14, name = "Gamer 1", locks = ["brightness", "contrast"] },
+    { level = 15, name = "Gamer 2", locks = ["brightness", "contrast"] },
+    { level = 16, name = "Gamer 3", locks = ["brightness", "contrast"] },
+]
+
+[[looks]]
+name = "Neutral"
+note = "Game mode off"
+mode = 0

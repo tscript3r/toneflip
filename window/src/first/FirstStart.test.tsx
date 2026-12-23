@@ -22,6 +22,13 @@ test('shows the monitors that are ready', () => {
   expect(screen.getAllByRole('img', { name: 'Ready' })).toHaveLength(2);
 });
 
+test('says that a model was not tested', () => {
+  const state = sample();
+  monitorsOf(state)[1].support = 'untested';
+  render(<FirstStart state={state} onAddGame={onAddGame} />);
+  expect(monitors()[1]).toBe('2Lenovo ThinkVision T24h-20Full settings, not tested on this model');
+});
+
 test('shows a monitor that does not answer, and the problem', async () => {
   const state = sample({ problems: [{ type: 'silent', monitor: 'XG27ACMG' }] });
   monitorsOf(state)[0].answers = false;

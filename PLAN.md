@@ -41,9 +41,11 @@ The tray program starts the window program and talks to it through its standard 
 ## Monitors
 
 - **A description file per model** (`monitors/asus-xg27acmg.toml`): the names of its picture modes, its extra settings, their codes and values, and which settings each mode locks. A new model needs a new file, not new code.
-- **Unknown models** get brightness, contrast, colour temperature and red, green, blue, as far as the monitor says it supports them.
+- **A table per maker** (`monitors/families/`): gives a model without a file its picture modes and extra settings, as far as the monitor confirms them. The window says that nobody has tested them on this model.
+- **"Test my monitor"** tries every setting of such a model in every picture mode, puts it back and lets the user check the names of the modes. The result is a description file in `%APPDATA%\Toneflip\monitors`. The test ends at once when a game's profile goes on, and then puts everything back.
+- **Other models** get brightness, contrast, colour temperature and red, green, blue, as far as the monitor says it supports them.
 - **"Make a report"** saves what a monitor supports as a text file. The user reads it and shares it. The app sends nothing.
-- **Blocked for every model:** power, factory reset, input selection and saving to the monitor's memory. A description file that contains one of these codes fails its test.
+- **Blocked for every model:** power, factory reset, input selection, saving to the monitor's memory, and three codes that can overwrite the program of some monitors. A description file that contains one of these codes fails its test.
 - Monitors are found by model, because Windows can renumber displays. New models start with "Profiles may change this monitor" off.
 
 ## What a profile can change
@@ -66,6 +68,7 @@ A profile keeps its settings per monitor model. Every setting can be left alone:
 ## When it switches
 
 - The front window on a monitor decides. If its program belongs to a profile, that profile is on. Otherwise the Desktop profile is.
+- Each profile can be on "while its window is visible" (the default) or "while the program runs". A running program's profile stays on the monitor that showed it last. If it has had no window for 5 seconds, it is on for every monitor. What a monitor shows comes before what only runs.
 - Clicking on another monitor changes nothing while the game is still visible.
 - The Start menu, taskbar, Alt-Tab view, NVIDIA overlay and Toneflip itself don't count.
 - The app asks Windows twice a second. A change must hold for two checks (up to 1 second), so a quick Alt-Tab does nothing.
@@ -181,7 +184,7 @@ Tested on this PC on 2026-12-22 unless marked otherwise.
 | `0xE0` | Overdrive | 0-20 |
 | `0xE3`, `0xE4`, `0xEA` | Crosshair, timer, FPS counter | Leave alone |
 
-- Blocked for every model: `0x04`, `0x05`, `0x06`, `0x08`, `0x0A` (factory resets), `0x60` (input), `0xB0` (save), `0xD6` (power). Never write an unknown code.
+- Blocked for every model: `0x04`, `0x05`, `0x06`, `0x08`, `0x0A` (factory resets), `0x60` (input), `0xB0` (save), `0xD6` (power), and `0xEF`, `0xF1`, `0xFE`, which write to the memory of the monitor's own program on some models (found in the firmware of the ASUS PG42UQ). Never write an unknown code.
 - Each picture mode keeps its own values in the monitor. Tested for all nine: one write to `0xDC` swaps the whole look in 0.3 to 0.8 seconds.
 - The ASUS is in sRGB now: brightness 65, contrast 80, 6500K, gamma 2.2, saturation 50, Shadow Boost off, overdrive 10. Mode User holds brightness 80, contrast 80, custom temperature with 100/100/100, gamma 2.2 (the user changed it from 2.6), saturation 50, Shadow Boost 2. Tests must leave both exactly like this.
 

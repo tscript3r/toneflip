@@ -22,7 +22,7 @@ use std::{env, thread};
 use toneflip_core::fake::Fake;
 use toneflip_core::front::{Window, WindowId, Windows};
 use toneflip_core::hardware::{Clock, Hardware};
-use toneflip_core::names::ScreenId;
+use toneflip_core::names::{ProgramName, ScreenId};
 
 static PC: LazyLock<Fake> = LazyLock::new(Fake::default);
 
@@ -119,6 +119,10 @@ impl Windows for Desk {
 
     fn open(&mut self) -> Vec<Window> {
         PC.clone().open()
+    }
+
+    fn running(&mut self) -> Vec<ProgramName> {
+        PC.clone().running()
     }
 }
 

@@ -4,7 +4,7 @@ use crate::code::{Code, Level};
 use crate::front::{Window, WindowId, Windows};
 use crate::graphics::{Hue, Vibrance};
 use crate::hardware::{Clock, Colours, Connected, Displays, Hardware, Monitors, Ramps, Reading};
-use crate::names::ScreenId;
+use crate::names::{ProgramName, ScreenId};
 use crate::ramp::Ramp;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -24,6 +24,9 @@ pub struct World {
     pub monitors: Vec<FakeMonitor>,
     /// Front to back. A window that is not shown is hidden or minimised.
     pub windows: Vec<(Window, bool)>,
+    /// Running programs that have no window.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub programs: Vec<ProgramName>,
     #[serde(skip)]
     writes: Vec<String>,
     #[serde(skip)]
@@ -31,6 +34,9 @@ pub struct World {
     /// How often the graphics card was asked or told something.
     #[serde(skip)]
     pub card_calls: u32,
+    /// How often somebody asked for the running programs.
+    #[serde(skip)]
+    pub listed: u32,
 }
 
 #[derive(Clone, Deserialize, Serialize)]
@@ -50,6 +56,18 @@ pub struct FakeMonitor {
     /// While the first code has the first level, the second one is fixed at the second level.
     #[serde(default)]
     pub holds: Vec<((u8, u16), (u8, u16))>,
+    /// Codes that can't be changed in a picture mode.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub locks: BTreeMap<u16, Vec<u8>>,
+    /// The picture modes that it takes. Empty: every one.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub modes: Vec<u16>,
+    /// Codes with a level that they never take.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub refuses_levels: Vec<(u8, u16)>,
+    /// Codes that belong to one picture mode: a change of them switches the monitor to it.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub belongs: Vec<(u8, u16)>,
     /// How many more answers it gives before it goes silent. Without a number, it always answers.
     #[serde(default)]
     pub answers: Option<u32>,
@@ -108,10 +126,23 @@ impl FakeMonitor {
         self.get(code)
     }
 
+    fn takes(&self, code: u8, level: u16) -> bool {
+        let is_locked = self.locks.get(&self.mode).is_some_and(|locks| locks.contains(&code));
+        let is_no_mode = self.mode_code == Some(code) && !self.modes.is_empty() && !self.modes.contains(&level);
+        !is_locked
+            && !is_no_mode
+            && !self.refuses.contains(&code)
+            && !self.refuses_levels.contains(&(code, level))
+            && self.held(code).is_none()
+    }
+
     fn obey(&mut self, code: u8, level: u16) {
         if self.loses > 0 {
             self.loses -= 1;
-        } else if self.answers != Some(0) && !self.refuses.contains(&code) && self.held(code).is_none() {
+        } else if self.answers != Some(0) && self.takes(code, level) {
+            if let Some((_, mode)) = self.belongs.iter().find(|(own, _)| *own == code) {
+                self.mode = *mode;
+            }
             self.set(code, level);
             self.busy = self.busy_after_write;
         }
@@ -240,6 +271,13 @@ impl Windows for Fake {
     fn open(&mut self) -> Vec<Window> {
         self.world().windows.iter().filter(|(_, shown)| *shown).map(|(window, _)| window.clone()).collect()
     }
+
+    fn running(&mut self) -> Vec<ProgramName> {
+        let mut world = self.world();
+        world.listed += 1;
+        let with_window = world.windows.iter().map(|(window, _)| &window.program);
+        with_window.chain(&world.programs).cloned().collect()
+    }
 }
 
 #[cfg(test)]
@@ -251,7 +289,7 @@ mod for_unit_tests {
     use crate::capabilities::Capabilities;
     use crate::description::Description;
     use crate::look::Levels;
-    use crate::names::{ModelId, ProgramName, SettingId};
+    use crate::names::{ModelId, SettingId};
 
     pub const ASUS: &str = r"\\?\DISPLAY#AUS1B5E#5&1a2b&0&UID1#{e6f0}";
     pub const LENOVO: &str = r"\\?\DISPLAY#LEN61F0#5&1a2b&0&UID2#{e6f0}";
@@ -297,6 +335,21 @@ mod for_unit_tests {
             Fake::desk(&asus())
         }
 
+        /// The real ASUS as it was found: with its own answer, and with the modes and locks that its file describes.
+        pub fn real_asus() -> Fake {
+            let real = crate::library::find(&model(ASUS)).unwrap();
+            let fake = Fake::desk(&real);
+            let code = |id: &SettingId| real.setting(id).unwrap().code.get();
+            fake.monitor(ASUS, |monitor| {
+                let modes = &real.picture_mode.as_ref().unwrap().modes;
+                monitor.locks =
+                    modes.iter().map(|mode| (mode.level.0, mode.locks.iter().map(code).collect())).collect();
+                monitor.modes = modes.iter().map(|mode| mode.level.0).collect();
+                monitor.capabilities = include_str!("../../../monitors/captured/asus-xg27acmg.txt").into();
+            });
+            fake
+        }
+
         pub fn desk(description: &Description) -> Fake {
             let picture = description.picture_mode.as_ref().unwrap();
             let by_code = |levels: &Levels| {
@@ -314,6 +367,10 @@ mod for_unit_tests {
                 mode: 10,
                 levels: picture.modes.iter().map(|mode| (mode.level.0, by_code(&mode.levels))).collect(),
                 refuses: Vec::new(),
+                locks: BTreeMap::new(),
+                modes: Vec::new(),
+                refuses_levels: Vec::new(),
+                belongs: Vec::new(),
                 disturbs: vec![(0xE6, 0x14, 11)],
                 holds: vec![((0xE6, 4), (0x10, 20))],
                 answers: None,

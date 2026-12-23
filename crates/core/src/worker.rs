@@ -13,7 +13,9 @@ use crate::look::Look;
 use crate::names::{ModelId, ProfileId, ScreenId};
 use crate::ramp::Ramp;
 use crate::screen::{Found, Screen};
-use crate::{report, vendors};
+use crate::selftest::{Measured, Progress, SelfTest, Stopped};
+use crate::support::Support;
+use crate::{family, report, vendors};
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 use std::time::Duration;
@@ -42,17 +44,24 @@ pub enum Event {
     Timed(ScreenId, Option<Duration>),
     /// The text of a report. None: the monitor does not answer.
     Report(ScreenId, Option<String>),
+    /// How far the test of a monitor is, and how it ended.
+    Testing(Progress),
+    Tested(Result<Box<Measured>, Stopped>),
 }
 
 /// How long to wait before a monitor that did not answer gets another try.
 const TRY_AGAIN: Duration = Duration::from_secs(5);
 
+type FindModel = dyn Fn(&ModelId) -> Option<Description>;
+
 pub struct Worker {
     hardware: Hardware,
     find: fn(&ModelId) -> Option<Description>,
+    /// Finds a model that the user has tested on this PC.
+    measured: Box<FindModel>,
     before: BTreeMap<ModelId, Before>,
-    /// Models that were met since the start, and whether their description comes from a file.
-    descriptions: BTreeMap<ModelId, (Arc<Description>, bool)>,
+    /// Models that were met since the start.
+    descriptions: BTreeMap<ModelId, (Arc<Description>, Support)>,
     /// Models whose Desktop look is saved.
     saved: BTreeSet<ModelId>,
     screens: BTreeMap<ScreenId, Screen>,
@@ -75,6 +84,7 @@ impl Worker {
         Worker {
             hardware,
             find,
+            measured: Box::new(|_| None),
             before,
             descriptions: BTreeMap::new(),
             saved: BTreeSet::new(),
@@ -87,19 +97,23 @@ impl Worker {
         }
     }
 
+    pub fn with_measured(self, measured: impl Fn(&ModelId) -> Option<Description> + 'static) -> Worker {
+        Worker { measured: Box::new(measured), ..self }
+    }
+
     /// Works until the inbox says stop.
     pub fn run(mut self, inbox: &Inbox, mut post: impl FnMut(Event)) {
         loop {
             let work = inbox.wait(self.silent.then_some(TRY_AGAIN));
             let stop = work.stop;
-            self.turn(work, &|| inbox.has_newer(), &mut post);
+            self.turn(work, inbox, &mut post);
             if stop {
                 return;
             }
         }
     }
 
-    pub(crate) fn turn(&mut self, work: Work, replaced: &dyn Fn() -> bool, post: &mut dyn FnMut(Event)) {
+    pub(crate) fn turn(&mut self, work: Work, inbox: &Inbox, post: &mut dyn FnMut(Event)) {
         if work == Work::default() {
             // The wait is over: a silent monitor may be back, and Windows may have a new handle for it.
             self.detect(false, post);
@@ -122,13 +136,26 @@ impl Worker {
                     let text = self.report(&id);
                     post(Event::Report(id, text));
                 }
+                Job::Test(id) => {
+                    let result = self.test(&id, inbox, post);
+                    post(Event::Tested(result.map(Box::new)));
+                }
+                Job::Mode(id, level) => {
+                    self.levels.remove(&id);
+                    let description = self.screens.get(&id).and_then(|screen| screen.description.as_ref());
+                    if let Some(code) = description.and_then(|d| d.picture_mode.as_ref()).map(|picture| picture.code) {
+                        // The user sees whether it worked.
+                        let _ = Line::new(&mut self.hardware, &id).write(code, level);
+                    }
+                }
+                Job::Forget(model) => drop(self.descriptions.remove(&model)),
             }
         }
         if let Some(targets) = work.targets {
             self.forget_all_but(&targets.keys().cloned().collect());
             self.targets = targets;
         }
-        self.reach_targets(replaced, post);
+        self.reach_targets(&|| inbox.has_newer(), post);
     }
 
     /// Looks for monitors. One that is known and answers is not asked again, unless `check` is set.
@@ -157,11 +184,11 @@ impl Worker {
 
     fn meet(&mut self, connected: Connected) -> Screen {
         let id = connected.screen.clone();
-        let (description, full) = self.describe(&connected).unzip();
+        let (description, support) = self.describe(&connected).unzip();
         let (vibrance, hue) = (self.hardware.colours.vibrance(&id), self.hardware.colours.hue(&id));
-        let full = full.unwrap_or_default();
+        let support = support.unwrap_or_default();
         let (vibrance, hue) = (vibrance.is_some(), hue.is_some());
-        let mut screen = Screen { connected, description, full, time: None, found: None, vibrance, hue };
+        let mut screen = Screen { connected, description, support, time: None, found: None, vibrance, hue };
         if let Some(code) = first_code(&screen) {
             screen.time = Line::new(&mut self.hardware, &id).first_time(code);
         }
@@ -174,23 +201,28 @@ impl Worker {
         screen
     }
 
-    /// The description from a file, or one from the monitor's own answer.
-    fn describe(&mut self, connected: &Connected) -> Option<(Arc<Description>, bool)> {
+    /// The description from a file, or one from the monitor's own answer and its maker's table.
+    fn describe(&mut self, connected: &Connected) -> Option<(Arc<Description>, Support)> {
         let model = &connected.model;
         if let Some(known) = self.descriptions.get(model) {
             return Some(known.clone());
         }
-        let found = match (self.find)(model) {
-            Some(description) => (Arc::new(description), true),
+        let measured = || Some(((self.measured)(model)?, Support::Measured));
+        let (description, support) = match (self.find)(model).map(|found| (found, Support::Full)).or_else(measured) {
+            Some(found) => found,
             None => {
                 let capabilities = Capabilities::parse(&self.capabilities(&connected.screen)?);
                 let (name, short) = vendors::names(model, &connected.name, capabilities.model.as_deref());
                 let mut line = Line::new(&mut self.hardware, &connected.screen);
                 let highest = |code| Some(line.read(code)?.highest).filter(|highest| highest.0 > 0);
                 let description = Description::standard(model.clone(), name, short, &capabilities, highest);
-                (Arc::new(description), false)
+                match family::find(&description, &capabilities, &mut |code| line.read(code)) {
+                    Some(description) => (description, Support::Untested),
+                    None => (description, Support::Standard),
+                }
             }
         };
+        let found = (Arc::new(description), support);
         self.descriptions.insert(model.clone(), found.clone());
         Some(found)
     }
@@ -215,7 +247,29 @@ impl Worker {
         let answer = Capabilities::parse(&self.capabilities(id)?);
         let connected = &self.screens.get(id)?.connected;
         let mut line = Line::new(&mut self.hardware, id);
-        Some(report::write(connected, &answer, |code| line.read(code)))
+        Some(report::write(connected, &answer, &mut |code| line.read(code)))
+    }
+
+    fn test(&mut self, id: &ScreenId, inbox: &Inbox, post: &mut dyn FnMut(Event)) -> Result<Measured, Stopped> {
+        let screen = self.screens.get(id).ok_or(Stopped::Failed)?;
+        let description = screen.description.clone().ok_or(Stopped::Failed)?;
+        // Its target is compared again afterwards.
+        self.done.remove(id);
+        self.levels.remove(id);
+        let before = self.before.entry(description.model.clone()).or_default();
+        let old = before.clone();
+        let test = SelfTest {
+            line: Line::new(&mut self.hardware, id),
+            description: &description,
+            before,
+            interrupted: &|| inbox.has_work(),
+            progress: &mut |progress| post(Event::Testing(progress)),
+        };
+        let result = test.run();
+        if *before != old {
+            post(Event::Before(description.model.clone(), before.clone()));
+        }
+        result
     }
 
     fn reach_targets(&mut self, replaced: &dyn Fn() -> bool, post: &mut dyn FnMut(Event)) {
@@ -335,7 +389,7 @@ pub mod tests {
 
         fn turn(&mut self, work: Work) -> &[Event] {
             self.news.clear();
-            self.worker.turn(work, &|| false, &mut |event| self.news.push(event));
+            self.worker.turn(work, &Inbox::default(), &mut |event| self.news.push(event));
             &self.news
         }
 
@@ -376,8 +430,8 @@ pub mod tests {
         let screens = desk.find_monitors(BTreeSet::new(), true);
         let [first, second] = &screens[..] else { panic!("two monitors") };
         assert_eq!(
-            (first.full, first.time, first.vibrance, first.hue),
-            (true, Some(Duration::from_millis(60)), true, true)
+            (first.support, first.time, first.vibrance, first.hue),
+            (Support::Full, Some(Duration::from_millis(60)), true, true)
         );
         let look = Look {
             mode: Some(Level(10)),
@@ -385,7 +439,7 @@ pub mod tests {
             ..Look::default()
         };
         assert_eq!(first.found, Some(Found { look, calibration: None }));
-        assert!(!second.full);
+        assert_eq!(second.support, Support::Standard);
         assert_eq!(second.description.as_ref().unwrap().name, "Lenovo ThinkVision T24h-20");
         let settings = levels(&[("temperature", 5), ("brightness", 75), ("contrast", 75)]);
         assert_eq!(second.found.as_ref().unwrap().look, Look { settings, ..Look::default() });
@@ -515,7 +569,9 @@ pub mod tests {
         let targets = Targets::from([(ScreenId::new(ASUS), game(7, &[])), (ScreenId::new(LENOVO), target("Desktop"))]);
         let work = Work { targets: Some(targets), ..Work::default() };
         desk.news.clear();
-        desk.worker.turn(work, &|| true, &mut |event| desk.news.push(event));
+        let inbox = Inbox::default();
+        inbox.aim(Targets::new());
+        desk.worker.turn(work, &inbox, &mut |event| desk.news.push(event));
         assert_eq!(desk.sent().len(), 1);
         assert_eq!(desk.sent()[0].1.ended, Ended::Replaced);
         assert_eq!(desk.fake.writes(), [""; 0]);

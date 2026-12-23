@@ -4,6 +4,7 @@ use crate::description::Description;
 use crate::hardware::Connected;
 use crate::look::Look;
 use crate::ramp::Ramp;
+use crate::support::Support;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -12,8 +13,7 @@ pub struct Screen {
     pub connected: Connected,
     /// None: the model has no description file, and the monitor did not say what it can do.
     pub description: Option<Arc<Description>>,
-    /// The description comes from a file, so every setting of this model is known.
-    pub full: bool,
+    pub support: Support,
     /// How long an answer takes. None: the monitor does not answer.
     pub time: Option<Duration>,
     /// What the monitor and the graphics card showed when this model was met for the first time.

@@ -48,6 +48,11 @@ impl ModelId {
             && text.bytes().skip(3).all(|b| b.is_ascii_hexdigit());
         if known { Ok(ModelId(text.to_owned())) } else { Err(BadName("A monitor code looks like AUS1B5E.")) }
     }
+
+    /// The three letters that stand for its maker.
+    pub fn maker(&self) -> &str {
+        &self.0[..3]
+    }
 }
 
 /// One connected monitor: Windows' device path. It stays the same when Windows renumbers its displays.

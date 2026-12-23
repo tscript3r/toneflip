@@ -8,10 +8,12 @@ use crate::description::Description;
 use crate::front::{Front, Window, Windows};
 use crate::inbox::Job;
 use crate::look::{Levels, Look};
-use crate::names::{ModelId, ProfileId, ScreenId};
+use crate::names::{ModelId, ProfileId, ProgramName, ScreenId};
 use crate::protocol::{Command, Problem, Program};
+use crate::running::{Place, Running};
 use crate::screen::Screen;
-use crate::switcher::Switcher;
+use crate::switcher::{Games, Switcher};
+use crate::trial::Trial;
 use crate::worker::{Event, Target, Targets};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -23,6 +25,8 @@ pub enum Ask {
     Autostart(bool),
     /// Save a monitor report and then call [`App::report_saved`].
     SaveReport(ScreenId, ModelId, String),
+    /// Save a model that the user has tested and then call [`App::description_saved`].
+    SaveDescription(Box<Description>),
     OpenWindow,
     Quit,
 }
@@ -39,6 +43,7 @@ pub struct App {
     pub(crate) config: Config,
     unsaved: bool,
     front: Front,
+    running: Running,
     pub(crate) switcher: Switcher,
     /// The profile that "Show it now" keeps on.
     pub(crate) showing: Option<ProfileId>,
@@ -48,6 +53,7 @@ pub struct App {
     /// Levels that were read, by monitor and picture mode.
     pub(crate) seen: BTreeMap<(ScreenId, Option<Level>), Levels>,
     pub(crate) reports: BTreeMap<ScreenId, String>,
+    pub(crate) trial: Option<Trial>,
     pub(crate) programs: Vec<Program>,
     pub(crate) error: Option<String>,
     pub(crate) autostart: bool,
@@ -55,7 +61,7 @@ pub struct App {
     pub(crate) broken_config: Option<Problem>,
     pub(crate) not_saved: Option<Problem>,
     pub(crate) nvidia: Vec<Problem>,
-    asks: Vec<Ask>,
+    pub(crate) asks: Vec<Ask>,
 }
 
 impl App {
@@ -66,12 +72,14 @@ impl App {
             config,
             unsaved: false,
             front: Front::default(),
+            running: Running::default(),
             showing: None,
             leaving: false,
             screens: Vec::new(),
             shown: BTreeMap::new(),
             seen: BTreeMap::new(),
             reports: BTreeMap::new(),
+            trial: None,
             programs: Vec::new(),
             error: None,
             autostart: false,
@@ -98,9 +106,24 @@ impl App {
 
     /// Looks at the windows. Called twice a second.
     pub fn tick(&mut self, windows: &mut dyn Windows) {
-        let programs = self.front.look(windows);
-        let game = |(screen, program)| Some((screen, self.config.game_of(&program)?.name.clone()));
-        self.switcher.observe(programs.into_iter().filter_map(game).collect());
+        let mut front = self.front.look(windows);
+        front.retain(|_, program| self.config.game_of(program).is_some());
+        let running = self.running.look(&self.config.kept_on(), &front, windows);
+        let game = |program: &ProgramName| Some(self.config.game_of(program)?.name.clone());
+        let mut games: Games =
+            front.into_iter().filter_map(|(screen, program)| Some((screen, game(&program)?))).collect();
+        // What a monitor shows comes before what only runs.
+        for (program, place) in running {
+            let belongs =
+                |screen: &&ScreenId| matches!(&place, Place::Everywhere) || place == Place::On((*screen).clone());
+            for screen in self.screens.iter().map(|screen| &screen.connected.screen).filter(belongs) {
+                games
+                    .entry(screen.clone())
+                    .or_insert_with(|| game(&program).expect("only programs of games are watched"));
+            }
+        }
+        self.switcher.observe(games);
+        self.stop_test_for_a_game();
     }
 
     /// After a start, after sleep, and when the user asks for it: every monitor may show something else.
@@ -120,6 +143,7 @@ impl App {
     /// The window is closed, so nobody tunes a profile any more.
     pub fn window_closed(&mut self) {
         self.showing = None;
+        self.leave_test();
         self.programs.clear();
         self.error = None;
     }
@@ -127,6 +151,7 @@ impl App {
     /// From now on, every monitor should show the Desktop profile.
     pub fn leave(&mut self) {
         self.leaving = true;
+        self.leave_test();
     }
 
     pub fn set_autostart(&mut self, on: bool) {
@@ -181,12 +206,16 @@ impl App {
                     self.asks.push(Ask::SaveReport(screen, model, text));
                 }
             }
+            Event::Testing(progress) => self.test_goes_on(progress),
+            Event::Tested(result) => self.tested(result),
         }
     }
 
     fn met(&mut self, mut screens: Vec<Screen>) {
         screens.sort_by_key(|screen| screen.connected.number);
-        self.shown.retain(|id, _| screens.iter().any(|screen| screen.connected.screen == *id));
+        let is_there = |id: &ScreenId| screens.iter().any(|screen| screen.connected.screen == *id);
+        self.shown.retain(|id, _| is_there(id));
+        self.trial = self.trial.take().filter(|trial| is_there(&trial.screen));
         self.screens = screens;
         for screen in self.screens.clone() {
             let model = &screen.connected.model;
@@ -204,7 +233,8 @@ impl App {
                 let known = self.config.monitors.entry(model.clone()).or_default();
                 known.calibration = found.calibration;
                 if !known.used {
-                    (known.allowed, known.used) = (screen.full, screen.full);
+                    let is_tested = screen.support.is_tested();
+                    (known.allowed, known.used) = (is_tested, is_tested);
                 }
                 self.unsaved = true;
             }
@@ -253,6 +283,14 @@ impl App {
                 self.showing = self.showing.take().filter(|shown| *shown != ProfileId::Game(profile));
                 self.unsaved = true;
             }
+            Command::Trigger { profile, trigger } => {
+                self.config
+                    .games
+                    .iter_mut()
+                    .filter(|game| game.name == profile)
+                    .for_each(|game| game.trigger = trigger);
+                self.unsaved = true;
+            }
             Command::Allow { model, on } => self.allow(model, on),
             Command::LookAgain => self.compare_monitors(),
             Command::Time { screen } => self.asks.push(Ask::Hardware(Job::Time(screen))),
@@ -260,6 +298,10 @@ impl App {
                 self.reports.remove(&screen);
                 self.asks.push(Ask::Hardware(Job::Report(screen)));
             }
+            Command::Test { screen } => self.start_test(screen),
+            Command::StopTest => self.stop_test(),
+            Command::ShowMode { level } => self.show_mode(level),
+            Command::NameModes { names } => self.name_modes(names),
             Command::Autostart { on } => self.asks.push(Ask::Autostart(on)),
             Command::News { on } => {
                 self.config.news = on;

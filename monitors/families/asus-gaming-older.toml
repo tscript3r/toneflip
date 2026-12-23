@@ -1,0 +1,91 @@
+# ROG and TUF monitors with ASUS' older numbers, such as the VG27AQ, the MG28U and the PG49WCD.
+#
+# Left out on purpose: E5 and E0. On the MG28U, they are a demo and the skin tone.
+makers = ["AUS", "ACI"]
+names = ["XG", "PG", "VG", "MG"]
+# Racing, RTS/RPG and FPS.
+requires = [17, 18, 19]
+note = "ASUS’ usual picture modes and settings, as far as this monitor lists them. Nobody has tested them on this model yet."
+
+[picture-mode]
+code = 0xDC
+modes = [
+    { level = 3, name = "Cinema" },
+    { level = 11, name = "Scenery" },
+    { level = 13, name = "sRGB" },
+    { level = 14, name = "User" },
+    { level = 17, name = "Racing" },
+    { level = 18, name = "RTS/RPG" },
+    { level = 19, name = "FPS" },
+    { level = 20, name = "MOBA" },
+]
+
+[[settings]]
+id = "gamma"
+name = "Gamma"
+code = 0x72
+listing = "optional"
+choices = [
+    { level = 80, name = "1.8", gamma = 1.8 },
+    { level = 100, name = "2.0", gamma = 2.0 },
+    { level = 120, name = "2.2", gamma = 2.2 },
+    { level = 140, name = "2.4", gamma = 2.4 },
+    { level = 150, name = "2.5", gamma = 2.5 },
+    { level = 160, name = "2.6", gamma = 2.6 },
+]
+
+# The same numbers times 256, as in the MCCS standard. The present level shows which of the two a monitor uses.
+[[settings]]
+id = "gamma"
+name = "Gamma"
+code = 0x72
+listing = "optional"
+choices = [
+    { level = 0x5000, name = "1.8", gamma = 1.8 },
+    { level = 0x6400, name = "2.0", gamma = 2.0 },
+    { level = 0x7800, name = "2.2", gamma = 2.2 },
+    { level = 0x8C00, name = "2.4", gamma = 2.4 },
+    { level = 0x9600, name = "2.5", gamma = 2.5 },
+    { level = 0xA000, name = "2.6", gamma = 2.6 },
+]
+
+[[settings]]
+id = "saturation"
+name = "Saturation"
+code = 0x8A
+slider = { highest = 100 }
+
+[[looks]]
+name = "Neutral"
+note = "sRGB mode"
+mode = 13
+
+[[looks]]
+name = "Brighter shadows"
+note = "Gamma 1.8"
+mode = 17
+settings = { gamma = 80 }
+
+[[looks]]
+name = "Brighter shadows"
+note = "Gamma 1.8"
+mode = 17
+settings = { gamma = 0x5000 }
+
+[[looks]]
+name = "Deeper blacks"
+note = "Gamma 2.5"
+mode = 17
+settings = { gamma = 150 }
+
+[[looks]]
+name = "Deeper blacks"
+note = "Gamma 2.5"
+mode = 17
+settings = { gamma = 0x9600 }
+
+[[looks]]
+name = "More contrast"
+note = "Contrast 90"
+mode = 17
+settings = { contrast = 90 }

@@ -71,8 +71,20 @@ test('shows a game with everything that its profile changes', () => {
 
 test('explains the Desktop profile, which can’t be removed', () => {
   render(page(sample(), DESKTOP));
-  expect(screen.getByText('Used whenever no added program is visible.')).toBeDefined();
+  expect(screen.getByText('Used whenever no other profile is on.')).toBeDefined();
   expect(screen.queryByRole('button', { name: 'Remove this profile' })).toBeNull();
+  expect(screen.queryByRole('radiogroup', { name: 'On while' })).toBeNull();
+});
+
+test('changes what keeps a game’s profile on', async () => {
+  const state = sample();
+  const { rerender } = render(page(state));
+  expect(checked('On while')).toBe('Its window is visible');
+  await userEvent.click(screen.getByRole('radio', { name: 'The program runs' }));
+  expect(tauri.sent).toEqual([{ type: 'trigger', profile: TARKOV, trigger: 'running' }]);
+  profileOf(state, TARKOV).trigger = 'running';
+  rerender(page(state));
+  expect(checked('On while')).toBe('The program runs');
 });
 
 test('changes the picture mode and the settings', async () => {

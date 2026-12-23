@@ -1,0 +1,98 @@
+# ROG and TUF monitors from about 2022 on. The numbers are those of ASUS' own command line tool, and they are right on
+# the XG27ACMG. The other lines of ASUS (VX, VP, PA and so on) use the same code with other meanings.
+#
+# Left out on purpose: the blue light filter (E6), because it switches the XG27ACMG to another picture mode, and
+# overdrive (E0), because it means something else on some models.
+makers = ["AUS", "ACI"]
+names = ["XG", "PG", "VG"]
+# Racing, RTS/RPG and FPS. Older models have other numbers for them.
+requires = [5, 6, 7]
+note = "ASUS’ usual picture modes and settings, as far as this monitor lists them. Nobody has tested them on this model yet."
+
+[picture-mode]
+code = 0xDC
+modes = [
+    { level = 1, name = "Cinema" },
+    { level = 2, name = "Scenery" },
+    { level = 3, name = "sRGB" },
+    { level = 4, name = "User" },
+    { level = 5, name = "Racing" },
+    { level = 6, name = "RTS/RPG" },
+    { level = 7, name = "FPS" },
+    { level = 8, name = "MOBA" },
+    { level = 9, name = "Night Vision" },
+    # A monitor with this mode lists 3 too, but refuses it.
+    { level = 10, name = "sRGB", replaces = 3 },
+]
+
+[[settings]]
+id = "gamma"
+name = "Gamma"
+code = 0x72
+listing = "optional"
+choices = [
+    { level = 80, name = "1.8", gamma = 1.8 },
+    { level = 100, name = "2.0", gamma = 2.0 },
+    { level = 120, name = "2.2", gamma = 2.2 },
+    { level = 140, name = "2.4", gamma = 2.4 },
+    { level = 150, name = "2.5", gamma = 2.5 },
+    { level = 160, name = "2.6", gamma = 2.6 },
+]
+
+[[settings]]
+id = "shadow-boost"
+name = "Shadow Boost"
+code = 0xE5
+choices = [
+    { level = 0, name = "Off", lift = 0 },
+    { level = 1, name = "1", lift = 1 },
+    { level = 2, name = "2", lift = 2 },
+    { level = 3, name = "3", lift = 3 },
+    { level = 4, name = "Dynamic", lift = 2 },
+]
+
+[[settings]]
+id = "saturation"
+name = "Saturation"
+code = 0x8A
+slider = { highest = 100 }
+
+[[looks]]
+name = "Neutral"
+note = "sRGB mode"
+mode = 10
+
+[[looks]]
+name = "Neutral"
+note = "sRGB mode"
+mode = 3
+
+[[looks]]
+name = "Brighter shadows"
+note = "Gamma 1.8, Shadow Boost 2"
+mode = 5
+settings = { gamma = 80, shadow-boost = 2 }
+
+[[looks]]
+name = "Brighter shadows"
+note = "Shadow Boost 2"
+mode = 5
+settings = { shadow-boost = 2 }
+
+[[looks]]
+name = "Deeper blacks"
+note = "Gamma 2.6"
+mode = 5
+settings = { gamma = 160 }
+
+[[looks]]
+name = "Deeper blacks"
+note = "Gamma 2.5"
+mode = 5
+settings = { gamma = 150 }
+
+[[looks]]
+name = "More contrast"
+note = "Contrast 90"
+mode = 5
+settings = { contrast = 90 }

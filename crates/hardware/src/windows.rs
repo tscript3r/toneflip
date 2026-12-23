@@ -56,6 +56,10 @@ impl Windows for OpenWindows {
         };
         front_to_back().into_iter().filter(|&window| !is_helper(window)).filter_map(describe).collect()
     }
+
+    fn running(&mut self) -> Vec<ProgramName> {
+        running().values().filter_map(|name| ProgramName::new(name).ok()).collect()
+    }
 }
 
 /// All windows, also those that nobody can see.

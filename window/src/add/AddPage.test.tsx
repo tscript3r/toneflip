@@ -30,7 +30,12 @@ const isPicked = () =>
 /** The state after a game was added. */
 const withGame = (name: string, program: string) => {
   const state = sample();
-  state.profiles.push({ name: name as ProfileId, programs: [program as ProgramName], looks: {} } satisfies Profile);
+  state.profiles.push({
+    name: name as ProfileId,
+    programs: [program as ProgramName],
+    trigger: 'visible',
+    looks: {},
+  } satisfies Profile);
   return state;
 };
 

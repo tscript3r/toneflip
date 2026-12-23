@@ -5,13 +5,16 @@ use crate::config::tests::game;
 use crate::description::Description;
 use crate::fake::{ASUS, Fake, LENOVO, asus, id, levels, model, window};
 use crate::front::WindowId;
-use crate::inbox::Work;
+use crate::inbox::{Inbox, Work};
 use crate::library;
 use crate::protocol::{Order, Reason, State};
 use crate::state::Icon;
 use crate::worker::Worker;
 use serde_json::{Value, json};
 use std::time::Duration;
+
+mod running;
+mod trial;
 
 const GAME: isize = 1;
 
@@ -82,7 +85,7 @@ impl Pc {
 
     fn work(&mut self, work: Work) {
         let mut news = Vec::new();
-        self.worker.turn(work, &|| false, &mut |event| news.push(event));
+        self.worker.turn(work, &Inbox::default(), &mut |event| news.push(event));
         news.into_iter().for_each(|event| self.app.event(event));
     }
 

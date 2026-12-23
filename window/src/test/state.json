@@ -11,6 +11,7 @@
     {
       "name": "Desktop",
       "programs": [],
+      "trigger": null,
       "looks": {
         "AUS1B5E": {
           "mode": 10,
@@ -52,6 +53,7 @@
         "EscapeFromTarkov.exe",
         "EscapeFromTarkovArena.exe"
       ],
+      "trigger": "visible",
       "looks": {
         "AUS1B5E": {
           "mode": 7,
@@ -87,6 +89,7 @@
       "programs": [
         "HuntGame.exe"
       ],
+      "trigger": "visible",
       "looks": {
         "AUS1B5E": {
           "mode": 6,
@@ -121,6 +124,7 @@
       "programs": [
         "cs2.exe"
       ],
+      "trigger": "visible",
       "looks": {
         "AUS1B5E": {
           "mode": 5,
@@ -155,6 +159,7 @@
       "programs": [
         "Cyberpunk2077.exe"
       ],
+      "trigger": "visible",
       "looks": {
         "AUS1B5E": {
           "mode": 1,
@@ -192,7 +197,7 @@
       "name": "ASUS ROG Strix XG27ACMG",
       "shortName": "XG27ACMG",
       "note": "Nine picture modes. Each one remembers its own settings.",
-      "full": true,
+      "support": "full",
       "answers": true,
       "time": 60,
       "allowed": true,
@@ -624,7 +629,8 @@
       ],
       "vibrance": true,
       "hue": true,
-      "report": null
+      "report": null,
+      "test": null
     },
     {
       "screen": "\\\\?\\DISPLAY#LEN61F0#5&1a2b&0&UID2#{e6f0}",
@@ -633,7 +639,7 @@
       "name": "Lenovo ThinkVision T24h-20",
       "shortName": "T24h-20",
       "note": "Toneflip has no description of this model yet, so it offers only the settings that most monitors share.",
-      "full": false,
+      "support": "standard",
       "answers": true,
       "time": 60,
       "allowed": false,
@@ -775,7 +781,8 @@
       ],
       "vibrance": true,
       "hue": true,
-      "report": null
+      "report": null,
+      "test": null
     }
   ],
   "programs": [

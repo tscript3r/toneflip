@@ -1,0 +1,90 @@
+# LG UltraGear. The numbers come from LG's own OnScreen Control, as https://github.com/CallMeTak/lg-monitor-remote
+# describes them (MIT), and they are right on the 32GS95UE. The answers of the 27GN800, 27GP850P and 27GS85Q-B fit them.
+#
+# These monitors list wrong picture modes in their answer. What they really have is in bit masks: one bit for each mode.
+makers = ["GSM"]
+# Gamer 1. LG's other lines don't have it.
+requires = [45]
+note = "LG’s usual picture modes and settings, as far as this monitor lists them. Nobody has tested them on this model yet."
+
+[picture-mode]
+code = 0x15
+modes = [
+    { level = 45, name = "Gamer 1" },
+    { level = 46, name = "Gamer 2" },
+    { level = 30, name = "FPS" },
+    { level = 31, name = "RTS" },
+    { level = 49, name = "Vivid" },
+    { level = 1, name = "Reader" },
+    { level = 39, name = "HDR Effect" },
+    { level = 15, name = "sRGB" },
+    { level = 18, name = "Calibration 1" },
+    { level = 19, name = "Calibration 2" },
+    { level = 6, name = "Color Weakness" },
+]
+
+[picture-mode.listing.masks]
+codes = [0x4D, 0x4E, 0x4F]
+# The bit, and the level of the mode that it stands for.
+bits = [[1, 1], [15, 15], [18, 18], [19, 19], [30, 6], [33, 39], [39, 45], [40, 46], [41, 49], [43, 30], [44, 31]]
+
+# The monitor's menu has these names. The numbers are the gamma of the MCCS standard.
+[[settings]]
+id = "gamma"
+name = "Gamma"
+code = 0x72
+listing = { masks = { codes = [0x7A], bits = [[4, 0x6400], [5, 0x7800], [6, 0x8C00], [7, 0xA000]] } }
+choices = [
+    { level = 0x6400, name = "Mode 1", gamma = 2.0 },
+    { level = 0x7800, name = "Mode 2", gamma = 2.2 },
+    { level = 0x8C00, name = "Mode 3", gamma = 2.4 },
+    { level = 0xA000, name = "Mode 4", gamma = 2.6 },
+]
+
+# A monitor without it answers 255.
+[[settings]]
+id = "shadow-boost"
+name = "Black Stabilizer"
+code = 0xF9
+slider = { highest = 100 }
+
+[[settings]]
+id = "temperature"
+name = "Temperature"
+code = 0x14
+listing = { masks = { codes = [0x6A], bits = [[0, 3], [1, 5], [2, 9], [3, 11]] } }
+choices = [
+    { level = 3, name = "Warm" },
+    { level = 5, name = "Medium" },
+    { level = 9, name = "Cool" },
+    { level = 11, name = "Custom" },
+]
+
+[[looks]]
+name = "Neutral"
+note = "sRGB mode"
+mode = 15
+
+[[looks]]
+name = "Brighter shadows"
+note = "Gamma mode 1, Black Stabilizer 70"
+mode = 45
+settings = { gamma = 0x6400, shadow-boost = 70 }
+
+[[looks]]
+name = "Brighter shadows"
+note = "Gamma mode 1"
+mode = 45
+settings = { gamma = 0x6400 }
+
+[[looks]]
+name = "Deeper blacks"
+note = "Gamma mode 4"
+mode = 45
+settings = { gamma = 0xA000 }
+
+[[looks]]
+name = "More contrast"
+note = "Contrast 85"
+mode = 45
+settings = { contrast = 85 }

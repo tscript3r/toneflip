@@ -95,7 +95,12 @@ test('opens a game that was added', async () => {
   await userEvent.click(screen.getByRole('radio', { name: /^Elden Ring/ }));
   await click('Add Elden Ring');
   const state = sample();
-  state.profiles.push({ name: 'Elden Ring' as ProfileId, programs: ['eldenring.exe' as ProgramName], looks: {} });
+  state.profiles.push({
+    name: 'Elden Ring' as ProfileId,
+    programs: ['eldenring.exe' as ProgramName],
+    trigger: 'visible',
+    looks: {},
+  });
   tell(state);
   expect(title()).toBe('Elden Ring');
 });
