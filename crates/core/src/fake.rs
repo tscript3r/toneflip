@@ -330,7 +330,7 @@ mod for_unit_tests {
     }
 
     impl Fake {
-        /// The desk that the design shows: an ASUS in sRGB Cal and a Lenovo without a description.
+        /// A desk with two monitors: an ASUS in sRGB Cal and a Lenovo without a description.
         pub fn two_monitors() -> Fake {
             Fake::desk(&asus())
         }

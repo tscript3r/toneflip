@@ -502,7 +502,7 @@ fn a_config_that_cannot_be_saved_or_read_is_a_problem() {
     assert_eq!((app.unsaved(), app.state().problems.len()), (None, 1));
 }
 
-/// The state behind the design's pictures. The interface's tests start from this file, so both sides mean the same.
+/// A state with everything in it. The interface's tests start from this file, so both sides mean the same.
 #[test]
 fn the_interface_tests_use_a_real_state() {
     let file = concat!(env!("CARGO_MANIFEST_DIR"), "/../../window/src/test/state.json");
